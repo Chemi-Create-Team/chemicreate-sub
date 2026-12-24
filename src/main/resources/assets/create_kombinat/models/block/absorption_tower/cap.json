@@ -14,9 +14,7 @@
     "shell": "create_kombinat:block/absorption_tower/shell",
     "deck": "create_kombinat:block/absorption_tower/deck",
     "pipe": "create_kombinat:block/transport/stainless_steel_pipes",
-    "head": "create_kombinat:block/cryogenic_tank/tank_head",
-    "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim",
-    "crown": "create_kombinat:block/cryogenic_tank/tank_head_crown"
+    "lid": "create_kombinat:block/absorption_tower/lid"
    },
    "elements": [
     {
@@ -318,6 +316,65 @@
        ]
       }
      }
+    },
+    {
+     "from": [
+      4,
+      17,
+      4
+     ],
+     "to": [
+      12,
+      18,
+      12
+     ],
+     "faces": {
+      "up": {
+       "texture": "#lid",
+       "uv": [
+        6,
+        6,
+        10,
+        10
+       ]
+      },
+      "north": {
+       "texture": "#lid",
+       "uv": [
+        6,
+        5.5,
+        10,
+        6
+       ]
+      },
+      "south": {
+       "texture": "#lid",
+       "uv": [
+        6,
+        5.5,
+        10,
+        6
+       ]
+      },
+      "east": {
+       "texture": "#lid",
+       "uv": [
+        6,
+        5.5,
+        10,
+        6
+       ]
+      },
+      "west": {
+       "texture": "#lid",
+       "uv": [
+        6,
+        5.5,
+        10,
+        6
+       ]
+      }
+     }
     }
    ]
   },
@@ -326,10 +383,7 @@
    "automatic_culling": false,
    "model": "create_kombinat:models/block/absorption_tower/cap.obj",
    "textures": {
-    "crown": "create_kombinat:block/cryogenic_tank/tank_head_crown",
-    "deck": "create_kombinat:block/absorption_tower/deck",
-    "head": "create_kombinat:block/cryogenic_tank/tank_head",
-    "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim"
+    "lid": "create_kombinat:block/absorption_tower/lid"
    }
   }
  }

@@ -2,7 +2,7 @@
 from pathlib import Path
 from PIL import Image
 import json,math
-from tower_decks import composite, deck, dished_head
+from tower_decks import composite, deck, flat_lid
 from minecraft_style import grain
 R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 SHAPES={}
@@ -58,7 +58,6 @@ def port(side,label=None):
 
 # A column is one block wide, drawn as a regular octagon 40 px across (radius 20 about the block centre), overhanging 12 px on each side.
 OCT_R=20;C=8
-HEAD_LIP=12;HEAD_HEIGHT=6
 def span(a,b):  # keep UVs inside the sprite; values past 0..16 sample neighbouring atlas sprites
     if b-a>=16:return [0,16]
     shift=math.floor(a/16)*16;a,b=a-shift,b-shift
@@ -79,11 +78,11 @@ def octa(R,y0,y1,caps=False):
 def box(lo,hi):return [(lo,hi,('north','south','east','west','up','down'),0)]
 def octagon_column(section):
     base=section in ('single','base');top=section in ('single','top');parts=[]
-    y0,y1=(3 if base else 0),(12 if top else 16)
+    y0,y1=(3 if base else 0),(15 if top else 16)
     parts+=[(p,'plate') for p in octa(OCT_R,y0,y1)]
     parts+=[(p,'frame') for p in (octa(OCT_R+1,0,3,True) if base else octa(OCT_R+1,0,1,True))]
     if top:
-        parts+=[(p,'frame') for p in octa(OCT_R+1,11,12,True)]
+        parts+=[(p,'frame') for p in octa(OCT_R+1,14,15,True)]
     else:parts+=[(p,'frame') for p in octa(OCT_R+1,15,16,True)]
     if section=='service':  # manway on the south flat
         z=C+OCT_R
@@ -100,9 +99,8 @@ def octagon_model(section):
         if angle:el['rotation']={'origin':[C,8,C],'axis':'y','angle':angle,'rescale':False}
         elements.append(el);textures.add(tex)
     if section in ('single','top'):
-        elements=[e for e in elements if 'deck' not in e or e['deck'][2:4]!=(12,'up')]
-        elements.append(dished_head(OCT_R+1,HEAD_LIP,HEAD_LIP+HEAD_HEIGHT,'frame',panel='dome'))
-        textures.add('dome')
+        elements=[e for e in elements if 'deck' not in e or e['deck'][2:4]!=(15,'up')]
+        elements += flat_lid(OCT_R+1,15)
     # Keep the west ladder clear of the widest collar on every section.
     x=C-OCT_R-1.1
     elements.append({'from':[x,0,2], 'to':[x,16,14], 'faces':{
@@ -112,11 +110,9 @@ def octagon_model(section):
 def octagon_shape(section):
     """Collision: the octagons as stepped boxes."""
     top=section in ('single','top');boxes=[]
-    layers=[(OCT_R,0,HEAD_LIP if top else 16)]
+    layers=[(OCT_R,0,15 if top else 16)]
     if top:
-        from generate_cryogenic_tank import GAS_HEAD
-        for (start,_),(end,scale) in zip(GAS_HEAD,GAS_HEAD[1:]):
-            layers.append(((OCT_R-1)*scale,HEAD_LIP+HEAD_HEIGHT*start,HEAD_LIP+HEAD_HEIGHT*end))
+        boxes.append([4,15,4,12,16,12])
     for R,y0,y1 in layers:
         d=R*math.sqrt(2)
         for step in range(6):
@@ -133,35 +129,8 @@ def column_model(section):
     write(path,composite(path,{'parent':'minecraft:block/block','render_type':'minecraft:cutout_mipped','textures':textures,'elements':elements}))
 
 
-def dome_texture():
-    # Project one continuous pressed-steel surface across the crown and shoulders.
-    folder = A/'textures/block/fractionating_column'
-    silver = [(51,57,65), (76,83,92), (107,115,124), (141,148,156),
-              (165,172,178), (199,205,210), (228,233,237), (248,250,251)]
-    dome = Image.new('RGB', (48, 48))
-    for j in range(48):
-        for i in range(48):
-            x, z = i-23.5, j-23.5
-            r = math.hypot(x, z)
-            light = (-x-.65*z) / max(1, r)
-            # Broad reflected sky, narrow roll highlight and shadow at the foot.
-            tone = 4 + .78*light + .35*math.cos((x-z)*.47)
-            if r >= 14:
-                tone += .85*light
-            if 15 <= r < 16.5:
-                tone += 1.45
-            if 19 <= r < 20:
-                tone -= .85
-            if r >= 20:
-                tone -= 2
-            if 10 <= r < 11 and abs(light) > .75:
-                tone += 1 if light > 0 else -1
-            dome.putpixel((i, j), silver[max(0, min(len(silver)-1, round(tone)))])
-    dome.save(folder/'dome.png')
-
-
 def main():
-    textures();dome_texture();multipart=[]
+    textures();multipart=[]
     for c in range(9):
         for section in SECTIONS:
             key=f'1_0_{section}'

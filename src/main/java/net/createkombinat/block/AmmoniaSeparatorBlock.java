@@ -22,17 +22,17 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A one-wide vertical separator with stepped heads and a front sight glass. */
+/** A one-wide vertical separator with a flat lid and a front sight glass. */
 public class AmmoniaSeparatorBlock extends PlantFluidTankBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape[] SHAPES = new VoxelShape[4];
     static {
-        // Matches the 24 px octagonal drum (radius 12) and its stepped heads; may overhang the block by 4 px.
+        // Matches the 24 px octagonal drum (radius 12) and its stepped base; may overhang the block by 4 px.
         for (int ends = 0; ends < 4; ends++) {
-            double low = (ends & 1) != 0 ? 4 : 0, high = (ends & 2) != 0 ? 12 : 16;
+            double low = (ends & 1) != 0 ? 4 : 0, high = (ends & 2) != 0 ? 15 : 16;
             var body = octagon(12, low, high);
             if ((ends & 1) != 0) body = Shapes.or(body, octagon(12 * 5.5 / 7, 2.5, 4), octagon(12 * 4 / 7, 1, 2.5), Block.box(4, 0, 4, 12, 1, 12));
-            if ((ends & 2) != 0) body = Shapes.or(body, octagon(12 * 5.5 / 7, 12, 13.5), octagon(12 * 4 / 7, 13.5, 15), Block.box(4, 15, 4, 12, 16, 12));
+            if ((ends & 2) != 0) body = Shapes.or(body, Block.box(4, 15, 4, 12, 16, 12));
             SHAPES[ends] = body.optimize();
         }
     }

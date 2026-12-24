@@ -18,8 +18,8 @@ public class AmmoniaSeparatorRenderer extends SafeBlockEntityRenderer<AmmoniaSep
         float surface=1/16f+(be.getHeight()-2/16f)*be.liquidFraction();
         poses.pushPose();poses.translate(.5,0,.5);poses.mulPose(Axis.YP.rotationDegrees(180-be.front().toYRot()));poses.translate(-.5,0,-.5);
         for(int y=0;y<be.getHeight();y++){
-            // The glass follows the shell, which starts 4 px up in the bottom block and ends 4 px down in the top block.
-            float bottom=y+(y==0?5:1)/16f,top=Math.min(y+(y==be.getHeight()-1?11:15)/16f,surface);if(top<=bottom)break;
+            // The glass follows the shell, which starts 4 px up in the bottom block and ends 1 px down in the top block.
+            float bottom=y+(y==0?5:1)/16f,top=Math.min(y+(y==be.getHeight()-1?14:15)/16f,surface);if(top<=bottom)break;
             int segmentLight=LevelRenderer.getLightColor(be.getLevel(),be.getBlockPos().above(y).relative(be.front()));
             NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(liquid,7.125f/16,bottom,-4.375f/16,8.875f/16,top,-3.625f/16,buffer,poses,segmentLight,false,true);
         }
