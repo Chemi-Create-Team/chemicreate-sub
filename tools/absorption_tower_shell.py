@@ -104,30 +104,19 @@ def stub():
 
 def textures():
     folder = A / 'textures/block'
-    from plant_steel import finish
+    from plant_steel import finish, panel as plate_tone
     palette = finish(-5, 1, 7)
     dark, edge, shadow, steel, light, glint = (palette[i] for i in (1, 2, 4, 5, 7, 8))
     shell = Image.new('RGB', (32, 32), steel)
     draw = ImageDraw.Draw(shell)
 
-    # The 16 px face and the chamfer share a light source, with the highlight offset on the chamfer.
-    for y in range(16):
-        for start, ramp in ((0, '2344566655554442'), (16, '234455544332')):
-            for x in range(len(ramp)):
-                tone = int(ramp[x])
-                if x == 0:
-                    tone = 7
-                elif x == len(ramp) - 1:
-                    tone = 2
-                elif y in (2, 13):
+    for start, width in ((0, 16), (16, 12)):
+        for y in range(16):
+            for x in range(width):
+                tone = plate_tone(x, y, width)
+                if y in (2, 13):
                     tone -= 1
                 draw.point((start + x, y), palette[tone])
-    draw.line((5, 6, 5, 9), light)
-    draw.line((21, 4, 21, 5), light)
-    for x in (1, 14, 17, 25):
-        for y in (3, 11):
-            draw.point((x, y), edge)
-            draw.point((x, y + 1), glint)
 
     # Rolled lip, bolt heads, recessed joint and underside.
     for y, color in enumerate((light, shadow, edge, dark, light, edge, steel, edge), 16):

@@ -20,23 +20,34 @@ def sheet(name, size, palette, tone):
     return image
 
 
-def jacket(x, y):
-    if y in (0, 15):
-        return 2 if y else (8 if 3 <= x <= 9 else 7)
-    if x in (1, 14) and y in (2, 3, 12, 13):
-        return 1 if y in (2, 12) else 8
-    if (x == 4 and 4 <= y <= 8) or (x == 10 and y in (9, 10)):
-        return 6
-    return int('3755667776655542'[x])
+def rolled(x, y, ramp):
+    # Stagger the ends of narrow reflections. Each track wraps vertically.
+    starts = (3, 11, 6, 1, 9, 5, 13, 7, 0, 10, 4, 14, 8, 2, 12, 6)
+    start = starts[x]
+    length = (4, 7, 3, 5, 6)[x % 5]
+    tone = int(ramp[x])
+    if (y - start) % 16 < length:
+        tone += 1 if x % 3 else -1
+    return tone
+
+
+def panel(x, y, width=16):
+    distance = min(x, width - 1 - x)
+    if distance < 2:
+        return (2, 6)[x] if x < 2 else (3, 1)[distance]
+    if distance == 2 and y % 8 in (3, 4):
+        return (8, 2)[y % 8 - 3]
+    ramp = '2345566655554432' if width == 16 else '234555544332'
+    return rolled(x, y, ramp)
 
 
 def column():
     palette = finish(9, 6, 3)
-    sheet('fractionating_column/plate', 16, palette, jacket)
-    for part, ramp in [('edge', '1467544323456751'), ('steel', '1355667766554431'),
-                       ('frame', '1356654224566541')]:
+    sheet('fractionating_column/plate', 16, palette, panel)
+    for part, ramp in [('edge', '1356643223456541'), ('steel', '2345566655554432'),
+                       ('frame', '1355543223455541')]:
         sheet('fractionating_column/' + part, 16, palette,
-              lambda x, y: int(ramp[x]) + (1 if y == 0 else -1 if y == 15 else 0))
+              lambda x, y: rolled(x, y, ramp) if 1 < x < 14 else int(ramp[x]))
 
 
 def vessel(name, pressure):
@@ -48,33 +59,30 @@ def vessel(name, pressure):
         right = col in (0, 3)
         top = row in (0, 3)
         bottom = row in (2, 3)
-        if pressure and (y < 2 or y >= 14):
-            if x in (3, 11) and y < 2:
-                return (0, 8)[y]
-            return (3, 4, 7, 1)[y if y < 2 else y - 12]
-        if not pressure:
-            if top and y < 3:
-                return (8 if 4 <= x <= 9 else 7, 5, 2)[y]
-            if bottom and y >= 13:
-                return (6, 3, 1)[y - 13]
-        if left and x < 2:
-            return (1, 5)[x]
-        if right and x >= 14:
-            return (3, 1)[x - 14]
-
-        # Match the inside edges of the connected tiles, even on wide tanks.
-        if pressure:
-            ramps = ('2334555544443332', '2333444455554444',
-                     '4444555444444444', '4444444444333332')
-        else:
-            ramps = ('3345567766554433', '3344555566677766',
-                     '6666777766666666', '6666555555444433')
-        tone = int(ramps[col][x])
-        if x == 5 and 5 <= y <= 8:
-            return tone + 1
-        if x == 11 and y in (10, 11):
-            return tone - 1
-        return tone
+        distance = min(x if left else 16, 15 - x if right else 16)
+        if top and y < 3:
+            return (8, 6, 2)[y] - (1 if distance < 3 else 0)
+        if bottom and y >= 13:
+            return (2, 6, 3)[y - 13] - (1 if distance < 3 else 0)
+        if col == 0:
+            if pressure:
+                return panel(x, y) - 1
+            if distance >= 3:
+                return rolled(x, y, '2344566666554432')
+            return panel(x, y)
+        if distance < 5:
+            # Segmented corner posts sit outside the continuous inner sheet.
+            if y in (0, 15):
+                return 4 if y == 0 else 1
+            if distance == 2 and y in (3, 4, 11, 12):
+                return 6 if y in (3, 11) else 2
+            return (1, 4, 3, 3, 1)[distance]
+        if distance == 5:
+            return 5 if left else 3
+        if distance == 7 and y % 8 in (3, 4):
+            return 8 if y % 8 == 3 else 2
+        ramps = ('', '2222223444555555', '5555655556555555', '5555544433222222')
+        return rolled(x, y, ramps[col]) - int(pressure)
 
     palette = finish(-8, -5, 0) if pressure else finish(0, 3, 6)
     image = sheet('tank/' + name + '_connected', 64, palette, face)
