@@ -45,7 +45,7 @@ def composite(path, model):
     # Match the neutral tank head (mean 220) to each jacket, retaining its relief.
     tint = {
         'absorption_tower': (173, 177, 180),
-        'fractionating_column': (182, 185, 185),
+        'fractionating_column': (152, 159, 165),
         'ammonia_separator': (184, 191, 195),
     }
     library = []

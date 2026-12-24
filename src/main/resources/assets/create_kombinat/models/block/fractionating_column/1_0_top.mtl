@@ -1,11 +1,11 @@
 newmtl crown
-Kd 0.6668 0.6778 0.6778
+Kd 0.5569 0.5825 0.6045
 map_Kd #crown
 newmtl frame
 map_Kd #frame
 newmtl head
-Kd 0.7429 0.7551 0.7551
+Kd 0.6204 0.6490 0.6735
 map_Kd #head
 newmtl rim
-Kd 0.7429 0.7551 0.7551
+Kd 0.6204 0.6490 0.6735
 map_Kd #rim

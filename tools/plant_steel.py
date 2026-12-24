@@ -47,7 +47,8 @@ def panel(x, y, width=16):
 
 
 def column():
-    palette = cladding(5, 3, 0)
+    palette = [(46, 50, 55), (68, 74, 81), (91, 98, 106), (117, 124, 132),
+               (144, 151, 158), (165, 172, 178), (189, 195, 200), (213, 218, 222), (237, 240, 242)]
     sheet('fractionating_column/plate', 16, palette, panel)
     for part, ramp in [('edge', '1356643223456541'), ('steel', '2345566655554432'),
                        ('frame', '1355543223455541')]:
