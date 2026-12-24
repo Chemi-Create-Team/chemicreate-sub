@@ -6,7 +6,7 @@ from tower_decks import composite, deck
 import json
 import math
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageColor
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = 'create_kombinat'
@@ -96,10 +96,9 @@ def stub():
     return [tube(-14, -8), rim]
 
 
-# After the reference: smooth, bright steel plate with glossy diagonal streaks, softly bevelled edges, one seam down the middle of each
-# straight side, rivets in a row just inside each band, and bands with a lit top edge and evenly spaced rivets.
+# Deck steel.
 PLATE = (204, 207, 210)
-OUTLINE, SEAM, LIT, SHADOW = (92, 96, 100), (136, 140, 144), (236, 238, 240), (150, 154, 158)
+OUTLINE = (92, 96, 100)
 
 
 def shade(c, d): return tuple(max(0, min(255, v + d)) for v in c[:3]) + (255,)
@@ -111,34 +110,41 @@ def streak(x, y):
     return 22 if 4 <= t < 6.5 else 10 if t < 7.5 and t >= 3 else 16 if 13 <= t < 14.5 else 0
 
 
-def textures():
-    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
-    def put(x, y, c): img.putpixel((x, y), c if len(c) == 4 else c + (255,))
-    # Panels: straight 16 × 16 at (0,0), diagonal 12 × 16 at (16,0). The bands cover rows 0-1 and 14-15.
-    for x0, wd, tone in ((0, 16, 0), (16, 12, -10)):
-        for y in range(16):
-            for x in range(wd):
-                c = shade(PLATE, tone + streak(x0 + x, y) - (y > 9) * 4)
-                # Facet edges read as a soft bevel; only the plate seam is a dark line.
-                if x == 0: c = shade(c, 12)
-                elif x == wd - 1: c = shade(c, -22)
-                if wd == 16 and x == 8: c = SEAM + (255,)
-                if wd == 16 and x == 9: c = shade(PLATE, 16)
-                put(x0 + x, y, c)
-            if wd == 16 and y in (2, 13):
-                for sx in (3, 12):
-                    put(x0 + sx, y, LIT); put(x0 + sx, y + 1, SEAM)
-    # Joint band, 4 rows: lit top edge and plain face (upper storey), riveted face and shadow line (lower storey).
-    for x in range(32):
-        put(x, 16, LIT + (255,))
-        put(x, 17, shade(PLATE, 8))
-        put(x, 18, LIT + (255,) if x % 4 == 2 else shade(PLATE, 2))
-        put(x, 19, OUTLINE + (255,) if x % 4 != 2 else shade(PLATE, -40))
-    # Cap sides: plain plate with an outline at the bottom.
-    for y in range(20, 24):
-        for x in range(32): put(x, y, shade(PLATE, 8) if y < 23 else OUTLINE + (255,))
-    img.save(A / 'textures/block/absorption_tower/shell.png')
+def shell():
+    # Each character is one texel. The bands hide the first and last two panel rows.
+    palette = dict(zip('X-.+*', ('#2E343D', '#505966', '#7B8591', '#AAB3BD', '#D8DEE0')))
+    panels = [
+        '+......X+......- +.........-.....',
+        '+......X+......- +.........-.....',
+        '+......X+......- +.........-.....',
+        '+.X....X+....X.- +.X.....X.-.....',
+        '+.*....X+....*.- +.*.....*.-.....',
+        '+......X+......- +.........-.....',
+        '+..+++.X+......- +.....++..-.....',
+        '+......X+..--..- +.........-.....',
+        '+......X+......- +.---.....-.....',
+        '+.--...X+......- +.........-.....',
+        '+......X+.+++..- +...+++...-.....',
+        '+.X....X+....X.- +.X.....X.-.....',
+        '+.*....X+....*.- +.*.....*.-.....',
+        '+------X+------- +----------.....',
+        'XXXXXXXXXXXXXXXX XXXXXXXXXXXXXXXX',
+        '++++++++++++++++ ++++++++++++++++',
+    ]
+    # The two halves of the flange meet between storeys.
+    rows = [row.replace(' ', '') for row in panels]
+    rows += ['+' * 32, '..X.' * 8, '..*.' * 8, 'X' * 32]
+    rows += ['+' * 32, '-' * 32] + ['.' * 32] * 10
+    assert len(rows) == 32 and all(len(row) == 32 for row in rows)
+    image = Image.new('RGB', (32, 32))
+    for y, row in enumerate(rows):
+        for x, pixel in enumerate(row):
+            image.putpixel((x, y), ImageColor.getrgb(palette[pixel]))
+    image.save(A / 'textures/block/absorption_tower/shell.png')
 
+
+def textures():
+    shell()
     deck = Image.new('RGBA', (32, 32))
     for y in range(32):
         for x in range(32):
