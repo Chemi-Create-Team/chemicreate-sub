@@ -20,7 +20,7 @@ public final class PlantWarnings {
         if (now < outlets.getOrDefault(pos, Long.MIN_VALUE)) return;
         if (outlets.size() >= 1024) outlets.pollFirstEntry();
         outlets.put(pos.immutable(), now + (relief ? 20 : 12));
-        play(level, pos, relief ? CEMachineSounds.RELIEF.get() : CEMachineSounds.VENT.get(), relief ? .9f : .42f);
+        play(level, pos, relief ? CEMachineSounds.RELIEF.get() : CEMachineSounds.VENT.get(), relief ? .9f : .72f);
     }
 
     public static void play(ServerLevel level, BlockPos pos, SoundEvent event, float volume) {

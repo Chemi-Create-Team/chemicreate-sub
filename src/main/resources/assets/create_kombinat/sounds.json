@@ -25,7 +25,7 @@
   },
   "machine.narrow": {
     "subtitle": "subtitles.create_kombinat.machine.narrow",
-    "sounds": [{ "name": "create_kombinat:machine/pressurised_gas", "attenuation_distance": 6 }]
+    "sounds": [{ "name": "create_kombinat:machine/pressurised_gas", "attenuation_distance": 3 }]
   },
   "machine.liquid": {
     "subtitle": "subtitles.create_kombinat.machine.liquid",
@@ -158,10 +158,10 @@
   },
   "machine.pressurised_gas": {
     "subtitle": "subtitles.create_kombinat.machine.pressurised_gas",
-    "sounds": [{ "name": "create_kombinat:machine/pressurised_gas", "attenuation_distance": 8 }]
+    "sounds": [{ "name": "create_kombinat:machine/pressurised_gas", "attenuation_distance": 3 }]
   },
   "machine.high_pressure_gas": {
     "subtitle": "subtitles.create_kombinat.machine.high_pressure_gas",
-    "sounds": [{ "name": "create_kombinat:machine/high_pressure_gas", "attenuation_distance": 8 }]
+    "sounds": [{ "name": "create_kombinat:machine/high_pressure_gas", "attenuation_distance": 6 }]
   }
 }

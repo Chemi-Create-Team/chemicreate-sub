@@ -50,9 +50,10 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         public static final Kind TUBULAR_REACTOR = new Kind(CEMachineSounds.TUBULAR_REACTOR, .2f, 12);
         public static final Kind GAS_HOLDER = new Kind(CEMachineSounds.GAS_HOLDER, .16f, 16); public static final Kind CONSTRUCTOR = new Kind(CEMachineSounds.CONSTRUCTOR, .19f);
         
-        public static final Kind PRESSURISED_GAS = new Kind(CEMachineSounds.PRESSURISED_GAS, .19f, 8); public static final Kind HIGH_PRESSURE_GAS = new Kind(CEMachineSounds.HIGH_PRESSURE_GAS, .28f, 8);
+        public static final Kind PRESSURISED_GAS = new Kind(CEMachineSounds.PRESSURISED_GAS, .03f, 3);
+        public static final Kind HIGH_PRESSURE_GAS = new Kind(CEMachineSounds.HIGH_PRESSURE_GAS, .055f, 6);
 
-        public static final Kind NARROW = new Kind(CEMachineSounds.NARROW, .14f, 6);
+        public static final Kind NARROW = new Kind(CEMachineSounds.NARROW, .03f, 3);
         public static final Kind LIQUID = new Kind(CEMachineSounds.LIQUID, .15f, 8);
 
         final Supplier<SoundEvent> event;
@@ -231,8 +232,11 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         if (be instanceof FacilityConstructorBlockEntity constructor)
             return constructor.state == SchematicannonBlockEntity.State.RUNNING ? Kind.CONSTRUCTOR : null;
         if (be instanceof NarrowBE narrow) return narrow.gasBand() > 0 ? Kind.NARROW : null;
-        if (be instanceof SmartControlPipeBlockEntity valve && valve.flowRate() > (valve.liquidFlow() ? .49f : .03f) && valve.opening() < .98f)
+        if (be instanceof SmartControlPipeBlockEntity valve) {
+            if (valve.opening() <= 0 || valve.opening() >= .98f || valve.flowRate() <= (valve.liquidFlow() ? .49f : .03f))
+                return null;
             return valve.liquidFlow() ? Kind.LIQUID : Kind.PRESSURISED_GAS;
+        }
         var flow = gasFlow(be);
         if (flow == null || flow.flowBand() == 0) return null;
         if (flow.liquid()) return Kind.LIQUID;
