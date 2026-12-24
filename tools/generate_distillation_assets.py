@@ -101,7 +101,7 @@ def octagon_model(section):
         elements.append(el);textures.add(tex)
     if section in ('single','top'):
         elements=[e for e in elements if 'deck' not in e or e['deck'][2:4]!=(12,'up')]
-        elements.append(dished_head(OCT_R+1,HEAD_LIP,HEAD_LIP+HEAD_HEIGHT,'frame'))
+        elements.append(dished_head(OCT_R+1,HEAD_LIP,HEAD_LIP+HEAD_HEIGHT,'frame',panel='plate'))
     # Keep the west ladder clear of the widest collar on every section.
     x=C-OCT_R-1.1
     elements.append({'from':[x,0,2], 'to':[x,16,14], 'faces':{

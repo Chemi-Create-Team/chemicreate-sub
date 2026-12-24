@@ -13,10 +13,7 @@
         "frame": "create_kombinat:block/fractionating_column/frame",
         "plate": "create_kombinat:block/fractionating_column/plate",
         "ladder": "create:block/ladder_brass",
-        "particle": "create_kombinat:block/fractionating_column/steel",
-        "head": "create_kombinat:block/cryogenic_tank/tank_head",
-        "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim",
-        "crown": "create_kombinat:block/cryogenic_tank/tank_head_crown"
+        "particle": "create_kombinat:block/fractionating_column/steel"
       },
       "elements": [
         {
@@ -502,10 +499,8 @@
       "automatic_culling": false,
       "model": "create_kombinat:models/block/fractionating_column/1_0_single.obj",
       "textures": {
-        "crown": "create_kombinat:block/cryogenic_tank/tank_head_crown",
         "frame": "create_kombinat:block/fractionating_column/frame",
-        "head": "create_kombinat:block/cryogenic_tank/tank_head",
-        "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim"
+        "plate": "create_kombinat:block/fractionating_column/plate"
       }
     }
   }
