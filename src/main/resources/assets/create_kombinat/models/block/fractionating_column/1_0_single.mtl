@@ -1,5 +1,5 @@
+newmtl dome
+Kd 0.90 0.90 0.90
+map_Kd #dome
 newmtl frame
 map_Kd #frame
-newmtl plate
-Kd 0.90 0.90 0.90
-map_Kd #plate

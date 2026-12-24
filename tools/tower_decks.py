@@ -19,23 +19,12 @@ def dished_head(radius, lip, crown, frame, panel=None):
     levels.extend((seat * scale, lip + (crown - lip) * t, 'rim' if t == 0 else 'head')
                   for t, scale in GAS_HEAD)
     faces = []
-    distance = 0
     for (r, y, material), (s, h, _) in zip(levels, levels[1:]):
         outer, inner = ring(r, y), ring(s, h)
-        # Wrap one wall panel around each bevel, continuous across its four slopes.
-        next_distance = distance + ((r-s)**2 + (h-y)**2)**.5 if h != y else distance
         for i in range(8):
-            points = [outer[i-1], outer[i], inner[i], inner[i-1]]
-            if panel and h != y:
-                uv = [(0, distance), (16, distance), (16, next_distance), (0, next_distance)]
-                faces.append((panel, [(*pt, u/16, v/16) for pt, (u, v) in zip(points, uv)]))
-            else:
-                faces.append((material, points))
-        distance = next_distance
+            faces.append((panel if panel and h != y else material,
+                          [outer[i-1], outer[i], inner[i], inner[i-1]]))
     edge = ring(levels[-1][0], crown)
-    if panel:
-        diameter = 2 * levels[-1][0]
-        edge = [(x, y, z, .5+x/diameter, .5-z/diameter) for x, y, z in edge]
     for i in range(1, len(edge) - 1):
         faces.append((panel or 'crown', [edge[0], edge[i], edge[i+1]]))
     return {'head': (radius, faces)}
@@ -62,7 +51,7 @@ def composite(path, model):
     library = []
     for tex in materials:
         library.append(f'newmtl {tex}')
-        if heads and tex == 'plate':
+        if heads and tex == 'dome':
             library.append('Kd 0.90 0.90 0.90')
         if tex in ('head', 'rim', 'crown') and heads:
             from generate_cryogenic_tank import CROWN_GAIN
@@ -91,9 +80,9 @@ def composite(path, model):
     for radius, faces in heads:
         for tex, points in faces:
             lines.append('usemtl ' + tex)
-            for x, y, z, *uv in points:
+            for x, y, z in points:
                 lines.append(f'v {(8+x)/16:.7f} {y/16:.7f} {(8+z)/16:.7f}')
-                u, v = uv or (.5+x/(2*radius), .5-z/(2*radius))
+                u, v = .5+x/(2*radius), .5-z/(2*radius)
                 lines.append(f'vt {u:.7f} {v:.7f}')
             lines.append('f ' + ' '.join(f'{i}/{i}' for i in range(index, index+len(points))))
             index += len(points)

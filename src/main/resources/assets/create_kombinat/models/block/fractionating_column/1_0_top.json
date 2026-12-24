@@ -10,6 +10,7 @@
       "parent": "minecraft:block/block",
       "render_type": "minecraft:cutout_mipped",
       "textures": {
+        "dome": "create_kombinat:block/fractionating_column/dome",
         "frame": "create_kombinat:block/fractionating_column/frame",
         "plate": "create_kombinat:block/fractionating_column/plate",
         "ladder": "create:block/ladder_brass",
@@ -499,8 +500,8 @@
       "automatic_culling": false,
       "model": "create_kombinat:models/block/fractionating_column/1_0_top.obj",
       "textures": {
-        "frame": "create_kombinat:block/fractionating_column/frame",
-        "plate": "create_kombinat:block/fractionating_column/plate"
+        "dome": "create_kombinat:block/fractionating_column/dome",
+        "frame": "create_kombinat:block/fractionating_column/frame"
       }
     }
   }
