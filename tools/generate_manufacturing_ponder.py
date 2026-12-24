@@ -4,9 +4,9 @@ from copy import deepcopy
 from pathlib import Path
 import gzip
 import json
-import struct
 import nbtlib
 import generate_petrochemical_ponder as ponder
+from generate_vessel_consolidation_ponder import column_unit
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
@@ -247,39 +247,25 @@ def load_units(required):
         old = ponder.OUT;ponder.OUT = TEMPLATE_DATA;scene.save(kind);ponder.OUT = old
         units[kind] = (nbtlib.load(TEMPLATE_DATA / (kind + '.nbt')), machine, input_at, output_at)
         (TEMPLATE_DATA / (kind + '.nbt')).unlink()
-    heights={'operation:air_separation':14,'process:separate_nitric_oxide':2,
-        'process:distill_crude':5,'process:separate_olefins':2,'process:separate_hydrotreater_effluent':3,
-        'process:separate_hydrocracker_effluent':4,'process:distill_slime_coolant':2,'process:distill_swiftness_extract':3}
-    for recipe,height in heights.items():
+    for recipe, levels in COLUMN_LEVELS.items():
         if 'column:'+recipe not in required: continue
-        scene=column_unit(height,recipe=='operation:air_separation')
+        scene=column_unit(levels)
         old=ponder.OUT;ponder.OUT=TEMPLATE_DATA;scene.save('_column');ponder.OUT=old
-        units['column:'+recipe]=(nbtlib.load(TEMPLATE_DATA/'_column.nbt'),(5,1,5),(6,min(3,height),5),(5,height,4))
+        units['column:'+recipe]=(nbtlib.load(TEMPLATE_DATA/'_column.nbt'),(3,1,3),(6,3,3),(3,levels[0],0))
         (TEMPLATE_DATA/'_column.nbt').unlink()
     return units
 
 
-def column_unit(height,air):
-    scene=ponder.Structure(11,height+2)
-    layers=(1,10,14) if air else tuple(range(1,height+1))
-    for y in range(1,height+1):
-        tags=[ponder.string('id',NS+'fractionating_column'),ponder.named(3,'Width',ponder.integer(1)),
-            ponder.named(3,'Height',ponder.integer(height))]
-        if y!=1:tags.append(ponder.named(4,'Controller',struct.pack('>q',(5<<38)|(5<<12)|1)))
-        scene.block(5,y,5,NS+'fractionating_column',nbt=tags,width='1',cell='0',cut='0',
-            inlet=str(int(y==min(3,height))),
-            section='base' if y==1 else 'top' if y==height else 'service' if y==2 else 'body')
-    for index,y in enumerate(layers):
-        scene.outlet_line(5,y,4);motor_pump(scene,5,y,3,'north')
-        scene.outlet_line(5,y,2)
-        z=1 if index%2==0 else 0
-        if z==0:scene.outlet_line(5,y,1)
-        scene.block(5,y,z,NS + 'iron_tank',bottom='true',top='true',shape='window')
-    y=min(3,height)
-    pipe(scene,6,y,5,'east','west');motor_pump(scene,7,y,5,'west')
-    scene.block(9,y,5,NS + 'iron_tank',bottom='true',top='true',shape='window')
-    pipe(scene,8,y,5,'east','west')
-    return scene
+COLUMN_LEVELS = {
+    'operation:air_separation': (15, 11, 1),
+    'process:separate_nitric_oxide': (8, 1),
+    'process:distill_crude': (15, 12, 9, 5, 1),
+    'process:separate_olefins': (8, 1),
+    'process:separate_hydrotreater_effluent': (15, 9, 1),
+    'process:separate_hydrocracker_effluent': (15, 12, 5, 1),
+    'process:distill_slime_coolant': (8, 1),
+    'process:distill_swiftness_extract': (15, 9, 1),
+}
 
 
 def unit_key(stage):

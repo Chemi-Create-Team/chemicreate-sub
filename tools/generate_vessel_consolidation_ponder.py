@@ -44,30 +44,43 @@ def structures():
     scene.block(7, 3, 5, 'create:fluid_valve', facing='up', axis_along_first='false', enabled='true', waterlogged='false')
     save(scene, 'process_vessel', TEMPLATE_DATA / 'process_vessel.nbt')
 
-    for name,height,cuts in (('fractionating_column',5,5),('fractionating_column_binary',2,2),('fractionating_column_air',14,3)):
-        scene = Structure(17,height+3)
-        packed = (8 << 38) | (13 << 12) | 1
-        for y in range(height):
-            data=[string('id',NS+'fractionating_column'),named(3,'Width',integer(1)),named(3,'Height',integer(height))]
-            if y:data.append(named(4,'Controller',struct.pack('>q',packed)))
-            scene.block(8,y+1,13,NS+'fractionating_column',nbt=data,width='1',cell='0',
-                section='base' if y==0 else 'top' if y==height-1 else 'service' if y==1 else 'body',
-                inlet='1' if y==min(2,height-1) else '0',cut='0')
-        inlet=1+min(2,height-1)
-        for x in (9,11):rated_pipe(scene,x,inlet,13,'stainless_steel_pipe','east','west')
-        scene.pump(10,inlet,13,'west');scene.block(12,inlet,13,NS+'iron_tank',bottom='true',top='true',shape='plain')
-        scene.block(10,inlet-1,13,'create:cogwheel',axis='x',waterlogged='false')
-        scene.block(11,inlet-1,13,'create:creative_motor',facing='west')
-        layers=(13,9,0) if height==14 else tuple(range(height-1,-1,-1))
-        for i,layer in enumerate(layers):
-            y=layer+1;pump=11-2*i;tank=9-2*i
-            for z in range(tank+1,13):
-                if z!=pump:scene.outlet_line(8,y,z)
-            scene.pump(8,y,pump,'north')
-            scene.block(8,y,tank,NS+'iron_tank',bottom='true',top='true',shape='plain')
-            scene.block(9,y,pump,'create:cogwheel',axis='z',waterlogged='false')
-            scene.block(9,y,pump+1,'create:creative_motor',facing='north')
-        save(scene,name)
+    columns()
+
+
+def columns():
+    # Keep the column on the centre tile. Every outlet has its own short run.
+    for name, levels in (
+        ('fractionating_column', (15, 12, 9, 5, 1)),
+        ('fractionating_column_binary', (8, 1)),
+        ('fractionating_column_air', (15, 11, 1)),
+    ):
+        save(column_unit(levels), name)
+
+
+def column_unit(levels):
+    height = levels[0]
+    scene = Structure(7, height + 2)
+    packed = (3 << 38) | (3 << 12) | 1
+    for y in range(1, height + 1):
+        data = [string('id', NS+'fractionating_column'), named(3,'Width',integer(1)), named(3,'Height',integer(height))]
+        if y > 1:
+            data.append(named(4, 'Controller', struct.pack('>q', packed)))
+        scene.block(3, y, 3, NS+'fractionating_column', nbt=data, width='1', cell='0',
+                    section='base' if y == 1 else 'top' if y == height else 'service' if y == 2 else 'body',
+                    inlet='1' if y == 3 else '0', cut='0')
+    rated_pipe(scene, 4, 3, 3, 'stainless_steel_pipe', 'east', 'west')
+    scene.pump(5, 3, 3, 'west')
+    scene.block(6, 3, 3, NS+'iron_tank', bottom='true', top='true', shape='window')
+    scene.block(5, 2, 3, 'create:cogwheel', axis='x', waterlogged='false')
+    scene.block(6, 2, 3, 'create:creative_motor', facing='west')
+    for y in levels:
+        scene.outlet_line(3, y, 2)
+        scene.pump(3, y, 1, 'north')
+        scene.block(3, y, 0, NS+'iron_tank', bottom='true', top='true', shape='window')
+        scene.block(4, y, 1, 'create:cogwheel', axis='z', waterlogged='false')
+        scene.block(4, y, 2, 'create:creative_motor', facing='north')
+    return scene
+
 
 
 TEXT = {
