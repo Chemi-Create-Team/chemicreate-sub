@@ -6,7 +6,7 @@ from tower_decks import composite, deck
 import json
 import math
 from pathlib import Path
-from PIL import Image, ImageColor
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = 'create_kombinat'
@@ -93,68 +93,72 @@ def stub():
         'north': {'uv': [11, 11, 16, 16], 'texture': '#pipe', 'cullface': 'north'}, 'east': {'uv': [10.5, 11, 9.5, 16], 'texture': '#pipe'},
         'west': {'uv': [9.5, 16, 10.5, 11], 'texture': '#pipe'}, 'up': {'uv': [10.5, 11, 9.5, 16], 'rotation': 270, 'texture': '#pipe'},
         'down': {'uv': [9.5, 16, 10.5, 11], 'rotation': 270, 'texture': '#pipe'}}}
-    return [tube(-14, -8), rim]
-
-
-# Deck steel.
-PLATE = (204, 207, 210)
-OUTLINE = (92, 96, 100)
-
-
-def shade(c, d): return tuple(max(0, min(255, v + d)) for v in c[:3]) + (255,)
-
-
-def streak(x, y):
-    """Glossy diagonal glare: two bands slanting up to the right, the second one thinner."""
-    t = (x + y * .55) % 22
-    return 22 if 4 <= t < 6.5 else 10 if t < 7.5 and t >= 3 else 16 if 13 <= t < 14.5 else 0
-
-
-def shell():
-    # Each character is one texel. The bands hide the first and last two panel rows.
-    palette = dict(zip('X-.+*', ('#2E343D', '#505966', '#7B8591', '#AAB3BD', '#D8DEE0')))
-    panels = [
-        '+......X+......- +.........-.....',
-        '+......X+......- +.........-.....',
-        '+......X+......- +.........-.....',
-        '+.X....X+....X.- +.X.....X.-.....',
-        '+.*....X+....*.- +.*.....*.-.....',
-        '+......X+......- +.........-.....',
-        '+..+++.X+......- +.....++..-.....',
-        '+......X+..--..- +.........-.....',
-        '+......X+......- +.---.....-.....',
-        '+.--...X+......- +.........-.....',
-        '+......X+.+++..- +...+++...-.....',
-        '+.X....X+....X.- +.X.....X.-.....',
-        '+.*....X+....*.- +.*.....*.-.....',
-        '+------X+------- +----------.....',
-        'XXXXXXXXXXXXXXXX XXXXXXXXXXXXXXXX',
-        '++++++++++++++++ ++++++++++++++++',
-    ]
-    # The two halves of the flange meet between storeys.
-    rows = [row.replace(' ', '') for row in panels]
-    rows += ['+' * 32, '..X.' * 8, '..*.' * 8, 'X' * 32]
-    rows += ['+' * 32, '-' * 32] + ['.' * 32] * 10
-    assert len(rows) == 32 and all(len(row) == 32 for row in rows)
-    image = Image.new('RGB', (32, 32))
-    for y, row in enumerate(rows):
-        for x, pixel in enumerate(row):
-            image.putpixel((x, y), ImageColor.getrgb(palette[pixel]))
-    image.save(A / 'textures/block/absorption_tower/shell.png')
+    # Recess the pipe into a bolted mounting plate. Keep the pipe mouth on the ring boundary.
+    seat = {'from': [2, 2, -10], 'to': [14, 14, -8], 'faces': {
+        'north': {'uv': [10, 10, 16, 16], 'texture': '#shell'},
+        'up': {'uv': [0, 10, 6, 11], 'texture': '#shell'},
+        'down': {'uv': [0, 11, 6, 12], 'texture': '#shell'},
+        **{side: {'uv': [0, 11, 6, 12], 'rotation': 90, 'texture': '#shell'} for side in ('east', 'west')}}}
+    return [seat, tube(-14, -10), rim]
 
 
 def textures():
-    shell()
-    deck = Image.new('RGBA', (32, 32))
+    folder = A / 'textures/block'
+    with Image.open(folder / 'tank/stainless_steel_tank.png') as tank:
+        shades = sorted(color for _, color in tank.convert('RGB').getcolors())
+    dark, edge, shadow, steel, light, glint = shades
+    palette = dict(zip('X-:.+*', shades))
+    shell = Image.new('RGB', (32, 32), steel)
+    draw = ImageDraw.Draw(shell)
+
+    # The 16 px face and the chamfer share a light source, with the highlight offset on the chamfer.
+    for y in range(16):
+        flat = '+..++......:::.-'
+        bevel = '+....+++..:-'
+        if y in (2, 13):
+            flat, bevel = ':..::......---.X', ':....:::..-X'
+        elif y in (3, 12):
+            flat, bevel = '+..+.......:::.-', '+.....++..:-'
+        for x, tone in enumerate(flat + bevel):
+            draw.point((x, y), palette[tone])
+    draw.line((3, 5, 3, 8), glint)
+    draw.line((23, 8, 23, 10), glint)
+    for x in (1, 14, 17, 25):
+        for y in (3, 11):
+            draw.point((x, y), edge)
+            draw.point((x, y + 1), glint)
+
+    # Rolled lip, bolt heads, recessed joint and underside.
+    for y, color in enumerate((light, shadow, edge, dark, light, edge, steel, edge), 16):
+        draw.line((0, y, 31, y), color)
+    for x in range(2, 32, 4):
+        draw.line((x, 17, x + 1, 17), glint)
+        draw.line((x, 18, x + 1, 18), shadow)
+        draw.point((x + 1, 18), dark)
+    draw.line((3, 16, 5, 16), glint)
+    draw.line((3, 20, 5, 20), glint)
+    draw.rectangle((20, 20, 31, 31), fill=steel, outline=dark)
+    draw.line(((20, 30), (20, 20), (30, 20)), light)
+    for x in (21, 30):
+        for y in (21, 29):
+            draw.point((x, y), dark)
+            draw.point((x, y + 1), glint)
+    shell.save(folder / 'absorption_tower/shell.png')
+
+    # Planar UVs wrap each octagonal lip. Leave the centre clear for the stepped inlet.
+    deck = Image.new('RGB', (32, 32), steel)
+    draw = ImageDraw.Draw(deck)
     for y in range(32):
         for x in range(32):
-            dx, dz = x + .5 - 16, y + .5 - 16
-            c = shade(PLATE, 14 + streak(x, y) // 2)
-            h = math.hypot(dx, dz)
-            if 3.5 < h < 4.6: c = OUTLINE + (255,)
-            elif h <= 3.5: c = shade(PLATE, -4 if dx + dz > 0 else 18)
-            deck.putpixel((x, y), c)
-    deck.save(A / 'textures/block/absorption_tower/deck.png')
+            dx, dz = abs(x - 15.5), abs(y - 15.5)
+            inset = min(16 - max(dx, dz), (24 - dx - dz) / math.sqrt(2))
+            if inset < 1:
+                draw.point((x, y), glint if x + y < 31 else light)
+            elif inset < 2:
+                draw.point((x, y), shadow)
+            elif 5 <= x <= 7 or 22 <= x <= 23:
+                draw.point((x, y), light)
+    deck.save(folder / 'absorption_tower/deck.png')
 
 
 def models():

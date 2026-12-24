@@ -10,6 +10,67 @@
  "elements": [
   {
    "from": [
+    2,
+    2,
+    -10
+   ],
+   "to": [
+    14,
+    14,
+    -8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10,
+      10,
+      16,
+      16
+     ],
+     "texture": "#shell"
+    },
+    "up": {
+     "uv": [
+      0,
+      10,
+      6,
+      11
+     ],
+     "texture": "#shell"
+    },
+    "down": {
+     "uv": [
+      0,
+      11,
+      6,
+      12
+     ],
+     "texture": "#shell"
+    },
+    "east": {
+     "uv": [
+      0,
+      11,
+      6,
+      12
+     ],
+     "rotation": 90,
+     "texture": "#shell"
+    },
+    "west": {
+     "uv": [
+      0,
+      11,
+      6,
+      12
+     ],
+     "rotation": 90,
+     "texture": "#shell"
+    }
+   }
+  },
+  {
+   "from": [
     4,
     4,
     -14
@@ -17,7 +78,7 @@
    "to": [
     12,
     12,
-    -8
+    -10
    ],
    "faces": {
     "east": {
