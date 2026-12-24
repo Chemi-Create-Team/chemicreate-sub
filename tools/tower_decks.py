@@ -1,4 +1,4 @@
-"""Bake each octagonal end as three disjoint quads with continuous planar UVs."""
+"""Bake planar octagonal ends with separate edge-aligned lid trim."""
 
 
 def deck(radius, flat, y, side, texture):
@@ -24,7 +24,7 @@ def lid_texture(folder):
     for j in range(32):
         for i in range(32):
             x, z = i-15.5, j-15.5
-            r = max(abs(x), abs(z), (abs(x)+abs(z))/2**.5)
+            r = max(abs(x), abs(z))
             tone = (3, 4, 4, 5, 5, 4, 4, 4, 3, 3, 4, 4, 4, 4, 4, 4)[(i+j//3)%16]
             if r >= 13:
                 tone = (1, 6, 3)[int(min(15, r))-13]
@@ -63,6 +63,20 @@ def composite(path, model):
         assert 0 < flat < radius and (y, side) not in seen
         seen.add((y, side))
         lines.append('usemtl ' + texture)
+        uv_radius = radius
+        if texture == 'lid':
+            # Map the same straight three-texel strip along all eight edges.
+            outer = [(-flat, -radius), (-radius, -flat), (-radius, flat), (-flat, radius),
+                     (flat, radius), (radius, flat), (radius, -flat), (flat, -radius)]
+            scale = 13 / 16
+            for a, b in zip(outer, outer[1:] + outer[:1]):
+                for (x, z), k, sign in ((a, 1, -1), (b, 1, 1), (b, scale, 1), (a, scale, -1)):
+                    lines.append(f'v {(8+x*k)/16:.7f} {y/16:.7f} {(8+z*k)/16:.7f}')
+                    lines.append(f'vt {.5+sign*k*flat/(2*radius):.7f} {.5-k/2:.7f}')
+                lines.append('f ' + ' '.join(f'{i}/{i}' for i in range(index, index+4)))
+                index += 4
+            radius *= scale
+            flat *= scale
         rows = [(-radius, flat), (-flat, radius), (flat, radius), (radius, flat)]
         for (z0, w0), (z1, w1) in zip(rows, rows[1:]):
             points = [(-w0, z0), (-w1, z1), (w1, z1), (w0, z0)]
@@ -70,7 +84,7 @@ def composite(path, model):
                 points.reverse()
             for x, z in points:
                 lines.append(f'v {(8+x)/16:.7f} {y/16:.7f} {(8+z)/16:.7f}')
-                lines.append(f'vt {.5+x/(2*radius):.7f} {.5+z/(2*radius):.7f}')
+                lines.append(f'vt {.5+x/(2*uv_radius):.7f} {.5+z/(2*uv_radius):.7f}')
             lines.append('f ' + ' '.join(f'{i}/{i}' for i in range(index, index+4)))
             index += 4
     obj.write_text('\n'.join(lines)+'\n')
