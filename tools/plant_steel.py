@@ -7,28 +7,36 @@ with Image.open(ROOT / 'transport/stainless_steel_pipes.png') as pipe:
     STEEL = sorted(rgb[:3] for _, rgb in pipe.convert('RGBA').getcolors() if rgb[3] == 255)
 
 
-def sheet(name, size, tone):
+def finish(red, green, blue):
+    # Retain the pipe's shadows and specular colour across all four finishes.
+    return [tuple(c + shift * min(i, 8 - i) // 4 for c, shift in zip(rgb, (red, green, blue)))
+            for i, rgb in enumerate(STEEL)]
+
+
+def sheet(name, size, palette, tone):
     image = Image.new('RGB', (size, size))
-    image.putdata([STEEL[tone(x, y)] for y in range(size) for x in range(size)])
+    image.putdata([palette[tone(x, y)] for y in range(size) for x in range(size)])
     image.save(ROOT / (name + '.png'))
     return image
 
 
 def jacket(x, y):
-    # Standing seam on the insulated face, with the reflection stepping across two sheets.
-    if x in (0, 15):
-        return 8 if x == 0 else 4
-    if y in (1, 14):
-        return 6 if y == 1 else 5
-    return int('6677887766655667'[(x + (y + 1) // 6) % 16])
+    if y in (0, 15):
+        return 2 if y else (8 if 3 <= x <= 9 else 7)
+    if x in (1, 14) and y in (2, 3, 12, 13):
+        return 1 if y in (2, 12) else 8
+    if (x == 4 and 4 <= y <= 8) or (x == 10 and y in (9, 10)):
+        return 6
+    return int('3755667776655542'[x])
 
 
 def column():
-    sheet('fractionating_column/plate', 16, jacket)
-    for part, ramp in [('edge', '3467544323445653'), ('steel', '4567766556677654'),
-                       ('frame', '3456654445666543')]:
-        sheet('fractionating_column/' + part, 16,
-              lambda x, y: int(ramp[x]) + (1 if y in (0, 2) else -1 if y == 15 else 0))
+    palette = finish(9, 6, 3)
+    sheet('fractionating_column/plate', 16, palette, jacket)
+    for part, ramp in [('edge', '1467544323456751'), ('steel', '1355667766554431'),
+                       ('frame', '1356654224566541')]:
+        sheet('fractionating_column/' + part, 16, palette,
+              lambda x, y: int(ramp[x]) + (1 if y == 0 else -1 if y == 15 else 0))
 
 
 def vessel(name, pressure):
@@ -40,28 +48,36 @@ def vessel(name, pressure):
         right = col in (0, 3)
         top = row in (0, 3)
         bottom = row in (2, 3)
+        if pressure and (y < 2 or y >= 14):
+            if x in (3, 11) and y < 2:
+                return (0, 8)[y]
+            return (3, 4, 7, 1)[y if y < 2 else y - 12]
+        if not pressure:
+            if top and y < 3:
+                return (8 if 4 <= x <= 9 else 7, 5, 2)[y]
+            if bottom and y >= 13:
+                return (6, 3, 1)[y - 13]
         if left and x < 2:
-            return (2, 6)[x]
+            return (1, 5)[x]
         if right and x >= 14:
             return (3, 1)[x - 14]
-        if pressure:
-            # A dark double shoulder around each joint, with flush bolt heads.
-            if y < 3 or y >= 13:
-                if x in (3, 11) and y in (0, 1):
-                    return 1 if y == 0 else 7
-                return (3, 4, 1, 6, 4, 2)[y if y < 3 else y - 10]
-            if x in (0, 15):
-                return 5 if x == 0 else 2
-            return int('3445544333444432'[(x + y // 6) % 16])
-        if top and y < 3:
-            return (7, 5, 3)[y]
-        if bottom and y >= 13:
-            return (6, 4, 2)[y - 13]
-        # Broad highlights follow the curve, continuous through vertically repeated cells.
-        distance = (x + max(0, col - 1) * 16 + min(y, 15 - y) // 3) % 24
-        return int('445556677766555544455554'[distance])
 
-    image = sheet('tank/' + name + '_connected', 64, face)
+        # Match the inside edges of the connected tiles, even on wide tanks.
+        if pressure:
+            ramps = ('2334555544443332', '2333444455554444',
+                     '4444555444444444', '4444444444333332')
+        else:
+            ramps = ('3345567766554433', '3344555566677766',
+                     '6666777766666666', '6666555555444433')
+        tone = int(ramps[col][x])
+        if x == 5 and 5 <= y <= 8:
+            return tone + 1
+        if x == 11 and y in (10, 11):
+            return tone - 1
+        return tone
+
+    palette = finish(-8, -5, 0) if pressure else finish(0, 3, 6)
+    image = sheet('tank/' + name + '_connected', 64, palette, face)
     image.crop((0, 48, 16, 64)).save(ROOT / 'tank' / (name + '.png'))
 
 

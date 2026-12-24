@@ -104,26 +104,26 @@ def stub():
 
 def textures():
     folder = A / 'textures/block'
-    from plant_steel import STEEL
-    dark, edge, shadow, steel, light, glint = (STEEL[i] for i in (1, 2, 4, 5, 7, 8))
+    from plant_steel import finish
+    palette = finish(-5, 1, 7)
+    dark, edge, shadow, steel, light, glint = (palette[i] for i in (1, 2, 4, 5, 7, 8))
     shell = Image.new('RGB', (32, 32), steel)
     draw = ImageDraw.Draw(shell)
 
     # The 16 px face and the chamfer share a light source, with the highlight offset on the chamfer.
     for y in range(16):
-        offset = min(y, 15 - y) // 3
-        for start, ramp in ((0, '6544567765544356'), (16, '655433566775')):
+        for start, ramp in ((0, '2344566655554442'), (16, '234455544332')):
             for x in range(len(ramp)):
-                tone = int(ramp[(x + offset) % len(ramp)])
+                tone = int(ramp[x])
                 if x == 0:
                     tone = 7
                 elif x == len(ramp) - 1:
                     tone = 2
                 elif y in (2, 13):
                     tone -= 1
-                draw.point((start + x, y), STEEL[tone])
-    draw.line((5, 6, 5, 9), glint)
-    draw.line((24, 4, 24, 5), glint)
+                draw.point((start + x, y), palette[tone])
+    draw.line((5, 6, 5, 9), light)
+    draw.line((21, 4, 21, 5), light)
     for x in (1, 14, 17, 25):
         for y in (3, 11):
             draw.point((x, y), edge)
@@ -154,11 +154,23 @@ def textures():
             dx, dz = abs(x - 15.5), abs(y - 15.5)
             inset = min(16 - max(dx, dz), (24 - dx - dz) / math.sqrt(2))
             if inset < 1:
-                draw.point((x, y), glint if x + y < 31 else light)
+                draw.point((x, y), glint if x + y < 15 else light)
             elif inset < 2:
                 draw.point((x, y), shadow)
             elif 5 <= x <= 7 or 22 <= x <= 23:
                 draw.point((x, y), light)
+            elif 8 <= x <= 11:
+                draw.point((x, y), palette[6])
+            elif x >= 25 or y >= 28:
+                draw.point((x, y), palette[3])
+            elif y == 27:
+                draw.point((x, y), shadow)
+            elif x == 15 and 3 <= y <= 5:
+                draw.point((x, y), dark)
+            elif x == 16 and 3 <= y <= 5:
+                draw.point((x, y), light)
+            elif x == 15 and 26 <= y <= 27:
+                draw.point((x, y), edge)
     deck.save(folder / 'absorption_tower/deck.png')
 
 
