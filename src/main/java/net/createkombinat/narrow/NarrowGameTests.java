@@ -31,6 +31,28 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void mixedMetalCells(GameTestHelper h) {
+        verifyMixedCells(pipe(h,3,3));
+        h.succeed();
+    }
+
+    public static void verifyMixedCells(NarrowBE be) {
+        var lookup = be.getLevel().registryAccess();
+        for (int i=0;i<8;i++)
+            if (!be.install(i,i,NS,false,(i&1)!=0,null)) throw new IllegalStateException("Cannot fill cell "+i);
+        var saved = be.saveWithoutMetadata(lookup);
+        var copy = new NarrowBE(be.getBlockPos(),be.getBlockState());
+        copy.loadWithComponents(saved,lookup);
+        for (int i=0;i<8;i++) {
+            var expected = (i&1)==0 ? NarrowRegistry.PIPE.get() : NarrowRegistry.NICKEL_PIPE.get();
+            if (!copy.laneItem(i,false).is(expected) || !be.removeLane(i).is(expected))
+                throw new IllegalStateException("Wrong material at cell "+i);
+        }
+        if (!be.install(1,1,NS,false) || !be.laneItem(1,false).is(NarrowRegistry.PIPE.get()))
+            throw new IllegalStateException("Material persisted in vacant cell");
+    }
+
+    @GameTest(template="test_fractionation")
     public static void narrowOpenGasOutlet(GameTestHelper h) {
         var pump = pipe(h,3,3);
         var line = pipe(h,3,4);

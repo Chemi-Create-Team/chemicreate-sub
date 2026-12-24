@@ -118,24 +118,6 @@ def tanks():
         write(A / f'models/item/{tank}.json', {'parent': NS + f'block/{tank}/block_single_window'})
 
 
-def box(f, t, tex, faces=('north', 'south', 'east', 'west', 'up', 'down')):
-    x1, y1, z1 = f
-    x2, y2, z2 = t
-    uv = {'north': [16 - x2, 16 - y2, 16 - x1, 16 - y1], 'south': [x1, 16 - y2, x2, 16 - y1], 'west': [z1, 16 - y2, z2, 16 - y1],
-          'east': [16 - z2, 16 - y2, 16 - z1, 16 - y1], 'up': [x1, z1, x2, z2], 'down': [x1, 16 - z2, x2, 16 - z1]}
-    return {'from': f, 'to': t, 'faces': {face: {'uv': uv[face], 'texture': '#' + tex} for face in faces}}
-
-
-def turn(f, t, side):
-    """Rotate an arm authored for north (-Z) to another side."""
-    def p(v):
-        x, y, z = v
-        return {'north': (x, y, z), 'south': (16 - x, y, 16 - z), 'east': (16 - z, y, x), 'west': (z, y, 16 - x),
-                'up': (x, 16 - z, y), 'down': (x, z, 16 - y)}[side]
-    a, b = p(f), p(t)
-    return [min(a[i], b[i]) for i in range(3)], [max(a[i], b[i]) for i in range(3)]
-
-
 def pipe(name, light, dark, face, band, collar, r):
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
@@ -145,21 +127,10 @@ def pipe(name, light, dark, face, band, collar, r):
                 c = band
             im.putpixel((x, y), grain(x, y, c))
     im.save(A / f'textures/block/transport/{name}.png')
-    textures = {'body': NS + f'block/transport/{name}', 'collar': collar if ':' in collar else NS + collar, 'particle': NS + f'block/transport/{name}'}
-    a, b = 8 - r, 8 + r
-    # Core, plain stub and flange touch without overlapping.
-    write(A / f'models/block/{name}/core.json', {'parent': 'minecraft:block/block', 'textures': textures, 'elements': [box([a, a, a], [b, b, b], 'body')]})
-    arms = {}
-    for side in ('north', 'south', 'east', 'west', 'up', 'down'):
-        arms[side] = [box(*turn([a, a, 0], [b, b, 2], side), 'body'), box(*turn([a - 1, a - 1, 2], [b + 1, b + 1, a], side), 'collar')]
-        write(A / f'models/block/{name}/{side}.json', {'parent': 'minecraft:block/block', 'textures': textures, 'elements': arms[side]})
-    write(A / f'models/block/{name}/inventory.json', {'parent': 'minecraft:block/block', 'textures': textures,
-          'elements': [box([a, a, a], [b, b, b], 'body')] + arms['north'] + arms['south']})
-    states = json.loads((A / 'blockstates/nickel_alloy_pipe.json').read_text(encoding='utf-8'))
-    for part in states['multipart']:
-        part['apply']['model'] = part['apply']['model'].replace('nickel_alloy_pipe', name)
-    write(A / f'blockstates/{name}.json', states)
-    write(A / f'models/item/{name}.json', {'parent': NS + f'block/{name}/inventory'})
+    # Keep the pump texture above. The pipe shares stainless geometry and uses an atlas palette.
+    write(A / f'blockstates/{name}.json', json.loads((A / 'blockstates/stainless_steel_pipe.json').read_text(encoding='utf-8')))
+    sprite = NS + 'block/transport/stainless_steel_pipes_nickel'
+    write(A / f'models/item/{name}.json', {'parent': NS + 'item/stainless_steel_pipe', 'textures': {'1': sprite, 'particle': sprite}})
 
 
 def survival():

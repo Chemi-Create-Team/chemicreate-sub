@@ -22,6 +22,17 @@
       "permutations": {
         "kombinat_iron": "create_kombinat:palettes/handling_iron"
       }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "create_kombinat:block/transport/stainless_steel_pipes",
+        "create_kombinat:block/transport/stainless_steel_pipes_connected"
+      ],
+      "palette_key": "create_kombinat:palettes/steel_key",
+      "permutations": {
+        "nickel": "create_kombinat:palettes/nickel"
+      }
     }
   ]
 }

@@ -20,6 +20,7 @@ public final class NarrowRegistry {
     public static final DeferredBlock<NarrowBlock> BLOCK = BLOCKS.registerBlock("narrow_pipe", NarrowBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).noOcclusion().dynamicShape().noLootTable().pushReaction(PushReaction.BLOCK));
     public static final Supplier<Item> PIPE = ITEMS.register("narrow_pipe", () -> new NarrowItem(false));
+    public static final Supplier<Item> NICKEL_PIPE = ITEMS.register("nickel_narrow_pipe", () -> new NarrowItem(false, true));
     public static final Supplier<Item> PUMP = ITEMS.register("narrow_pump", () -> new NarrowItem(true));
     public static final Supplier<BlockEntityType<NarrowBE>> ENTITY = TYPES.register("narrow_pipe",
         () -> BlockEntityType.Builder.of(NarrowBE::new, BLOCK.get()).build(null));

@@ -1,3 +1,7 @@
 {
-  "parent": "create_kombinat:block/nickel_alloy_pipe/inventory"
+  "parent": "create_kombinat:item/stainless_steel_pipe",
+  "textures": {
+    "1": "create_kombinat:block/transport/stainless_steel_pipes_nickel",
+    "particle": "create_kombinat:block/transport/stainless_steel_pipes_nickel"
+  }
 }

@@ -18,6 +18,8 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
     private static PartialModel part(String id) {
         return PartialModel.of(CreateKombinat.location("block/narrow/" + id));
     }
+    private static final PartialModel NI_CORE = part("nickel_core"), NI_COLLAR = part("nickel_collar"),
+        NI_ARM = part("nickel_arm"), NI_FLANGE = part("nickel_flange"), NI_LINK = part("nickel_link");
     private static final PartialModel CORE = part("core"), COLLAR = part("collar"), ARM = part("arm"), FLANGE = part("flange"), PUMP = part("pump"), LINK = part("link");
     static int selected(NarrowBE be) {
         var hit=net.minecraft.client.Minecraft.getInstance().hitResult;
@@ -71,7 +73,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
         ms.pushPose();
         ms.translate(start.x/16,start.y/16,start.z/16);
         ms.mulPose(new org.joml.Quaternionf().rotationTo(new org.joml.Vector3f(0,0,1),delta));
-        draw(be,ms,vc,light,LINK,Direction.SOUTH,0,delta.length()/4);
+        draw(be,ms,vc,light,be.nickel(i) ? NI_LINK : LINK,Direction.SOUTH,0,delta.length()/4);
         ms.popPose();
     }
 
@@ -115,10 +117,10 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
                 float start=3;
                 boolean exposed = NarrowFlow.exposed(be,i,d);
                 float span = length - start - (exposed ? 1 : 0);
-                if (span > 0) draw(be,ms,vc,light,joint ? COLLAR : ARM,d,start,span/4);
-                if (exposed) draw(be,ms,vc,light,FLANGE,d,length,1);
+                if (span > 0) draw(be,ms,vc,light,be.nickel(i) ? (joint ? NI_COLLAR : NI_ARM) : (joint ? COLLAR : ARM),d,start,span/4);
+                if (exposed) draw(be,ms,vc,light,be.nickel(i) ? NI_FLANGE : FLANGE,d,length,1);
             }
-            draw(be,ms,vc,light,pump?PUMP:CORE,front,0,1);
+            draw(be,ms,vc,light,pump ? PUMP : be.nickel(i) ? NI_CORE : CORE,front,0,1);
             ms.popPose();
         }
     }

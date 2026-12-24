@@ -1,0 +1,10 @@
+{
+  "parent": "create_kombinat:block/narrow/flange",
+  "textures": {
+    "particle": "create_kombinat:block/transport/stainless_steel_pipes_nickel",
+    "steel": "create_kombinat:block/transport/stainless_steel_pipes_nickel",
+    "dark": "create_kombinat:block/transport/stainless_steel_pipes_nickel",
+    "rim": "create_kombinat:block/transport/stainless_steel_pipes_nickel",
+    "body": "create_kombinat:block/transport/stainless_steel_pipes_nickel"
+  }
+}

@@ -18,6 +18,7 @@ public class NarrowBE extends KineticBlockEntity {
     private final int[] masks = new int[8];
     private final int[] corners = new int[8];
     private final int[] autoStraight = new int[8];
+    private final boolean[] nickel = new boolean[CELLS];
     private final boolean[] pumps = new boolean[8];
     private final boolean[] reversals = new boolean[8];
     public final FluidTank[] tanks = new FluidTank[8];
@@ -108,6 +109,7 @@ public class NarrowBE extends KineticBlockEntity {
     }
 
     public boolean occupied(int i) { return masks[i] != 0; }
+    boolean nickel(int i) { return nickel[i]; }
     public boolean pump(int i) { return pumps[i]; }
     public boolean reversed(int i) { return reversals[i]; }
     public int mask(int i) { return masks[i]; }
@@ -168,14 +170,15 @@ public class NarrowBE extends KineticBlockEntity {
     }
 
     public boolean install(int i, int corner, int mask, boolean pump) {
-        return install(i,corner,mask,pump,null);
+        return install(i,corner,mask,pump,false,null);
     }
 
-    boolean install(int i, int corner, int mask, boolean pump, Direction preferred) {
+    boolean install(int i, int corner, int mask, boolean pump, boolean isNickel, Direction preferred) {
         if (!canInstall(i, corner, mask, pump)) return false;
         corners[i] = corner;
         masks[i] = mask;
         pumps[i] = pump;
+        nickel[i] = !pump && isNickel;
         autoStraight[i] = !pump && isStraight(mask) ? mask : 0;
         if (preferred!=null && autoStraight[i]!=0 && level!=null && !level.isClientSide)
             masks[i] = automaticMask(i,bit(preferred));
@@ -204,7 +207,7 @@ public class NarrowBE extends KineticBlockEntity {
 
     public ItemStack laneItem(int i, boolean contents) {
         if (!occupied(i)) return ItemStack.EMPTY;
-        ItemStack stack = new ItemStack(pump(i) ? NarrowRegistry.PUMP.get() : NarrowRegistry.PIPE.get());
+        ItemStack stack = new ItemStack(pump(i) ? NarrowRegistry.PUMP.get() : nickel[i] ? NarrowRegistry.NICKEL_PIPE.get() : NarrowRegistry.PIPE.get());
         if (contents && !tanks[i].isEmpty() && level != null) {
             CompoundTag tag = new CompoundTag();
             tag.put("NarrowFluid", tanks[i].getFluid().save(level.registryAccess()));
@@ -231,6 +234,7 @@ public class NarrowBE extends KineticBlockEntity {
         autoStraight[i] = 0;
         corners[i] = 0;
         pumps[i] = false;
+        nickel[i] = false;
         reversals[i] = false;
         tanks[i].setFluid(FluidStack.EMPTY);
         topologyChanged();
@@ -384,7 +388,7 @@ public class NarrowBE extends KineticBlockEntity {
         if (slot < 0 || !occupied(slot)) return false;
         var fluid = tanks[slot].isEmpty() ? flowing(slot) : tanks[slot].getFluid();
         if (fluid.isEmpty()) return false;
-        net.createkombinat.transport.PipeMaterial.STAINLESS.describe(lines,fluid,shift);
+        (nickel[slot] ? net.createkombinat.transport.PipeMaterial.NICKEL_ALLOY : net.createkombinat.transport.PipeMaterial.STAINLESS).describe(lines,fluid,shift);
         return true;
     }
 
@@ -402,6 +406,7 @@ public class NarrowBE extends KineticBlockEntity {
             lane.putInt("Corner", corners[i]);
             lane.putInt("AutoStraight", autoStraight[i]);
             lane.putBoolean("Pump", pumps[i]);
+            if (nickel[i]) lane.putBoolean("Nickel", true);
             lane.putBoolean("Reversed", reversals[i]);
             lane.put("Tank", tanks[i].writeToNBT(lookup, new CompoundTag()));
             if (packet && level != null) {
@@ -424,6 +429,7 @@ public class NarrowBE extends KineticBlockEntity {
             masks[i] = lane.getInt("Mask") & 63;
             corners[i] = lane.getInt("Corner") & 7;
             pumps[i] = lane.getBoolean("Pump");
+            nickel[i] = !pumps[i] && lane.getBoolean("Nickel");
             int base = lane.contains("AutoStraight") ? lane.getInt("AutoStraight") : masks[i];
             autoStraight[i] = !pumps[i] && isStraight(base) ? base : 0;
             groups[i] = i;
