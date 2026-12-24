@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "rim": "create_kombinat:block/stirred_tank/internal/brace",
+    "rim": "create_kombinat:block/stirred_tank/internal/bearing",
     "particle": "create_kombinat:block/reactor/silver/frame"
   },
   "elements": [
@@ -56,10 +56,10 @@
         "up": {
           "texture": "#rim",
           "uv": [
-            0,
-            0,
-            2,
-            10
+            3,
+            3,
+            5,
+            13
           ]
         },
         "down": {
@@ -124,10 +124,10 @@
         "up": {
           "texture": "#rim",
           "uv": [
-            0,
-            0,
-            2,
-            10
+            11,
+            3,
+            13,
+            13
           ]
         },
         "down": {
@@ -192,10 +192,10 @@
         "up": {
           "texture": "#rim",
           "uv": [
-            0,
-            0,
-            6,
-            2
+            5,
+            3,
+            11,
+            5
           ]
         },
         "down": {
@@ -260,10 +260,10 @@
         "up": {
           "texture": "#rim",
           "uv": [
-            0,
-            0,
-            6,
-            2
+            5,
+            11,
+            11,
+            13
           ]
         },
         "down": {

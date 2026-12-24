@@ -80,8 +80,10 @@ def shaft_bearing():
     for a, b in pieces:
         dx, dy, dz = (b[i] - a[i] for i in range(3))
         sizes = {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy), 'up': (dx, dz), 'down': (dx, dz)}
-        elements.append({'from': a, 'to': b, 'faces': {face: {'texture': '#rim', 'uv': [0, 0, w, h]} for face, (w, h) in sizes.items()}})
-    write(A / 'models/block/stirred_tank/parts/shaft_bearing.json', {'parent': 'minecraft:block/block', 'textures': {'rim': BRACE, 'particle': S + 'frame'}, 'elements': elements})
+        faces = {face: {'texture': '#rim', 'uv': [0, 0, w, h]} for face, (w, h) in sizes.items()}
+        faces['up']['uv'] = [a[0], a[2], b[0], b[2]]
+        elements.append({'from': a, 'to': b, 'faces': faces})
+    write(A / 'models/block/stirred_tank/parts/shaft_bearing.json', {'parent': 'minecraft:block/block', 'textures': {'rim': f'{NS}:block/stirred_tank/internal/bearing', 'particle': S + 'frame'}, 'elements': elements})
 
 
 def models():
@@ -269,28 +271,34 @@ def names():
         path.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))
 
 
-# The separator sheet's grey levels, from its darkest groove to its brightest highlight.
-GREY = 37, 51, 80, 101, 121, 142, 160, 224
-
-
-def lining_texture():
-    """The vessel's inside: plain brushed stainless with a girth weld along the foot, seamless all round so it wraps the round bore."""
-    rng = random.Random(23)
-    im = Image.new('RGBA', (16, 16))
-    for y in range(15):
-        x = 0
-        while x < 16:
-            run, level = rng.randint(3, 8), rng.choice((4, 4, 4, 5, 3))
-            for k in range(min(run, 16 - x)):
-                grey = GREY[level] + rng.choice((0, 0, 2, -2))
-                im.putpixel((x + k, y), (grey, grey, grey + 2, 255))
-            x += run
-    for x in range(16):
-        im.putpixel((x, 15), (GREY[2], GREY[2], GREY[2] + 2, 255))
-        im.putpixel((x, 0), (GREY[6], GREY[6], GREY[6] + 2, 255))
-    out = A / 'textures/block/stirred_tank/internal/lining.png'
-    out.parent.mkdir(parents=True, exist_ok=True)
-    im.save(out)
+def internal_textures():
+    folder = A / 'textures/block/stirred_tank/internal'
+    steel = ['303235', '45474a', '5c5e60', '757676', '929290', 'b5b4ae', 'dad9cd']
+    palette = [tuple(bytes.fromhex(color)) for color in steel + ['d09942', 'ffdb86']]
+    # The supports use the first four columns, from the wall to the bearing.
+    brace = Image.new('RGB', (16, 16))
+    bearing = Image.new('RGB', (16, 16))
+    lining = Image.new('RGB', (16, 16))
+    for y in range(16):
+        rail = ('4442', '6151', '5331', '2221', '6442', '5442', '5432', '5432',
+                '5432', '5432', '5442', '6442', '2221', '6151', '4442', '2221')[y]
+        for x in range(16):
+            brace.putpixel((x, y), palette[int(rail[x % 4])])
+            d = min(x-3, y-3, 12-x, 12-y)
+            shade = 2 if y == 0 else 1
+            if d == 0:
+                shade = 4 if x == 3 or y == 3 else 1
+            elif d == 1:
+                shade = 8 if x == 4 or y == 4 else 7
+            if x in (4, 11) and y in (4, 11):
+                shade = 0
+            bearing.putpixel((x, y), palette[shade])
+            value = (93, 93, 96, 101, 106, 110, 110, 106, 101, 101, 98, 98, 98, 96, 96, 93)[x]
+            if (x, y) in ((3, 3), (4, 3), (5, 3), (10, 11), (11, 11)):
+                value += 5
+            lining.putpixel((x, y), (value, value+1, value+2))
+    for name, image in [('brace', brace), ('bearing', bearing), ('lining', lining)]:
+        image.save(folder / (name + '.png'))
 
 
 def stirred_tank(state):
@@ -485,18 +493,6 @@ def stirred_cap(covered=False):
     rng = random.Random(41)
     source = Image.open(A / 'textures/block/tank/stirred_tank_connected.png').convert('RGBA')
     palette = sorted(set((source.getpixel((x, y)) for y in range(source.height) for x in range(source.width))), key=lambda p: sum(p[:3]))
-    if not covered:
-        brace = Image.new('RGBA', (16, 16))
-        grain_rng = random.Random(52)
-        for y in range(16):
-            for x in range(16):
-                shade = grain_rng.choice((2, 3, 3, 3, 4))
-                if x % 4 == 0:
-                    shade -= 1
-                if y in (1, 14) and x % 4 == 2:
-                    shade = 0
-                brace.putpixel((x, y), palette[shade])
-        brace.save(A / 'textures/block/stirred_tank/internal/brace.png')
     sheet = Image.open(ROOT / 'tools/data/stirred_tank_cap_connected.png').convert('RGBA')
     for y in range(48):
         x = 0
@@ -542,6 +538,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     stirred_cap()
     stirred_cap(True)
+    internal_textures()
     shaft_bearing()
     impeller_texture(args.create_jar)
     internals()

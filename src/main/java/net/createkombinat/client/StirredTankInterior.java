@@ -229,6 +229,14 @@ final class StirredTankInterior {
             float u0 = ARC[i] / 16, u1 = ARC[i + 1] / 16;
             float tile = (float) Math.floor(u0);
             Point a = lower.at(i), b = lower.at(i + 1), A = upper.at(i), B = upper.at(i + 1);
+            // Project one sheet across the dished floor so the grain does not converge at the shaft.
+            if (normal < 0 && top <= SHOULDER) {
+                dishVertex(vc, pose, sprite, A, top, upper.slope(), topNormal, light, overlay);
+                dishVertex(vc, pose, sprite, a, bottom, lower.slope(), bottomNormal, light, overlay);
+                dishVertex(vc, pose, sprite, b, bottom, lower.slope(), bottomNormal, light, overlay);
+                dishVertex(vc, pose, sprite, B, top, upper.slope(), topNormal, light, overlay);
+                continue;
+            }
             if (u1 > tile + 1) {
                 float t = (tile + 1 - u0) / (u1 - u0);
                 Point seam = a.lerp(b, t), upperSeam = A.lerp(B, t);
@@ -243,7 +251,14 @@ final class StirredTankInterior {
         }
     }
 
-    // Texture seams are measured on the upright wall and carried down the bowl.
+    private static void dishVertex(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite,
+            Point p, float y, float slope, float normal, int light, int overlay) {
+        float diameter = 2 * StirredTankBlock.BORE_RADIUS;
+        vertex(vc, pose, sprite, p, y, .5f + p.x() / diameter, .5f + p.z() / diameter,
+            p.nx() * normal, -slope * normal, p.nz() * normal, 0, -1, light, overlay);
+    }
+
+    // Texture seams follow the upright wall.
     private static float[] arc() {
         var distances = new float[SIDES + 1];
         for (int i = 1; i <= SIDES; i++) {
