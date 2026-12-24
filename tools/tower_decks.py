@@ -6,7 +6,7 @@ def deck(radius, flat, y, side, texture):
 
 
 def dished_head(radius, lip, crown, frame):
-    """Seat the cryogenic tank profile one pixel below the top flange."""
+    """Seat the cryogenic tank profile flush with the top flange."""
     from generate_cryogenic_tank import GAS_HEAD, TAN
 
     def ring(r, y):
@@ -15,9 +15,8 @@ def dished_head(radius, lip, crown, frame):
                                        (-r, -t), (-r, t), (-t, r), (t, r))]
 
     seat = radius - 2
-    base = lip - 1
-    levels = [(radius, lip, frame), (seat, lip, frame)]
-    levels.extend((seat * scale, base + (crown - base) * t, 'rim' if t == 0 else 'head')
+    levels = [(radius, lip, frame)]
+    levels.extend((seat * scale, lip + (crown - lip) * t, 'rim' if t == 0 else 'head')
                   for t, scale in GAS_HEAD)
     faces = []
     for (r, y, material), (s, h, _) in zip(levels, levels[1:]):
@@ -53,7 +52,10 @@ def composite(path, model):
     for tex in materials:
         library.append(f'newmtl {tex}')
         if tex in ('head', 'rim', 'crown') and heads:
-            library.append('Kd ' + ' '.join(f'{c / 220:.4f}' for c in tint[path.parent.name]))
+            from generate_cryogenic_tank import CROWN_GAIN
+            # Allow for stronger sky-facing light on upright vessels.
+            gain = .90 * (CROWN_GAIN if tex == 'crown' else 1)
+            library.append('Kd ' + ' '.join(f'{c * gain / 220.5:.4f}' for c in tint[path.parent.name]))
         library.append(f'map_Kd #{tex}')
     obj.with_suffix('.mtl').write_text('\n'.join(library) + '\n')
     lines = ['mtllib ' + obj.with_suffix('.mtl').name]
@@ -76,13 +78,9 @@ def composite(path, model):
     for radius, faces in heads:
         for tex, points in faces:
             lines.append('usemtl ' + tex)
-            vertical = len({y for _, y, _ in points}) > 1 and tex not in ('head', 'rim')
-            for j, (x, y, z) in enumerate(points):
+            for x, y, z in points:
                 lines.append(f'v {(8+x)/16:.7f} {y/16:.7f} {(8+z)/16:.7f}')
-                if vertical:
-                    lines.append(f'vt {int(j in (1, 2))} {1 - (j // 2) / 16}')
-                else:
-                    lines.append(f'vt {.5+x/(2*radius):.7f} {.5-z/(2*radius):.7f}')
+                lines.append(f'vt {.5+x/(2*radius):.7f} {.5-z/(2*radius):.7f}')
             lines.append('f ' + ' '.join(f'{i}/{i}' for i in range(index, index+len(points))))
             index += len(points)
     obj.write_text('\n'.join(lines)+'\n')

@@ -3,4 +3,5 @@ map_Kd #head
 newmtl rim
 map_Kd #rim
 newmtl crown
+Kd 0.8976 0.8976 0.8976
 map_Kd #crown

@@ -284,6 +284,18 @@ def vessel(width, a, b, z0, z1, first, last, upright):
     return out
 
 
+# Equalize the crown and slope texture means before Minecraft applies face lighting.
+CROWN_GAIN = 220.5 / 245.65
+
+
+def write_head_materials(heads, rounded):
+    materials = 'newmtl head\nmap_Kd #head\n'
+    if rounded:
+        materials += 'newmtl rim\nmap_Kd #rim\nnewmtl crown\n'
+        materials += 'Kd ' + ' '.join([f'{CROWN_GAIN:.4f}'] * 3) + '\nmap_Kd #crown\n'
+    (heads / 'head.mtl').write_text(materials)
+
+
 def assets():
     texture = NS + f'block/{TEXTURES}/'
     textures_of = {'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'shell'}
@@ -297,7 +309,7 @@ def assets():
     heads = A / f'models/block/{BLOCK}/heads'
     for old in heads.glob('*.obj'): old.unlink()
     heads.mkdir(parents=True, exist_ok=True)
-    (heads / 'head.mtl').write_text(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in (('head', 'rim', 'crown') if gas() else ('head',))))
+    write_head_materials(heads, gas())
     def model(name, shapes, head=None):
         # Shapes reach into the neighbouring blocks, where ambient occlusion would darken them by blocks they do not touch.
         shell = {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': textures_of, 'elements': shapes}
@@ -430,7 +442,7 @@ def sized_assets():
     heads = folder / 'heads'
     for old in list(folder.glob('*.json')) + list(heads.glob('*.obj')): old.unlink()
     heads.mkdir(parents=True, exist_ok=True)
-    (heads / 'head.mtl').write_text(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in ('head', 'rim', 'crown')))
+    write_head_materials(heads, True)
     def model(name, shapes, head):
         shell = {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': textures_of, 'elements': shapes}
         if head is None: write(folder / f'{name}.json', shell)
