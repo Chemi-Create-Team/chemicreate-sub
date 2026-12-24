@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""One-wide knockout drum, 24 px across: octagonal shell, stepped heads, real port seats and a sight glass.
+"""One-wide knockout drum, 24 px across: octagonal shell, a dished top head, real port seats and a sight glass.
 
 The two original ammonia_separator plates remain the uranium asset generator's inputs.
 The stirred tank's shared cap sheet is owned by tools/data, independently of this drum.
 """
-from tower_decks import composite, deck
+from tower_decks import composite, deck, dished_head
 import math
 from statistics import median
 from pathlib import Path
@@ -101,11 +101,13 @@ def model(bottom, top):
     low, high = (4 if bottom else 0), (12 if top else 16)
     elements = octagon(SHELL, low, high, 'shell', caps=False)
     elements += octagon(SHELL + 1, low, low+1, 'frame') + octagon(SHELL + 1, high-1, high, 'frame')
-    for end, present in ((False, bottom), (True, top)):
-        if not present: continue
-        for radius, a, b in ((SHELL * 5.5 / 7, 12, 13.5), (SHELL * 4 / 7, 13.5, 15)):
-            elements += octagon(radius, a if end else 16-b, b if end else 16-a, 'cap')
-        elements += flange(end)
+    if bottom:
+        elements += octagon(SHELL * 5.5 / 7, 2.5, 4, 'cap') + octagon(SHELL * 4 / 7, 1, 2.5, 'cap')
+        elements += flange(False)
+    if top:
+        elements = [e for e in elements if 'deck' not in e or e['deck'][2:4] != (high, 'up')]
+        elements.append(dished_head(SHELL + 1, high, 14.99, 'frame'))
+        elements += flange(True)
     o = 8 - SHELL - .5  # the sight glass sits on the north flat, standing only half a pixel proud of the shell
     elements += [box([6, low, o], [7, high, o + 1], 'frame'), box([9, low, o], [10, high, o + 1], 'frame'),
                  box([7, low, o], [9, low + 1, o + 1], 'frame'), box([7, high - 1, o], [9, high, o + 1], 'frame'),

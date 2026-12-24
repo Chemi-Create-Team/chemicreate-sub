@@ -1,2 +1,8 @@
+newmtl crown
+map_Kd #crown
 newmtl deck
 map_Kd #deck
+newmtl head
+map_Kd #head
+newmtl rim
+map_Kd #rim

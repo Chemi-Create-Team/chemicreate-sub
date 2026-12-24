@@ -24,6 +24,10 @@
         6
       ],
       "faces": {
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
         "down": {
           "texture": "#top",
           "cullface": "down"
@@ -50,6 +54,10 @@
         16
       ],
       "faces": {
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
         "down": {
           "texture": "#top",
           "cullface": "down"
@@ -57,6 +65,9 @@
         "west": {
           "texture": "#side",
           "cullface": "west"
+        },
+        "east": {
+          "texture": "#inner"
         }
       }
     },
@@ -72,6 +83,10 @@
         6
       ],
       "faces": {
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
         "down": {
           "texture": "#top",
           "cullface": "down"
@@ -79,6 +94,9 @@
         "north": {
           "texture": "#side",
           "cullface": "north"
+        },
+        "south": {
+          "texture": "#inner"
         }
       }
     },
@@ -117,6 +135,10 @@
       "faces": {
         "down": {
           "texture": "#inner"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
         }
       }
     },
@@ -134,6 +156,10 @@
       "faces": {
         "down": {
           "texture": "#inner"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
         },
         "east": {
           "texture": "#inner"
@@ -155,40 +181,10 @@
         "down": {
           "texture": "#inner"
         },
-        "south": {
-          "texture": "#inner"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        6
-      ],
-      "to": [
-        6,
-        14,
-        16
-      ],
-      "faces": {
-        "east": {
-          "texture": "#inner"
-        }
-      }
-    },
-    {
-      "from": [
-        6,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        14,
-        6
-      ],
-      "faces": {
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
         "south": {
           "texture": "#inner"
         }

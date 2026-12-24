@@ -28,6 +28,16 @@
           "texture": "#side",
           "cullface": "north"
         },
+        "south": {
+          "texture": "#inner"
+        },
+        "east": {
+          "texture": "#inner"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
         "down": {
           "texture": "#top",
           "cullface": "down"
@@ -49,6 +59,16 @@
         "north": {
           "texture": "#side",
           "cullface": "north"
+        },
+        "south": {
+          "texture": "#inner"
+        },
+        "west": {
+          "texture": "#inner"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
         },
         "down": {
           "texture": "#top",
@@ -100,8 +120,15 @@
           "texture": "#side",
           "cullface": "north"
         },
+        "south": {
+          "texture": "#inner"
+        },
         "down": {
           "texture": "#inner"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
         }
       }
     },
@@ -509,63 +536,10 @@
         "down": {
           "texture": "#inner"
         },
-        "south": {
-          "texture": "#inner"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        4,
-        14,
-        6
-      ],
-      "faces": {
-        "east": {
-          "texture": "#inner"
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
         },
-        "south": {
-          "texture": "#inner"
-        }
-      }
-    },
-    {
-      "from": [
-        12,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        14,
-        6
-      ],
-      "faces": {
-        "south": {
-          "texture": "#inner"
-        },
-        "west": {
-          "texture": "#inner"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        12,
-        0
-      ],
-      "to": [
-        12,
-        14,
-        6
-      ],
-      "faces": {
         "south": {
           "texture": "#inner"
         }

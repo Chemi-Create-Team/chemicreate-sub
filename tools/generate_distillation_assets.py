@@ -2,7 +2,7 @@
 from pathlib import Path
 from PIL import Image
 import json,math
-from tower_decks import composite, deck
+from tower_decks import composite, deck, dished_head
 from minecraft_style import grain
 R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 SHAPES={}
@@ -83,8 +83,6 @@ def octagon_column(section):
     parts+=[(p,'frame') for p in (octa(OCT_R+1,0,3,True) if base else octa(OCT_R+1,0,1,True))]
     if top:
         parts+=[(p,'frame') for p in octa(OCT_R+1,11,12,True)]
-        parts+=[(p,'steel') for p in octa(OCT_R*.85,12,13.5,True)+octa(OCT_R*.6,13.5,15,True)]
-        parts+=[(p,'frame') for p in box([5,15,5],[11,16,11])]+[(p,'steel') for p in box([6,16,6],[10,16.5,10])]
     else:parts+=[(p,'frame') for p in octa(OCT_R+1,15,16,True)]
     if not base:  # ladder on the west flat (see ColumnLadder)
         x=C-OCT_R
@@ -106,6 +104,9 @@ def octagon_model(section):
         el={'from':[round(v,4) for v in lo],'to':[round(v,4) for v in hi],'faces':{f:{'uv':face_uv(f,lo,hi),'texture':'#'+tex} for f in faces}}
         if angle:el['rotation']={'origin':[C,8,C],'axis':'y','angle':angle,'rescale':False}
         elements.append(el);textures.add(tex)
+    if section in ('single','top'):
+        elements=[e for e in elements if 'deck' not in e or e['deck'][2:4]!=(12,'up')]
+        elements.append(dished_head(OCT_R+1,12,15,'frame'))
     return elements,textures
 def octagon_shape(section):
     """Collision: the octagons as stepped boxes."""

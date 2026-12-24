@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The absorption tower storey's 2 m shell: a chamfered octagon on its centre block that reaches half a block into the ring, riveted panels,
-a riveted flange band at each storey joint, a stepped cap on the top storey, a base flange on the bottom one and the half pipes of its ports.
+a riveted flange band at each storey joint, a dished cap on the top storey, a base flange on the bottom one and the half pipes of its ports.
 Writes the models, textures and block state. Run from the repository root."""
-from tower_decks import composite, deck
+from tower_decks import composite, deck, dished_head
 import json
 import math
 from pathlib import Path
@@ -69,12 +69,8 @@ def body(foot=False):
 
 
 def cap():
-    """Three narrowing octagonal steps and a small hatch on the top storey."""
-    elements = []
-    for i, (half, y0, y1) in enumerate(((15, 16, 18), (12, 18, 20), (9, 20, 22))):
-        elements += octagon(half, half * CHAMFER / HALF, y0, y1, lambda kind, width: {'texture': '#shell', 'uv': [0, 10, r(width / 2), 11]}, '#deck')
-    elements += octagon(4, 1.5, 22, 23, lambda kind, width: {'texture': '#shell', 'uv': [0, 10, r(width / 2), 10.5]}, '#deck')
-    return elements
+    collar = octagon(16, 16 * (2 - math.sqrt(2)), 16, 17, lambda kind, width: band(kind, width))
+    return collar + [dished_head(16, 17, 21, 'deck')]
 
 
 def base():
