@@ -227,6 +227,8 @@ def tank_icon(covered):
         faces.append(horizontal_face([(8, 8), outer[j], outer[i]], 2, 'floor', True, cap_uv))
         faces.append(horizontal_face([(8, 8), outer[j], outer[i]], 1.33, 'floor', False, cap_uv))
         faces.append(vertical_face(outer[j], outer[i], 1.33, 2, 'side'))
+    textures['ladder'] = 'create:block/ladder_brass'
+    box([4.7, 1.5, -.15], [11.3, 12.5, -.15], {'north': ('ladder', [2, 0, 14, 16])})
     mesh = obj_model(f'item/{name}_cap', faces, textures)
 
     def bar(start, end):
@@ -236,19 +238,19 @@ def tank_icon(covered):
         textures.update({key: value for key, value in impeller['textures'].items() if key in ('blade',)})
         for part in impeller['elements']:
             for key in ('from', 'to'):
-                part[key] = [8 + (value - 8) * .45 for value in part[key]]
+                part[key] = [8 + (value - 8) * .68 for value in part[key]]
             if 'rotation' in part:
-                part['rotation']['origin'] = [8 + (value - 8) * .45 for value in part['rotation']['origin']]
+                part['rotation']['origin'] = [8 + (value - 8) * .68 for value in part['rotation']['origin']]
             elements.append(part)
-    bar([.5, 13, 7.35], [15.5, 13.85, 8.65])
-    bar([7.35, 13, .5], [8.65, 13.85, 7.35])
-    bar([7.35, 13, 8.65], [8.65, 13.85, 15.5])
+    bar([.5, 13, 7.1], [15.5, 13.85, 8.9])
+    bar([7.1, 13, .5], [8.9, 13.85, 7.1])
+    bar([7.1, 13, 8.9], [8.9, 13.85, 15.5])
     bar([6.5, 13.85, 6.5], [9.5, 14.3, 9.5])
     box([7.33, 13 if covered else 4, 7.33], [8.67, 15, 8.67],
         {**{side: ('shaft', [6, 0, 10, 16]) for side in SIDES}, 'up': ('end', [6, 6, 10, 10])})
     model = {'parent': 'minecraft:block/block', 'textures': textures, 'elements': elements}
     model = composite(model, mesh)
-    model['display'] = {'gui': {'rotation': [34, 211, 0], 'scale': [.92, .92, .92]}}
+    model['display'] = {'gui': {'rotation': [42, 202, 0], 'translation': [0, .5, 0], 'scale': [.81, .81, .81]}}
     write(A / f'models/item/{name}.json', model)
 
 

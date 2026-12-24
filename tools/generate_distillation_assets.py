@@ -145,8 +145,8 @@ def main():
         model('inlet_'+str(inlet),port('east','cut_'+str(inlet)))
         multipart.append({'when':{'inlet':inlet},'apply':{'model':NS+'block/fractionating_column/inlet_'+str(inlet)}})
     write(A/'blockstates/fractionating_column.json',{'multipart':multipart})
-    gui={'rotation':[30,225,0],'translation':[0,0,0],'scale':[.3,.3,.3]}
-    write(A/'models/item/fractionating_column.json',{'parent':NS+'block/fractionating_column/1_0_single','display':{'gui':gui,'fixed':{'rotation':[0,0,0],'translation':[0,0,0],'scale':[.25,.25,.25]},'ground':{'rotation':[0,0,0],'translation':[0,3,0],'scale':[.12,.12,.12]},'thirdperson_righthand':{'rotation':[75,45,0],'translation':[0,2.5,0],'scale':[.18,.18,.18]},'firstperson_righthand':{'rotation':[0,45,0],'translation':[0,0,0],'scale':[.2,.2,.2]},'firstperson_lefthand':{'rotation':[0,225,0],'translation':[0,0,0],'scale':[.2,.2,.2]}}})
+    from vessel_icons import vessel
+    vessel('fractionating_column')
     SHAPES['outlet']=[b for b,t in port('north','cut_1')]
     SHAPES['inlet']=[b for b,t in port('east','cut_1')]
     write(A/'fractionating_column_shapes.json',SHAPES)

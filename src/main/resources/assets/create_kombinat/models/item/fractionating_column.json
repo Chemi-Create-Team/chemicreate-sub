@@ -1,106 +1,128 @@
 {
-  "parent": "create_kombinat:block/fractionating_column/1_0_single",
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "shell": "create_kombinat:block/fractionating_column/steel",
+    "lid": "create_kombinat:block/fractionating_column/lid",
+    "rim": "create_kombinat:block/fractionating_column/deck",
+    "ladder": "create:block/ladder_brass",
+    "pipe": "create:block/axis",
+    "port": "create:block/axis_top",
+    "particle": "create_kombinat:block/fractionating_column/steel"
+  },
+  "children": {
+    "body": {
+      "parent": "minecraft:block/block",
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "create_kombinat:block/fractionating_column/steel",
+        "lid": "create_kombinat:block/fractionating_column/lid",
+        "rim": "create_kombinat:block/fractionating_column/deck",
+        "ladder": "create:block/ladder_brass",
+        "pipe": "create:block/axis",
+        "port": "create:block/axis_top",
+        "particle": "create_kombinat:block/fractionating_column/steel"
+      },
+      "elements": [
+        {
+          "from": [
+            5,
+            0,
+            2.8499999999999996
+          ],
+          "to": [
+            11,
+            5,
+            2.8499999999999996
+          ],
+          "faces": {
+            "north": {
+              "texture": "#ladder",
+              "uv": [
+                2,
+                0,
+                14,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            5,
+            5,
+            2.8499999999999996
+          ],
+          "to": [
+            11,
+            10,
+            2.8499999999999996
+          ],
+          "faces": {
+            "north": {
+              "texture": "#ladder",
+              "uv": [
+                2,
+                0,
+                14,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            5,
+            10,
+            2.8499999999999996
+          ],
+          "to": [
+            11,
+            15,
+            2.8499999999999996
+          ],
+          "faces": {
+            "north": {
+              "texture": "#ladder",
+              "uv": [
+                2,
+                0,
+                14,
+                12
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "plate": {
+      "parent": "minecraft:block/block",
+      "loader": "neoforge:obj",
+      "model": "create_kombinat:models/item/fractionating_column.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "textures": {
+        "shell": "create_kombinat:block/fractionating_column/steel",
+        "lid": "create_kombinat:block/fractionating_column/lid",
+        "rim": "create_kombinat:block/fractionating_column/deck",
+        "ladder": "create:block/ladder_brass",
+        "pipe": "create:block/axis",
+        "port": "create:block/axis_top",
+        "particle": "create_kombinat:block/fractionating_column/steel"
+      }
+    }
+  },
   "display": {
     "gui": {
       "rotation": [
-        30,
-        225,
-        0
-      ],
-      "translation": [
-        0,
-        0,
+        19,
+        211,
         0
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.3
-      ]
-    },
-    "fixed": {
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "translation": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        0.25,
-        0.25,
-        0.25
-      ]
-    },
-    "ground": {
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "translation": [
-        0,
-        3,
-        0
-      ],
-      "scale": [
-        0.12,
-        0.12,
-        0.12
-      ]
-    },
-    "thirdperson_righthand": {
-      "rotation": [
-        75,
-        45,
-        0
-      ],
-      "translation": [
-        0,
-        2.5,
-        0
-      ],
-      "scale": [
-        0.18,
-        0.18,
-        0.18
-      ]
-    },
-    "firstperson_righthand": {
-      "rotation": [
-        0,
-        45,
-        0
-      ],
-      "translation": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        0.2,
-        0.2,
-        0.2
-      ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [
-        0,
-        225,
-        0
-      ],
-      "translation": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        0.2,
-        0.2,
-        0.2
+        0.83,
+        0.83,
+        0.83
       ]
     }
   }

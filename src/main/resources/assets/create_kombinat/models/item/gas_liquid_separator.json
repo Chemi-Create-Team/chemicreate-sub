@@ -1,3 +1,474 @@
 {
-  "parent": "create_kombinat:block/ammonia_separator/single"
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "shell": "create_kombinat:block/ammonia_separator/shell",
+    "lid": "create_kombinat:block/ammonia_separator/lid",
+    "rim": "create_kombinat:block/ammonia_separator/frame",
+    "ladder": "create:block/ladder_brass",
+    "pipe": "create:block/axis",
+    "port": "create:block/axis_top",
+    "particle": "create_kombinat:block/ammonia_separator/shell",
+    "glass": "create_kombinat:block/ammonia_separator/glass",
+    "liquid": "minecraft:block/light_blue_concrete"
+  },
+  "children": {
+    "body": {
+      "parent": "minecraft:block/block",
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "create_kombinat:block/ammonia_separator/shell",
+        "lid": "create_kombinat:block/ammonia_separator/lid",
+        "rim": "create_kombinat:block/ammonia_separator/frame",
+        "ladder": "create:block/ladder_brass",
+        "pipe": "create:block/axis",
+        "port": "create:block/axis_top",
+        "particle": "create_kombinat:block/ammonia_separator/shell",
+        "glass": "create_kombinat:block/ammonia_separator/glass",
+        "liquid": "minecraft:block/light_blue_concrete"
+      },
+      "elements": [
+        {
+          "from": [
+            6,
+            14,
+            6
+          ],
+          "to": [
+            10,
+            16,
+            10
+          ],
+          "faces": {
+            "north": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "east": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "south": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "west": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "up": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "down": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            5.5,
+            15,
+            5.5
+          ],
+          "to": [
+            10.5,
+            16,
+            10.5
+          ],
+          "faces": {
+            "north": {
+              "texture": "#port",
+              "uv": [
+                5,
+                5,
+                11,
+                11
+              ]
+            },
+            "east": {
+              "texture": "#port",
+              "uv": [
+                5,
+                5,
+                11,
+                11
+              ]
+            },
+            "south": {
+              "texture": "#port",
+              "uv": [
+                5,
+                5,
+                11,
+                11
+              ]
+            },
+            "west": {
+              "texture": "#port",
+              "uv": [
+                5,
+                5,
+                11,
+                11
+              ]
+            },
+            "up": {
+              "texture": "#port",
+              "uv": [
+                5,
+                5,
+                11,
+                11
+              ]
+            },
+            "down": {
+              "texture": "#port",
+              "uv": [
+                5,
+                5,
+                11,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            6,
+            0,
+            6
+          ],
+          "to": [
+            10,
+            2,
+            10
+          ],
+          "faces": {
+            "north": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "east": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "south": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "west": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "up": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            },
+            "down": {
+              "texture": "#pipe",
+              "uv": [
+                6,
+                0,
+                10,
+                8
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            6,
+            4,
+            1.9
+          ],
+          "to": [
+            10,
+            12,
+            3
+          ],
+          "faces": {
+            "north": {
+              "texture": "#rim",
+              "uv": [
+                0,
+                0,
+                8,
+                16
+              ]
+            },
+            "east": {
+              "texture": "#rim",
+              "uv": [
+                0,
+                0,
+                8,
+                16
+              ]
+            },
+            "south": {
+              "texture": "#rim",
+              "uv": [
+                0,
+                0,
+                8,
+                16
+              ]
+            },
+            "west": {
+              "texture": "#rim",
+              "uv": [
+                0,
+                0,
+                8,
+                16
+              ]
+            },
+            "up": {
+              "texture": "#rim",
+              "uv": [
+                0,
+                0,
+                8,
+                16
+              ]
+            },
+            "down": {
+              "texture": "#rim",
+              "uv": [
+                0,
+                0,
+                8,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            7,
+            5,
+            1.7
+          ],
+          "to": [
+            9,
+            11,
+            2
+          ],
+          "faces": {
+            "north": {
+              "texture": "#glass",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "texture": "#glass",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "texture": "#glass",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "west": {
+              "texture": "#glass",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "texture": "#glass",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "down": {
+              "texture": "#glass",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            6.9,
+            5,
+            1.6
+          ],
+          "to": [
+            9.1,
+            8.5,
+            1.7
+          ],
+          "faces": {
+            "north": {
+              "texture": "#liquid",
+              "uv": [
+                0,
+                0,
+                8,
+                12
+              ]
+            },
+            "east": {
+              "texture": "#liquid",
+              "uv": [
+                0,
+                0,
+                8,
+                12
+              ]
+            },
+            "south": {
+              "texture": "#liquid",
+              "uv": [
+                0,
+                0,
+                8,
+                12
+              ]
+            },
+            "west": {
+              "texture": "#liquid",
+              "uv": [
+                0,
+                0,
+                8,
+                12
+              ]
+            },
+            "up": {
+              "texture": "#liquid",
+              "uv": [
+                0,
+                0,
+                8,
+                12
+              ]
+            },
+            "down": {
+              "texture": "#liquid",
+              "uv": [
+                0,
+                0,
+                8,
+                12
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "plate": {
+      "parent": "minecraft:block/block",
+      "loader": "neoforge:obj",
+      "model": "create_kombinat:models/item/gas_liquid_separator.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "textures": {
+        "shell": "create_kombinat:block/ammonia_separator/shell",
+        "lid": "create_kombinat:block/ammonia_separator/lid",
+        "rim": "create_kombinat:block/ammonia_separator/frame",
+        "ladder": "create:block/ladder_brass",
+        "pipe": "create:block/axis",
+        "port": "create:block/axis_top",
+        "particle": "create_kombinat:block/ammonia_separator/shell",
+        "glass": "create_kombinat:block/ammonia_separator/glass",
+        "liquid": "minecraft:block/light_blue_concrete"
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        19,
+        211,
+        0
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    }
+  }
 }

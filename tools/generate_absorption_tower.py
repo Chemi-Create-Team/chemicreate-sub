@@ -23,6 +23,8 @@ def assets():
     # The storey's shell, cap, base, half pipes and block state come from absorption_tower_shell.py.
     import absorption_tower_shell
     absorption_tower_shell.textures();absorption_tower_shell.models()
+    from vessel_icons import vessel
+    vessel('large_absorption_tower')
     for name in WIDTHS:
         write(D / 'loot_table/blocks' / (name + '.json'), {'type': 'minecraft:block', 'pools': [{'rolls': 1,
             'entries': [{'type': 'minecraft:item', 'name': f'{NS}:{name}'}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})

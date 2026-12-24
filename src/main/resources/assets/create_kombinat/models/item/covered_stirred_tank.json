@@ -9,7 +9,8 @@
     "steel": "create_kombinat:block/stirred_tank/internal/brace",
     "shaft": "create:block/axis",
     "end": "create:block/axis_top",
-    "floor": "create_kombinat:item/covered_stirred_tank_cap"
+    "floor": "create_kombinat:item/covered_stirred_tank_cap",
+    "ladder": "create:block/ladder_brass"
   },
   "children": {
     "body": {
@@ -22,7 +23,8 @@
         "steel": "create_kombinat:block/stirred_tank/internal/brace",
         "shaft": "create:block/axis",
         "end": "create:block/axis_top",
-        "floor": "create_kombinat:item/covered_stirred_tank_cap"
+        "floor": "create_kombinat:item/covered_stirred_tank_cap",
+        "ladder": "create:block/ladder_brass"
       },
       "elements": [
         {
@@ -467,14 +469,37 @@
         },
         {
           "from": [
+            4.7,
+            1.5,
+            -0.15
+          ],
+          "to": [
+            11.3,
+            12.5,
+            -0.15
+          ],
+          "faces": {
+            "north": {
+              "texture": "#ladder",
+              "uv": [
+                2,
+                0,
+                14,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
             0.5,
             13,
-            7.35
+            7.1
           ],
           "to": [
             15.5,
             13.85,
-            8.65
+            8.9
           ],
           "faces": {
             "north": {
@@ -535,14 +560,14 @@
         },
         {
           "from": [
-            7.35,
+            7.1,
             13,
             0.5
           ],
           "to": [
-            8.65,
+            8.9,
             13.85,
-            7.35
+            7.1
           ],
           "faces": {
             "north": {
@@ -603,12 +628,12 @@
         },
         {
           "from": [
-            7.35,
+            7.1,
             13,
-            8.65
+            8.9
           ],
           "to": [
-            8.65,
+            8.9,
             13.85,
             15.5
           ],
@@ -812,21 +837,27 @@
         "steel": "create_kombinat:block/stirred_tank/internal/brace",
         "shaft": "create:block/axis",
         "end": "create:block/axis_top",
-        "floor": "create_kombinat:item/covered_stirred_tank_cap"
+        "floor": "create_kombinat:item/covered_stirred_tank_cap",
+        "ladder": "create:block/ladder_brass"
       }
     }
   },
   "display": {
     "gui": {
       "rotation": [
-        34,
-        211,
+        42,
+        202,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
         0
       ],
       "scale": [
-        0.92,
-        0.92,
-        0.92
+        0.81,
+        0.81,
+        0.81
       ]
     }
   }
