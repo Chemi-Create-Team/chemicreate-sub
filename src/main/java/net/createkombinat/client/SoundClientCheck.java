@@ -108,10 +108,22 @@ final class SoundClientCheck {
                             throw new IllegalStateException("Unresolved machine sound or subtitle: " + kind);
                     }
                     RESULTS.put("registered_resources_and_subtitles", MachineSoundSource.Kind.values().size());
+                    for (String id : java.util.List.of("vent", "strain", "knock", "relief", "burst", "surge", "valve")) {
+                        var event = mc.getSoundManager().getSoundEvent(net.createkombinat.CreateKombinat.location("machine." + id));
+                        require(event != null && event.getWeight() > 0 && event.getSubtitle() != null, "Missing alert " + id);
+                    }
+                    mc.level.playLocalSound(owner, net.createkombinat.registry.CEMachineSounds.KNOCK.get(), SoundSource.BLOCKS, .5f, 1f, false);
+                    require(Math.abs(PlantWarningSounds.gain() - .8f) < .001f, "A nearby warning must lower machine volume");
+                    for (int i = 1; i <= 4; i++)
+                        mc.level.playLocalSound(owner.east(i), net.createkombinat.registry.CEMachineSounds.KNOCK.get(), SoundSource.BLOCKS, .5f, 1f, false);
+                    require(PlantWarningSounds.count() == 5, "Urgent sounds must be able to borrow free voices");
+                    RESULTS.put("five_concurrent_warnings", true);
                     next(Stage.STOPPED);
                 }
                 case STOPPED -> {
                     if (ticks < 30) return false;
+                    require(PlantWarningSounds.gain() == 1, "Normal gain must recover after a warning");
+                    RESULTS.put("warning_duck_and_recover", true);
                     require(bank != null && bank.fanRpm() == 0 && !MachineSounds.contains(owner), "An unpowered bank must be silent");
                     RESULTS.put("stopped_silent", true);speed(mc, 64);next(Stage.STARTING);
                 }

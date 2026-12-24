@@ -38,6 +38,11 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     private long usedTick=-1;
     private int used;
     private BlockPos master,panel;
+    private boolean liquidFlow;
+    public boolean liquidFlow() { return liquidFlow; }
+
+    private float lastClick = -1;
+    private long clickAfter;
     private float opening=1,shown=-1,prevShown,commanded,lastSent=1,pv,svShown;
     /** Flow through the valve as a share of BASE_FLOW, sampled each control period. */
     private float flowRate,flowSent;
@@ -142,10 +147,21 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     public float gaugeProgress() { return opening; }
     @Override public void tick() {
         super.tick();
-        if (level!=null && level.isClientSide) { prevShown=shown<0 ? opening : shown;shown=prevShown+(opening-prevShown)*GLIDE; }
+        if (level!=null && level.isClientSide) {
+            prevShown=shown<0 ? opening : shown;
+            shown=prevShown+(opening-prevShown)*GLIDE;
+            if (lastClick<0) lastClick=opening;
+            if (Math.abs(opening-lastClick)>.08f && level.getGameTime()>=clickAfter) {
+                level.playLocalSound(worldPosition,net.createkombinat.registry.CEMachineSounds.VALVE.get(),net.minecraft.sounds.SoundSource.BLOCKS,.24f,1.1f,false);
+                lastClick=opening;
+                clickAfter=level.getGameTime()+12;
+            }
+        }
         if (level==null || level.isClientSide) return;
         net.createkombinat.thermal.PressureNetwork.track(this);
         if (level.getGameTime()%ControlLoop.PERIOD!=0) return;
+        boolean wasLiquid = liquidFlow;
+        float before = opening;
         watchFlow();
         flowRate=Mth.clamp(passed/(float)(BASE_FLOW*ControlLoop.PERIOD),0,1);passed=0;
         target=opening;
@@ -173,7 +189,9 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
                 else { target=commanded;opening=ControlLoop.damp(opening,target);status=p.status(); }
             }
         }
-        if (Math.abs(opening-lastSent)>0.01 || Math.abs(flowRate-flowSent)>0.02 || level.getGameTime()-lastSync>=SYNC_TICKS && (opening!=lastSent || link()!=Link.UNLINKED)) { lastSent=opening;flowSent=flowRate;lastSync=level.getGameTime();setChanged();sendData(); }
+        if (liquidFlow && flowRate>=.5f && before-opening>=.5f && level instanceof net.minecraft.server.level.ServerLevel server)
+            net.createkombinat.registry.PlantWarnings.play(server,worldPosition,net.createkombinat.registry.CEMachineSounds.KNOCK.get(),.48f);
+        if (wasLiquid!=liquidFlow || Math.abs(opening-lastSent)>0.01 || Math.abs(flowRate-flowSent)>0.02 || level.getGameTime()-lastSync>=SYNC_TICKS && (opening!=lastSent || link()!=Link.UNLINKED)) { lastSent=opening;flowSent=flowRate;lastSync=level.getGameTime();setChanged();sendData(); }
     }
     /** A lost link closes the valve at once. */
     private float failsafe() { status=Status.LINK_BROKEN;opening=0;loop.reset();return 0; }
@@ -186,6 +204,7 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
             if (side.getAxis()!=axis) continue;
             var flow=transport.getFlow(side);
             if (flow==null || flow.fluid.isEmpty()) continue;
+            liquidFlow=!net.createkombinat.thermal.FluidState.gas(flow.fluid);
             var out=flow.inbound ? side.getOpposite() : side;
             if (!flow.fluid.getFluid().isSame(ratioFluid)) ratioFluid=flow.fluid.getFluid();
             if (master!=null && level.hasChunkAt(master)) {
@@ -199,6 +218,7 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
 
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.write(tag,lookup,packet);
+        if (packet) tag.putBoolean("LiquidFlow",liquidFlow);
         tag.putLong("UsedTick",usedTick);tag.putInt("Used",used);
         if (master!=null) tag.put("targetMultiblockMasterPos",NbtUtils.writeBlockPos(master));
         if (panel!=null) tag.put("linkedPanelPos",NbtUtils.writeBlockPos(panel));
@@ -210,6 +230,7 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
         super.read(tag,lookup,packet);
         usedTick=tag.getLong("UsedTick");used=Math.max(0,tag.getInt("Used"));
         master=NbtUtils.readBlockPos(tag,"targetMultiblockMasterPos").orElse(null);panel=NbtUtils.readBlockPos(tag,"linkedPanelPos").orElse(null);
+        if (packet) liquidFlow=tag.getBoolean("LiquidFlow");
         opening=Mth.clamp(tag.contains("opening") ? tag.getFloat("opening") : 1,0,1);lastSent=opening;trip=tag.contains("trip") ? Mth.clamp(tag.getFloat("trip"),0,1) : Float.NaN;
         manual=Math.clamp(tag.contains("manual") ? tag.getInt("manual") : 100,0,100);sv=Math.clamp(tag.contains("sv") ? tag.getInt("sv") : 50,0,100);
         mode=named(Mode.class,tag.getString("mode"),Mode.LEVEL);if (mode!=Mode.RATIO) mode=Mode.LEVEL;

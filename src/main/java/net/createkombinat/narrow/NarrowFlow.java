@@ -70,7 +70,10 @@ public final class NarrowFlow {
         return new FluidTank(250) {
             @Override public int fill(FluidStack stack, FluidAction action) {
                 if (!CETransport.gas(stack)) return 0;
-                if (action.execute()) GasClouds.release(level,pos,stack.copy());
+                if (action.execute()) {
+                    GasClouds.release(level,pos,stack.copy());
+                    net.createkombinat.registry.PlantWarnings.discharge(level,pos,false);
+                }
                 return stack.getAmount();
             }
         };

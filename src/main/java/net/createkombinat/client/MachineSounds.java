@@ -25,7 +25,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /** Client-only, bounded discovery; block entities and server chunks never acquire audio state. */
 public final class MachineSounds {
     static final int RANGE = 32, MAX_LOOPS = 24;
+    private static final int MAX_MACHINES = 16;
     private static final int MAX_PIPE_LOOPS = 4, PIPE_SPACING_SQUARED = 64;
+    static final int MAX_WARNINGS = MAX_LOOPS - MAX_MACHINES - MAX_PIPE_LOOPS;
     private static final int CHUNK_RADIUS = 6, SCAN_INTERVAL = 4, ENTITY_BUDGET = 128, CHUNK_BUDGET = 8, NEAR_CHUNKS = 9;
     private static final Map<BlockPos, Voice> VOICES = new LinkedHashMap<>();
     private static final List<ChunkPos> OFFSETS = offsets();
@@ -44,6 +46,7 @@ public final class MachineSounds {
         if (level == null || mc.player == null || mc.isPaused() || muted(mc)) { clear(mc);return; }
         Vec3 listener = mc.gameRenderer.getMainCamera().getPosition();
         ticks++;
+        PlantWarningSounds.tick(mc);
         var iterator = VOICES.values().iterator();
         while (iterator.hasNext()) {
             var voice = iterator.next();
@@ -80,12 +83,13 @@ public final class MachineSounds {
             var source = MachineSoundSource.find(be);
             if (source == null || VOICES.containsKey(source.owner().getBlockPos()) || !source.active()
                 || source.position().distanceToSqr(listener) > source.range() * source.range()) continue;
+            if (VOICES.size() + PlantWarningSounds.count() >= MAX_LOOPS && PlantWarningSounds.count() > MAX_WARNINGS) continue;
             if (source.pipe() && !roomForPipe(mc, source, listener)) continue;
-            if (VOICES.size() == MAX_LOOPS) {
-                if (source.pipe()) continue;
-                var farthest = VOICES.values().stream().max(Comparator.<Voice, Boolean>comparing(voice -> voice.source.pipe())
-                    .thenComparingDouble(voice -> voice.source.position().distanceToSqr(listener))).orElseThrow();
-                if (!farthest.source.pipe() && source.position().distanceToSqr(listener) + 4 >= farthest.source.position().distanceToSqr(listener)) continue;
+            if (!source.pipe() && VOICES.size() >= MAX_MACHINES
+                    && VOICES.values().stream().filter(v -> !v.source.pipe()).count() >= MAX_MACHINES) {
+                var farthest = VOICES.values().stream().filter(v -> !v.source.pipe())
+                    .max(Comparator.comparingDouble(voice -> voice.source.position().distanceToSqr(listener))).orElseThrow();
+                if (source.position().distanceToSqr(listener) + 4 >= farthest.source.position().distanceToSqr(listener)) continue;
                 stop(mc, farthest);
             }
             var voice = new Voice(source);
@@ -140,6 +144,14 @@ public final class MachineSounds {
         VOICES.remove(voice.source.owner().getBlockPos());
     }
 
+    static boolean releaseDistantVoice(Minecraft mc) {
+        var listener = mc.gameRenderer.getMainCamera().getPosition();
+        var voice = VOICES.values().stream().max(Comparator.comparingDouble(v -> v.source.position().distanceToSqr(listener))).orElse(null);
+        if (voice == null) return false;
+        stop(mc, voice);
+        return true;
+    }
+
     static int activeCount() { return VOICES.size(); }
     static boolean contains(BlockPos owner) { return VOICES.containsKey(owner); }
     static SoundInstance instance(BlockPos owner) {
@@ -149,6 +161,7 @@ public final class MachineSounds {
 
     static void clear(Minecraft mc) {
         for (var voice : VOICES.values()) voice.finish(mc);
+        PlantWarningSounds.clear(mc);
         VOICES.clear();resetScan();ticks = 0;
     }
 
@@ -186,7 +199,7 @@ public final class MachineSounds {
             if (phase >= 1) {
                 phase -= 1;
                 float speed = Mth.sqrt(Mth.clamp(rpm / 192, 0, 1));
-                float volume = source.kind().volume * Mth.lerp(speed, .24f, 1) * (compressor.flow() > 0 ? 1 : .45f);
+                float volume = PlantWarningSounds.gain() * source.kind().volume * Mth.lerp(speed, .24f, 1) * (compressor.flow() > 0 ? 1 : .45f);
                 float pitch = Mth.lerp(speed, .61f, .82f);
                 if (strike != null) mc.getSoundManager().stop(strike);
                 strike = new SimpleSoundInstance(source.kind().event.get(), SoundSource.BLOCKS, volume, pitch,
@@ -207,10 +220,12 @@ public final class MachineSounds {
     private static final class Loop extends AbstractTickableSoundInstance {
         private final MachineSoundSource source;
 
+        private int surgeTicks;
+
         private Loop(MachineSoundSource source) {
             super(source.kind().event.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
             this.source = source;
-            looping = true;delay = 0;relative = false;volume = source.volume();pitch = source.pitch();
+            looping = true;delay = 0;relative = false;volume = source.volume() * PlantWarningSounds.gain();pitch = source.pitch();
             x = source.position().x;y = source.position().y;z = source.position().z;
         }
 
@@ -225,7 +240,18 @@ public final class MachineSounds {
                 finish();
                 return;
             }
-            volume += (source.volume() - volume) * .2f;
+            float target = source.volume() * PlantWarningSounds.gain();
+            volume += (target - volume) * (target < volume ? .65f : .2f);
+            if (source.owner() instanceof net.createkombinat.block.entity.CentrifugalTurbomachineBlockEntity rotor) {
+                boolean lowFlow = !rotor.expanding() && rotor.status().equals("running") && rotor.rpm() >= 160
+                    && rotor.flow() > 0 && rotor.flow() < rotor.rpm() * .0125;
+                if (!lowFlow) surgeTicks = 0;
+                else if (++surgeTicks >= 40) {
+                    surgeTicks = -random.nextInt(61);
+                    level.playLocalSound(rotor.getBlockPos(), net.createkombinat.registry.CEMachineSounds.SURGE.get(),
+                        SoundSource.BLOCKS, .45f, .7f + random.nextFloat() * .25f, false);
+                }
+            }
             pitch += (source.pitch() - pitch) * .2f;
         }
 

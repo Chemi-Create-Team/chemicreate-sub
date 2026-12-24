@@ -7,6 +7,7 @@ import com.simibubi.create.content.fluids.pump.PumpBlockEntity;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import net.createkombinat.block.MaterialPumpBlock;
 import net.createkombinat.block.entity.*;
+import net.createkombinat.narrow.NarrowBE;
 import net.createkombinat.registry.CEBlocks;
 import net.createkombinat.registry.CEMachineSounds;
 import net.minecraft.core.BlockPos;
@@ -26,30 +27,33 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
 
         public static final Kind REACTOR = new Kind(CEMachineSounds.REACTOR_CIRCULATION, .26f); 
                 public static final Kind QUARRY = new Kind(CEMachineSounds.QUARRY, .27f);
-        public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .55f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
-        public static final Kind HOT_PROCESS = new Kind(CEMachineSounds.HOT_PROCESS, .22f); public static final Kind FLUID_PROCESS = new Kind(CEMachineSounds.FLUID_PROCESS, .17f);
+        public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .55f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f, 16);
+        public static final Kind HOT_PROCESS = new Kind(CEMachineSounds.HOT_PROCESS, .22f, 12); public static final Kind FLUID_PROCESS = new Kind(CEMachineSounds.FLUID_PROCESS, .17f, 12);
         public static final Kind BLOWER = new Kind(CEMachineSounds.BLOWER, .22f); public static final Kind FLARE = new Kind(CEMachineSounds.FLARE_ROAR, .65f, 96);
         public static final Kind SUMP_RAIN = new Kind(CEMachineSounds.SUMP_RAIN, .65f, 12);
         
         public static final Kind BOILER = new Kind(CEMachineSounds.BOILER, .22f);
-        public static final Kind SHELL_EXCHANGER = new Kind(CEMachineSounds.SHELL_EXCHANGER, .16f);
-        public static final Kind PACKED_TOWER = new Kind(CEMachineSounds.PACKED_TOWER, .19f); public static final Kind REACTION_TOWER = new Kind(CEMachineSounds.REACTION_TOWER, .20f);
-        public static final Kind VERTICAL_SEPARATOR = new Kind(CEMachineSounds.VERTICAL_SEPARATOR, .17f); public static final Kind SEPARATOR_DRUM = new Kind(CEMachineSounds.SEPARATOR_DRUM, .17f);
-        public static final Kind DISTILLATION = new Kind(CEMachineSounds.DISTILLATION, .20f);
-        public static final Kind ELECTROLYSIS = new Kind(CEMachineSounds.ELECTROLYSIS, .18f);
+        public static final Kind SHELL_EXCHANGER = new Kind(CEMachineSounds.SHELL_EXCHANGER, .16f, 12);
+        public static final Kind PACKED_TOWER = new Kind(CEMachineSounds.PACKED_TOWER, .19f, 12); public static final Kind REACTION_TOWER = new Kind(CEMachineSounds.REACTION_TOWER, .20f, 16);
+        public static final Kind VERTICAL_SEPARATOR = new Kind(CEMachineSounds.VERTICAL_SEPARATOR, .17f, 12); public static final Kind SEPARATOR_DRUM = new Kind(CEMachineSounds.SEPARATOR_DRUM, .17f, 12);
+        public static final Kind DISTILLATION = new Kind(CEMachineSounds.DISTILLATION, .20f, 20);
+        public static final Kind ELECTROLYSIS = new Kind(CEMachineSounds.ELECTROLYSIS, .18f, 6);
         
         public static final Kind GASIFIER = new Kind(CEMachineSounds.GASIFIER, .23f);
         public static final Kind MOTOR_GENERATOR = new Kind(CEMachineSounds.MOTOR_GENERATOR, .23f); public static final Kind FLYWHEEL = new Kind(CEMachineSounds.FLYWHEEL, .20f);
         public static final Kind VACUUM_PUMP = new Kind(CEMachineSounds.VACUUM_PUMP, .17f);
-        public static final Kind CENTRIFUGAL = new Kind(CEMachineSounds.CENTRIFUGAL, .28f);
-        public static final Kind EXPANDER = new Kind(CEMachineSounds.EXPANDER, .26f);
+        public static final Kind CENTRIFUGAL = new Kind(CEMachineSounds.CENTRIFUGAL, .28f, 24);
+        public static final Kind EXPANDER = new Kind(CEMachineSounds.EXPANDER, .26f, 24);
         public static final Kind FORCED_DRAFT = new Kind(CEMachineSounds.FORCED_DRAFT, .21f);
-        public static final Kind CONTACT_COOLER = new Kind(CEMachineSounds.CONTACT_COOLER, .2f);
-        public static final Kind SPRAYER = new Kind(CEMachineSounds.SPRAYER, .13f);
-        public static final Kind TUBULAR_REACTOR = new Kind(CEMachineSounds.TUBULAR_REACTOR, .2f);
-        public static final Kind GAS_HOLDER = new Kind(CEMachineSounds.GAS_HOLDER, .16f); public static final Kind CONSTRUCTOR = new Kind(CEMachineSounds.CONSTRUCTOR, .19f);
+        public static final Kind CONTACT_COOLER = new Kind(CEMachineSounds.CONTACT_COOLER, .2f, 12);
+        public static final Kind SPRAYER = new Kind(CEMachineSounds.SPRAYER, .13f, 12);
+        public static final Kind TUBULAR_REACTOR = new Kind(CEMachineSounds.TUBULAR_REACTOR, .2f, 12);
+        public static final Kind GAS_HOLDER = new Kind(CEMachineSounds.GAS_HOLDER, .16f, 16); public static final Kind CONSTRUCTOR = new Kind(CEMachineSounds.CONSTRUCTOR, .19f);
         
-        public static final Kind PRESSURISED_GAS = new Kind(CEMachineSounds.PRESSURISED_GAS, .19f, 16); public static final Kind HIGH_PRESSURE_GAS = new Kind(CEMachineSounds.HIGH_PRESSURE_GAS, .28f, 20);
+        public static final Kind PRESSURISED_GAS = new Kind(CEMachineSounds.PRESSURISED_GAS, .19f, 8); public static final Kind HIGH_PRESSURE_GAS = new Kind(CEMachineSounds.HIGH_PRESSURE_GAS, .28f, 8);
+
+        public static final Kind NARROW = new Kind(CEMachineSounds.NARROW, .14f, 6);
+        public static final Kind LIQUID = new Kind(CEMachineSounds.LIQUID, .15f, 8);
 
         final Supplier<SoundEvent> event;
         final float volume;
@@ -86,7 +90,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         return null;
     }
 
-    boolean pipe() { return kind == Kind.PRESSURISED_GAS || kind == Kind.HIGH_PRESSURE_GAS; }
+    boolean pipe() { return kind == Kind.NARROW || kind == Kind.LIQUID || kind == Kind.PRESSURISED_GAS || kind == Kind.HIGH_PRESSURE_GAS; }
 
     float compressorRpm() {
         return present(owner) && owner instanceof ReciprocatingCompressorBlockEntity compressor ? shaftRpm(compressor) : 0;
@@ -112,6 +116,11 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
     }
 
     float volume() {
+        if (owner instanceof ElectrolysisControllerBlockEntity cell)
+            return kind.volume * (.3f + .7f * (float)(cell.amps() / (cell.amps() + 50)));
+        if (owner instanceof NarrowBE narrow) return kind.volume * (.4f + .15f * narrow.gasBand());
+        if (owner instanceof SmartControlPipeBlockEntity valve)
+            return kind.volume * valve.flowRate() * (1.4f - .6f * valve.opening());
         if (kind == Kind.SUMP_RAIN && owner instanceof CoolingFanBlockEntity fan) {
             float flow = sumpFlow(fan);
             return kind.volume * flow / (flow + 10f);
@@ -124,6 +133,10 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
     }
 
     float pitch() {
+        if (owner instanceof StirredTankBlockEntity tank) return .65f + .55f * Math.min(1, Math.abs(tank.rotationSpeed()) / 256);
+        if (owner instanceof NarrowBE narrow) return 1.07f + .07f * narrow.gasBand();
+        if (owner instanceof SmartControlPipeBlockEntity valve) return (valve.liquidFlow() ? .55f : .85f) + .45f * (1 - valve.opening());
+        if (kind == Kind.LIQUID) return .56f + .05f * gasFlow(owner).flowBand();
         if (owner instanceof CentrifugalTurbomachineBlockEntity rotor)
             return (rotor.expanding() ? 1.05f : .78f) + .85f * Math.min(1, rotor.rpm() / 256f);
         if (owner instanceof ForcedDraftCoolerBlockEntity cooler)
@@ -133,7 +146,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         if (kind == Kind.TUBULAR_REACTOR) return 1.22f;
         if (!pipe()) return 1;
         var flow = gasFlow(owner);
-        return flow == null ? 1 : .84f + .08f * flow.flowBand();
+        return flow == null ? 1 : (.75f + .11f * flow.flowBand() + (flow.highPressure() ? .12f : 0));
     }
 
     static MachineSoundSource find(BlockEntity be) {
@@ -217,8 +230,12 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             return holder.formed() && Math.abs(holder.renderedLift(1) - holder.renderedLift(0)) > .001 ? Kind.GAS_HOLDER : null;
         if (be instanceof FacilityConstructorBlockEntity constructor)
             return constructor.state == SchematicannonBlockEntity.State.RUNNING ? Kind.CONSTRUCTOR : null;
+        if (be instanceof NarrowBE narrow) return narrow.gasBand() > 0 ? Kind.NARROW : null;
+        if (be instanceof SmartControlPipeBlockEntity valve && valve.flowRate() > (valve.liquidFlow() ? .49f : .03f) && valve.opening() < .98f)
+            return valve.liquidFlow() ? Kind.LIQUID : Kind.PRESSURISED_GAS;
         var flow = gasFlow(be);
         if (flow == null || flow.flowBand() == 0) return null;
+        if (flow.liquid()) return Kind.LIQUID;
         return flow.highPressure() ? Kind.HIGH_PRESSURE_GAS : Kind.PRESSURISED_GAS;
     }
 }

@@ -40,6 +40,7 @@ public class WorldLiquidOpenEndHandlerMixin {
                 if (world instanceof ServerLevel server) {
                     var emitted = resource.copyWithAmount(accepted + held.getAmount());
                     GasClouds.release(server, pos, emitted);
+                    net.createkombinat.registry.PlantWarnings.discharge(server, pos, false);
                 }
             }
             cir.setReturnValue(accepted);

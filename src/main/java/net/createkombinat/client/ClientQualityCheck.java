@@ -127,6 +127,7 @@ public final class ClientQualityCheck {
         if (phase==27) {
             try {
                 if (SoundClientCheck.tick(mc)) {
+                    if (Boolean.getBoolean("kombinat.machineSoundOnly")) { mc.stop(); return; }
                     if (Boolean.getBoolean("kombinat.powderItemsClientCheck")) { PowderItemsClientCheck.start(mc);ticks=0;phase=26; }
                     else show(mc);
                 }

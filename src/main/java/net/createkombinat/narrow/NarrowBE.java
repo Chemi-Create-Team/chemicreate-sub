@@ -39,7 +39,7 @@ public class NarrowBE extends KineticBlockEntity {
                 @Override public int fill(FluidStack resource, FluidAction action) {
                     int accepted = super.fill(resource, action);
                     if (accepted > 0 && action.execute() && !loading && level != null && !level.isClientSide) {
-                        moving[slot] = getFluid().copyWithAmount(1);
+                        moving[slot] = getFluid().copyWithAmount(accepted);
                         flowUntil[slot] = level.getGameTime() + 8;
                     }
                     return accepted;
@@ -362,6 +362,16 @@ public class NarrowBE extends KineticBlockEntity {
         }
     }
 
+    public int gasBand() {
+        int rate = 0;
+        for (int i = 0; i < 8; i++) {
+            var fluid = flowing(i);
+            if (!fluid.isEmpty() && net.createkombinat.registry.CETransport.gas(fluid))
+                rate = Math.max(rate, fluid.getAmount());
+        }
+        return rate == 0 ? 0 : rate < 4 ? 1 : rate < 16 ? 2 : rate < 64 ? 3 : 4;
+    }
+
     FluidStack flowing(int slot) {
         return moving[slot] != null && level.getGameTime() < flowUntil[slot] ? moving[slot] : FluidStack.EMPTY;
     }
@@ -397,6 +407,7 @@ public class NarrowBE extends KineticBlockEntity {
             if (packet && level != null) {
                 if (!flowing(i).isEmpty()) {
                     lane.putBoolean("Flow",true);
+                    lane.putInt("Rate", moving[i].getAmount());
                     if (tanks[i].isEmpty()) lane.put("Transit",moving[i].save(lookup));
                 }
                 if (outlets(i) != 0) lane.putInt("Outlets",outlets(i));
@@ -426,6 +437,7 @@ public class NarrowBE extends KineticBlockEntity {
                 if (lane.getBoolean("Flow")) {
                     moving[i] = tanks[i].isEmpty() ? FluidStack.parseOptional(lookup,lane.getCompound("Transit"))
                         : tanks[i].getFluid().copyWithAmount(1);
+                    if (!moving[i].isEmpty()) moving[i].setAmount(Math.clamp(lane.getInt("Rate"), 1, 250));
                     flowUntil[i] = now + 8;
                 }
                 outlets[i] = lane.getInt("Outlets");

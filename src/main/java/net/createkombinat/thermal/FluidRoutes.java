@@ -64,7 +64,7 @@ public final class FluidRoutes {
         if (path.isEmpty()) return;
         var properties = FluidHazards.of(fluid);
         double pascal = properties.pascal();
-        boolean audible = pascal >= 2e5 && properties.gas();
+        boolean audible = properties.gas() ? pascal >= 2e5 : fluid.getAmount() >= 64;
         boolean highPressureSteam = pascal >= 20e5 && Steam.is(fluid);
         boolean gas = net.createkombinat.mixture.MixtureHelper.gas(fluid);
         for (var at : path) {
@@ -75,7 +75,7 @@ public final class FluidRoutes {
             if (audible && be instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity pipe) {
                 var sound = pipe.getBehaviour(PipeGasFlow.TYPE);
                 if (sound != null) {
-                    sound.observe(level.getGameTime(), pascal, fluid.getAmount());
+                    sound.observe(level.getGameTime(), pascal, fluid.getAmount(), properties.gas());
                     if (highPressureSteam) sound.observeHighPressureSteam(level.getGameTime());
                 }
             }

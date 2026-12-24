@@ -38,15 +38,17 @@ public final class PipeGasFlow extends BlockEntityBehaviour {
     }
 
     @Override public BehaviourType<?> getType() { return TYPE; }
-    public boolean highPressure() { return (synced >> 3) != 0; }
+    public boolean highPressure() { return (synced & 8) != 0; }
+    public boolean liquid() { return (synced & 16) != 0; }
     public int flowBand() { return synced & 7; }
 
-    public void observe(long time, double pascal, int amount) {
+    public void observe(long time, double pascal, int amount, boolean gas) {
         if (observed != time) {
             observed = time;
             volume = loud = 0;
         }
-        if (pascal >= HIGH_PRESSURE_PA) loud = 1;
+        if (!gas) loud = 2;
+        else if (pascal >= HIGH_PRESSURE_PA) loud = 1;
         volume += Math.min(128 - volume, amount);
     }
 
@@ -92,7 +94,7 @@ public final class PipeGasFlow extends BlockEntityBehaviour {
         int next = 0;
         if (time - observed < SILENCE_DELAY && volume > 0) {
             int band = volume < 8 ? 1 : volume < 32 ? 2 : volume < 128 ? 3 : 4;
-            next = loud << 3 | band;
+            if (loud != 2 || volume >= 64) next = loud << 3 | band;
         } else {
             volume = 0;
         }

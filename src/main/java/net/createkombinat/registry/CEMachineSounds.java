@@ -42,6 +42,16 @@ public final class CEMachineSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PRESSURISED_GAS = sound("pressurised_gas");
     public static final DeferredHolder<SoundEvent, SoundEvent> HIGH_PRESSURE_GAS = sound("high_pressure_gas");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> STRAIN = SOUNDS.register("machine.strain", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.strain"), 16));
+    public static final DeferredHolder<SoundEvent, SoundEvent> KNOCK = SOUNDS.register("machine.knock", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.knock"), 24));
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGE = SOUNDS.register("machine.surge", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.surge"), 24));
+    public static final DeferredHolder<SoundEvent, SoundEvent> VENT = SOUNDS.register("machine.vent", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.vent"), 24));
+    public static final DeferredHolder<SoundEvent, SoundEvent> RELIEF = SOUNDS.register("machine.relief", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.relief"), 40));
+    public static final DeferredHolder<SoundEvent, SoundEvent> BURST = SOUNDS.register("machine.burst", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.burst"), 48));
+    public static final DeferredHolder<SoundEvent, SoundEvent> NARROW = SOUNDS.register("machine.narrow", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.narrow"), 6));
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIQUID = SOUNDS.register("machine.liquid", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.liquid"), 8));
+    public static final DeferredHolder<SoundEvent, SoundEvent> VALVE = SOUNDS.register("machine.valve", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.valve"), 8));
+
     private CEMachineSounds() { }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {

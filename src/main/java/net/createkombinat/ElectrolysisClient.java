@@ -63,6 +63,7 @@ public class ElectrolysisClient {
         NeoForge.EVENT_BUS.addListener(net.createkombinat.client.GasCloudRenderer::fogDistance);
         NeoForge.EVENT_BUS.addListener(net.createkombinat.client.StructureGuideRenderer::tick);
         NeoForge.EVENT_BUS.addListener(net.createkombinat.client.MachineSounds::tick);
+        NeoForge.EVENT_BUS.addListener(net.createkombinat.client.PlantWarningSounds::onSound);
         NeoForge.EVENT_BUS.addListener(net.createkombinat.client.StructureGuideRenderer::render);
         NeoForge.EVENT_BUS.addListener(net.createkombinat.client.ProcessPortOverlay::tick);
         NeoForge.EVENT_BUS.addListener(net.createkombinat.client.ProcessPortOverlay::drawPorts);

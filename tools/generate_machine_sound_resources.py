@@ -5,6 +5,15 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
 TEXTS = {
+    'strain': ('Metal creaks', '金属がきしむ', '金属嘎吱作响'),
+    'knock': ('Damaged equipment rattles', '傷んだ設備が異音を立てる', '受损设备发出异响'),
+    'surge': ('Compressor pulsates', '圧縮機が脈動する', '压缩机脉动'),
+    'vent': ('Gas escapes', 'ガスが噴き出す', '气体泄漏'),
+    'relief': ('Pressure is relieved', '圧力が解放される', '压力释放'),
+    'burst': ('Equipment ruptures', '設備が破裂する', '设备破裂'),
+    'narrow': ('Gas hisses through narrow pipes', '細管に気体が流れる', '气体流过细管'),
+    'liquid': ('Liquid rushes through pipes', '液体が管を勢いよく流れる', '液体快速流过管道'),
+    'valve': ('Control valve adjusts', '制御弁が動く', '控制阀调节'),
     'reactor_circulation': ('Reactor hums', '原子炉の運転音'),
     'compressor': ('Compressor thumps', '圧縮機の打音', '压缩机发出冲击声'),
     'agitator': ('Vessel agitator spins', '撹拌槽の翼が回転する', '搅拌釜的搅拌器旋转'),

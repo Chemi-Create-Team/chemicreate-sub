@@ -1,5 +1,7 @@
 package net.createkombinat.transport;
 
+import net.createkombinat.registry.CEMachineSounds;
+import net.createkombinat.registry.PlantWarnings;
 import java.util.ArrayList;
 import java.util.List;
 import com.simibubi.create.AllBlockEntityTypes;
@@ -39,6 +41,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
     public static final int LIFETIME = 1200;
     private static final int INTERVAL = 10, RESEND = 200, PIPE_LEAK = 100;
     private int wear, countdown, shownStage = -1, sinceShown;
+    private int nextWarning;
     private String reason = "";
 
     private ContainmentWear(SmartBlockEntity owner) {
@@ -106,6 +109,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
                 if (!problem.equals("safe")) { fluid = flow.fluid; next = problem.equals("corrosion") ? name(material.attacking(fluid)) : problem; break; }
             }
         }
+        if (next.isEmpty()) nextWarning = 0;
         if (next.isEmpty() && wear == 0) {
             if (!reason.isEmpty()) { reason = "";blockEntity.sendData(); }
             return;
@@ -118,6 +122,17 @@ public final class ContainmentWear extends BlockEntityBehaviour {
             blockEntity.setChanged();
         }
         if (wear >= LIFETIME) { burst(level, fluid);return; }
+        if (!next.isEmpty()) {
+            if (nextWarning == 0) nextWarning = 30;
+            nextWarning -= INTERVAL;
+            if (nextWarning <= 0) {
+                boolean severe = wear >= LIFETIME * 3 / 4;
+                boolean mild = wear < LIFETIME / 3;
+                PlantWarnings.play(level, getPos(), mild ? CEMachineSounds.STRAIN.get() : CEMachineSounds.KNOCK.get(),
+                    severe ? .66f : mild ? .25f : .45f);
+                nextWarning = INTERVAL * (severe ? level.random.nextInt(1, 5) : mild ? level.random.nextInt(10, 25) : level.random.nextInt(4, 11));
+            }
+        }
         int stage = wear == 0 ? -1 : wear * 10 / LIFETIME;
         sinceShown += INTERVAL;
         if (stage != shownStage || stage >= 0 && sinceShown >= RESEND) show(level, stage);
@@ -146,6 +161,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
             level.destroyBlockProgress(breaker(cell), cell, -1);
             level.destroyBlock(cell, false);
         }
+        PlantWarnings.play(level, getPos(), CEMachineSounds.BURST.get(), 1);
         ToxicGas.release(level, getPos(), contents);
     }
 
