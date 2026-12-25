@@ -37,9 +37,7 @@ public class InstrumentLinkBlock extends WrenchableDirectionalBlock implements I
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { super.createBlockStateDefinition(builder.add(LINKED)); }
-    private static final VoxelShape BASE = Block.box(1,1,12,15,15,16);
-    private static final VoxelShape CASE = net.minecraft.world.phys.shapes.Shapes.or(BASE, Block.box(2,2,10.5,14,7,12),
-        Block.box(5,9,9,11,13,12), Block.box(3,13,9.5,13,23,10.5));
+    private static final VoxelShape CASE = Block.box(1,1,11,15,15,16);
     private static final net.createmod.catnip.math.VoxelShaper SHAPE =
         net.createmod.catnip.math.VoxelShaper.forDirectional(CASE, Direction.NORTH);
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {
