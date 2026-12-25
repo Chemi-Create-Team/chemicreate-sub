@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 public class AmmoniaSeparatorRenderer extends SafeBlockEntityRenderer<AmmoniaSeparatorBlockEntity> {
     public AmmoniaSeparatorRenderer(BlockEntityRendererProvider.Context context) { }
     @Override protected void renderSafe(AmmoniaSeparatorBlockEntity be,float partialTicks,PoseStack poses,MultiBufferSource buffer,int light,int overlay){
-        if(!be.isController())return;
+        if(!be.isController() || be.getBlockState().getValue(net.createkombinat.block.AmmoniaSeparatorBlock.SHAPE) == net.createkombinat.block.AmmoniaSeparatorBlock.Shape.PLAIN)return;
         var liquid=be.gaugeLiquid();if(liquid.isEmpty())return;
         float surface=1/16f+(be.getHeight()-2/16f)*be.liquidFraction();
         poses.pushPose();poses.translate(.5,0,.5);poses.mulPose(Axis.YP.rotationDegrees(180-be.front().toYRot()));poses.translate(-.5,0,-.5);

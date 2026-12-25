@@ -45,6 +45,7 @@ public class ElectrolysisClient {
         net.createkombinat.client.FinFanModels.init();
         modEventBus.addListener(net.createkombinat.client.FinFanModels::wrap);
         modEventBus.addListener(net.createkombinat.client.StainlessPipeModels::wrap);
+        modEventBus.addListener(net.createkombinat.client.TowerAttachmentModels::wrap);
         if (Boolean.getBoolean("kombinat.clientQualityCheck")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.ClientQualityCheck::tick);
         if (Boolean.getBoolean("kombinat.allBlocksClientCheck")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.AllBlocksClientCheck::tick);
         if (Boolean.getBoolean("kombinat.instrumentClientCheck")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.InstrumentClientCheck::tick);

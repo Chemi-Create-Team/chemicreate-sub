@@ -21,12 +21,18 @@ public class StirredTankItem extends BlockItem {
         Direction face = context.getClickedFace();
         var level = context.getLevel();
         BlockPos pos = context.getClickedPos(), on = pos.relative(face.getOpposite()), start;
-        if (face.getAxis().isVertical() && level.getBlockState(on).getBlock() instanceof StirredTankBlock) {
-            StirredTankBlockEntity part = level.getBlockState(on).getBlock() == getBlock() ? ConnectivityHandler.partAt(((StirredTankBlock) getBlock()).getBlockEntityType(), level, on) : null;
+        if (level.getBlockState(on).is(getBlock()) && !context.replacingClickedOnBlock()) {
+            StirredTankBlockEntity part = ConnectivityHandler.partAt(((StirredTankBlock) getBlock()).getBlockEntityType(), level, on);
             var owner = part == null ? null : part.getControllerBE();
-            if (owner == null || owner.getWidth() != 3 || owner.getHeight() >= StirredTankBlockEntity.STIRRED_MAX_HEIGHT) return InteractionResult.FAIL;
-            start = face == Direction.DOWN ? owner.getBlockPos().below() : owner.getBlockPos().above(owner.getHeight());
-            if (start.getY() != pos.getY()) return InteractionResult.FAIL;
+            if (owner == null || owner.getWidth() != 3) {
+                if (!face.getAxis().isHorizontal()) return InteractionResult.FAIL;
+                start = pos.relative(face).offset(-1, 0, -1);
+            } else {
+                if (owner.getHeight() >= StirredTankBlockEntity.STIRRED_MAX_HEIGHT) return InteractionResult.FAIL;
+                if (face != Direction.DOWN) face = Direction.UP;
+                start = face == Direction.DOWN ? owner.getBlockPos().below() : owner.getBlockPos().above(owner.getHeight());
+                if (face == Direction.DOWN && start.getY() != pos.getY()) return InteractionResult.FAIL;
+            }
         } else {
             // A new vessel: the block goes in the middle of a 3x3 layer, which rests against the face clicked.
             var primary = face.getAxis().isHorizontal() ? pos.relative(face) : pos;

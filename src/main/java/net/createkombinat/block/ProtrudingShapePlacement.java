@@ -31,18 +31,35 @@ public final class ProtrudingShapePlacement {
             if (neighbor.equals(pos) || !level.hasChunkAt(neighbor)) continue;
             var existing = level.getBlockState(neighbor);
             if (existing.isAir() || !machine && !BuiltInRegistries.BLOCK.getKey(existing.getBlock()).getNamespace().equals(CreateKombinat.MOD_ID)) continue;
-            var shape = existing.getShape(level, neighbor);
+            var shape = BuiltInRegistries.BLOCK.getKey(existing.getBlock()).getNamespace().equals(CreateKombinat.MOD_ID)
+                ? existing.getShape(level, neighbor) : existing.getCollisionShape(level, neighbor);
             if (shape.isEmpty()) continue;
             int x = neighbor.getX() - pos.getX(), y = neighbor.getY() - pos.getY(), z = neighbor.getZ() - pos.getZ();
             var compared = placed;
             if (state.getBlock() instanceof InstrumentLinkBlock link && neighbor.equals(link.getTargetPos(state, pos))
+                && existing.getBlock() instanceof CoolerRadiatorBlock && InstrumentLinkBlock.offset(level, pos, state) < 0)
+                continue;
+            if (state.getBlock() instanceof InstrumentLinkBlock link && neighbor.equals(link.getTargetPos(state, pos))
                 && (PipeConnections.pipe(existing) || existing.getBlock() instanceof IAxisPipe))
                 compared = Shapes.join(placed, Shapes.block(), BooleanOp.AND);
-            if (Shapes.joinIsNotEmpty(compared, shape.move(x, y, z), BooleanOp.AND)
+            if (intersects(compared, shape, x, y, z)
                 && !pipeJoint(state, existing, x, y, z)
                 && !pipeJoint(existing, state, -x, -y, -z)) blocked.add(neighbor.immutable());
         }
         return blocked;
+    }
+
+    private static boolean intersects(net.minecraft.world.phys.shapes.VoxelShape placed,
+                                      net.minecraft.world.phys.shapes.VoxelShape existing, int x, int y, int z) {
+        // A shared face, including a floor at y=0, has no volume.
+        var bounds = existing.bounds().move(x, y, z);
+        if (!placed.bounds().intersects(bounds)) return false;
+        for (var a : placed.toAabbs()) {
+            if (!a.intersects(bounds)) continue;
+            for (var b : existing.toAabbs())
+                if (a.deflate(1e-7).intersects(b.move(x, y, z))) return true;
+        }
+        return false;
     }
 
     private static boolean pipeJoint(BlockState placed, BlockState existing, int x, int y, int z) {

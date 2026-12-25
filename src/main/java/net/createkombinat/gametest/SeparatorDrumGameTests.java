@@ -68,7 +68,7 @@ public final class SeparatorDrumGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void placementFrontSurvivesReloadGrowthAndWrenchWithoutOpeningTankWindows(GameTestHelper h){
+    public static void placementFrontSurvivesReloadGrowthAndWrenchWithSightGlass(GameTestHelper h){
         var level=h.getLevel();var at=h.absolutePos(new BlockPos(2,2,2));var root=column(level,at,2);var player=FakePlayerFactory.getMinecraft(level);
         for(var front:Direction.Plane.HORIZONTAL){
             player.setYRot(front.getOpposite().toYRot());var block=CETransport.AMMONIA_SEPARATOR.get();block.setPlacedBy(level,at,level.getBlockState(at),player,new ItemStack(block));root.notifyMultiUpdated();part(level,at.above()).notifyMultiUpdated();
@@ -77,8 +77,11 @@ public final class SeparatorDrumGameTests {
             h.assertTrue(level.getBlockState(at.above()).getValue(AmmoniaSeparatorBlock.FACING)==front,"Members use the controller front");
         }
         var context=new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(at),Direction.NORTH,at,false));
-        CETransport.AMMONIA_SEPARATOR.get().onWrenched(level.getBlockState(at),context);root.toggleWindows();root.setWindows(true);
-        h.assertTrue(level.getBlockState(at).getValue(FluidTankBlock.SHAPE)==FluidTankBlock.Shape.PLAIN && level.getBlockState(at.above()).getValue(FluidTankBlock.SHAPE)==FluidTankBlock.Shape.PLAIN,"A wrench cannot turn the drum into a Create window tank");
+        root.setWindows(false);
+        CETransport.AMMONIA_SEPARATOR.get().onWrenched(level.getBlockState(at),context);
+        h.assertTrue(level.getBlockState(at).getValue(FluidTankBlock.SHAPE)==FluidTankBlock.Shape.WINDOW && level.getBlockState(at.above()).getValue(FluidTankBlock.SHAPE)==FluidTankBlock.Shape.WINDOW,"A wrench fits the sight glass across the drum");
+        CETransport.AMMONIA_SEPARATOR.get().onWrenched(level.getBlockState(at),context);
+        h.assertTrue(level.getBlockState(at).getValue(FluidTankBlock.SHAPE)==FluidTankBlock.Shape.PLAIN && level.getBlockState(at.above()).getValue(FluidTankBlock.SHAPE)==FluidTankBlock.Shape.PLAIN,"A second wrench click removes the sight glass");
         level.setBlock(at.above(2),CETransport.AMMONIA_SEPARATOR.get().defaultBlockState(),3);ConnectivityHandler.formMulti(root);
         h.assertTrue(part(level,at.above(2)).front()==root.front(),"Growth follows the bottom controller's front");h.succeed();
     }

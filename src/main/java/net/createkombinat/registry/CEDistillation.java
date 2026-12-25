@@ -17,5 +17,5 @@ public final class CEDistillation {
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CreateKombinat.MOD_ID);
     public static final DeferredBlock<FractionatingColumnBlock> COLUMN=BLOCKS.registerBlock("fractionating_column",FractionatingColumnBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final Supplier<BlockEntityType<FractionatingColumnBlockEntity>> COLUMN_ENTITY=TYPES.register("fractionating_column",()->BlockEntityType.Builder.of(FractionatingColumnBlockEntity::new,COLUMN.get()).build(null));
-    public static void register(IEventBus bus) { ITEMS.registerSimpleBlockItem(COLUMN);BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus); }
+    public static void register(IEventBus bus) { ITEMS.registerItem("fractionating_column", properties -> new net.createkombinat.item.ColumnStoreyItem(COLUMN.get(), properties));BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus); }
 }

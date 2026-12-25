@@ -22,7 +22,12 @@ public final class CoolingTowerItem extends BlockItem {
         var neighbor = level.getBlockState(hit);
         if (neighbor.is(getBlock()) && neighbor.getValue(CoolerRadiatorBlock.BODY)) {
             var center = CoolerRadiatorBlock.layerCenter(hit, neighbor);
-            base = center.relative(face, face.getAxis().isHorizontal() ? 3 : 1);
+            if (face != Direction.DOWN) {
+                face = Direction.UP;
+                base = center.above();
+                while (level.getBlockState(base).is(getBlock()) && level.getBlockState(base).getValue(CoolerRadiatorBlock.BODY))
+                    base = base.above();
+            } else base = center.below();
         } else if (face.getAxis().isHorizontal()) base = base.relative(face);
         var player = context.getPlayer();
         for (var pos : BlockPos.betweenClosed(base.offset(-1,0,-1), base.offset(1,0,1))) {

@@ -44,6 +44,8 @@ public final class AmmoniaSeparatorPonderScenes {
         var liquid = util.select().position(2, 1, 2);
         scene.idle(10);
 
+        scene.world().modifyBlocks(tank, state -> state.setValue(net.createkombinat.block.AmmoniaSeparatorBlock.SHAPE,
+            net.createkombinat.block.AmmoniaSeparatorBlock.Shape.WINDOW), false);
         scene.world().showSection(tank, Direction.DOWN);
         scene.idle(12);
         text(scene, util, util.grid().at(2, 3, 2), 110, "tank");

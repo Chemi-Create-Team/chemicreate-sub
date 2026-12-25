@@ -31,7 +31,8 @@ public final class PlacementClearance {
             var block = item.getBlock();
             if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(CreateKombinat.MOD_ID)) return;
             var context = new BlockPlaceContext(mc.player, hand, stack, hit);
-            if (!context.canPlace()) return;
+            context = item.updatePlacementContext(context);
+            if (context == null || !context.canPlace()) return;
             var state = block.getStateForPlacement(context);
             if (state == null) return;
             var blocked = ProtrudingShapePlacement.obstructions(context, state);

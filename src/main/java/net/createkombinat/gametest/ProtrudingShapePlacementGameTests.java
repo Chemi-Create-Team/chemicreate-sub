@@ -97,4 +97,37 @@ public class ProtrudingShapePlacementGameTests {
             "A pipe cannot overlap the casing on a face without a connection");
         h.succeed();
     }
+
+    @GameTest(template = "test_fractionation")
+    public static void towerSideExtendsAboveTheTopAndStopsAtAnObstacle(GameTestHelper h) {
+        var stack = new ItemStack(net.createkombinat.registry.CEDistillation.COLUMN.get(), 3);
+        h.setBlock(BASE, net.createkombinat.registry.CEDistillation.COLUMN.get());
+        h.assertTrue(place(h, stack, BASE, Direction.WEST).consumesAction(), "Side click adds a storey");
+        h.assertTrue(h.getBlockState(BASE.above()).is(net.createkombinat.registry.CEDistillation.COLUMN.get()), "Storey is centred");
+        h.setBlock(BASE.above(2), Blocks.STONE);
+        h.assertTrue(!place(h, stack, BASE, Direction.WEST).consumesAction() && stack.getCount() == 2, "Blocked top consumes nothing");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void linkTracksSeparatorShell(GameTestHelper h) {
+        h.setBlock(BASE, net.createkombinat.registry.CETransport.AMMONIA_SEPARATOR.get());
+        var stack = new ItemStack(net.createkombinat.registry.CEHeating.INSTRUMENT_LINK.get());
+        h.assertTrue(place(h, stack, BASE, Direction.EAST).consumesAction(), "Link fits over the drum");
+        var pos = h.absolutePos(BASE.east());
+        var shape = h.getLevel().getBlockState(pos).getShape(h.getLevel(), pos);
+        h.assertTrue(shape.min(Direction.Axis.X) == .25, "Link back meets the 4 px overhang");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void horizontalSmartPipeFitsOnFlatGround(GameTestHelper h) {
+        for (var floor : BlockPos.betweenClosed(BASE.below().offset(-1, 0, -1), BASE.below().offset(1, 0, 1)))
+            h.setBlock(floor, Blocks.STONE);
+        h.setBlock(BASE.west(), AllBlocks.FLUID_PIPE.get());
+        var stack = new ItemStack(net.createkombinat.registry.CEHeating.SMART_PIPE.get());
+        h.assertTrue(place(h, stack, BASE.west(), Direction.EAST).consumesAction(), "A horizontal pipe clears the floor");
+        h.assertTrue(h.getBlockState(BASE).is(net.createkombinat.registry.CEHeating.SMART_PIPE.get()), "The valve is placed");
+        h.succeed();
+    }
 }

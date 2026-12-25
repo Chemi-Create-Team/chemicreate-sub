@@ -40,13 +40,11 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity imple
     @Override public void updateBoilerState(){ }
     @Override public int getMaxWidth(){return 1;}
     @Override public int getMaxLength(Direction.Axis axis,int width){return axis==Direction.Axis.Y ? 6 : 1;}
-    @Override public void toggleWindows(){ }
-    @Override public void setWindows(boolean windows){super.setWindows(false);}
     public Direction front(){return getControllerBE() instanceof AmmoniaSeparatorBlockEntity root ? root.front : front;}
     public void face(Direction side){if(side.getAxis().isHorizontal()){front=side;changed();}}
     @Override public void notifyMultiUpdated(){
         super.notifyMultiUpdated();
-        if(level!=null){front=front();var state=getBlockState().setValue(net.createkombinat.block.AmmoniaSeparatorBlock.FACING,front).setValue(com.simibubi.create.content.fluids.tank.FluidTankBlock.SHAPE,com.simibubi.create.content.fluids.tank.FluidTankBlock.Shape.PLAIN);if(!state.equals(getBlockState()))level.setBlock(worldPosition,state,2);}
+        if(level!=null){front=front();var state=getBlockState().setValue(net.createkombinat.block.AmmoniaSeparatorBlock.FACING,front);if(!state.equals(getBlockState()))level.setBlock(worldPosition,state,2);}
     }
     public float liquidFraction(){return Math.clamp((float)(liquid.getFluidAmount()+water.getFluidAmount())/volume(),0,1);}
     public FluidStack gaugeLiquid(){return liquid.isEmpty() ? water.getFluid().copy() : liquid.getFluid().copy();}

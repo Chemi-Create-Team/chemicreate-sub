@@ -14,13 +14,14 @@ public final class InstrumentLinkRenderer implements BlockEntityRenderer<Instrum
                                  MultiBufferSource buffers, int light, int overlay) {
         var face = be.getBlockState().getValue(InstrumentLinkBlock.FACING);
         pose.pushPose();
-        pose.translate(.5, .5, .5);
+        double shift = InstrumentLinkBlock.offset(be.getLevel(), be.getBlockPos(), be.getBlockState());
+        pose.translate(.5 + face.getStepX() * shift, .5 + face.getStepY() * shift, .5 + face.getStepZ() * shift);
         if (face.getAxis().isVertical())
             pose.mulPose(Axis.XP.rotationDegrees(face == Direction.UP ? 90 : -90));
         else
             pose.mulPose(Axis.YP.rotationDegrees(180 - face.toYRot()));
         pose.translate(-.5, -.5, -.5);
-        NixieStrip.draw(pose, buffers, be.displayId(), 2, 14, 8, 13, 9, 11.9f, DyeColor.ORANGE, light);
+        NixieStrip.draw(pose, buffers, be.displayId(), 2, 14, 2, 7, 9, 11.9f, DyeColor.ORANGE, light);
         pose.popPose();
     }
 }

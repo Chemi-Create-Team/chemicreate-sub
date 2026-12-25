@@ -56,7 +56,12 @@ public class AmmoniaSeparatorBlock extends PlantFluidTankBlock {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (placer != null && level.getBlockEntity(pos) instanceof AmmoniaSeparatorBlockEntity part) part.face(placer.getDirection().getOpposite());
     }
-    @Override public InteractionResult onWrenched(BlockState state, UseOnContext context) { return InteractionResult.SUCCESS; }
+    @Override public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        if (context.getClickedFace().getAxis().isHorizontal() && !context.getLevel().isClientSide
+            && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof AmmoniaSeparatorBlockEntity part
+            && part.getControllerBE() instanceof AmmoniaSeparatorBlockEntity root) root.toggleWindows();
+        return InteractionResult.SUCCESS;
+    }
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPES[(state.getValue(BOTTOM) ? 1 : 0) | (state.getValue(TOP) ? 2 : 0)]; }
     @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return getShape(state, level, pos, context); }
 

@@ -35,25 +35,25 @@ public class CoolingTowerPlacementGameTests {
         var corner=base.offset(1,0,1);
         var player=h.makeMockPlayer(GameType.SURVIVAL);
         player.setYRot(Direction.SOUTH.toYRot());
-        var stack=new ItemStack(tower,8);
+        var stack=new ItemStack(tower,9);
         player.setItemInHand(InteractionHand.MAIN_HAND,stack);
         h.setBlock(base.below(),Blocks.STONE);
         h.setBlock(corner,Blocks.STONE);
-        h.assertTrue(!place(h,player,base.below(),Direction.UP) && stack.getCount()==8 && h.getBlockState(base).isAir(),"Blocked corner rejects the entire layer");
+        h.assertTrue(!place(h,player,base.below(),Direction.UP) && stack.getCount()==9 && h.getBlockState(base).isAir(),"Blocked corner rejects the entire layer");
         h.setBlock(corner,Blocks.AIR);
         h.setBlock(corner.above(),Blocks.STONE);
-        h.assertTrue(place(h,player,base.below(),Direction.UP) && stack.getCount()==7,"One item places only the bottom layer");
+        h.assertTrue(place(h,player,base.below(),Direction.UP) && stack.getCount()==8,"One item places only the bottom layer");
         var root=(RadiatorBlockEntity)h.getBlockEntity(base);
         var front=h.getBlockState(base).getValue(CoolerRadiatorBlock.FACING);
         root.lazyTick();
         h.assertTrue(root.owner()==null && h.getBlockState(base.above()).isAir(),"Bottom layer alone is inactive");
-        h.assertTrue(!place(h,player,corner,Direction.UP) && stack.getCount()==7 && h.getBlockState(base.above()).isAir(),"Obstructed stacking consumes nothing");
+        h.assertTrue(!place(h,player,corner,Direction.UP) && stack.getCount()==8 && h.getBlockState(base.above()).isAir(),"Obstructed stacking consumes nothing");
         h.setBlock(corner.above(),Blocks.AIR);
         player.setYRot(Direction.EAST.toYRot());
-        h.assertTrue(place(h,player,corner,Direction.UP) && stack.getCount()==6,"Click any corner to stack the middle");
+        h.assertTrue(place(h,player,corner,Direction.EAST) && stack.getCount()==7,"Click any corner to stack the middle");
         root.lazyTick();
         h.assertTrue(root.owner()==null && h.getBlockState(base.above(2)).isAir(),"Two layers are inactive");
-        h.assertTrue(place(h,player,corner.above(),Direction.UP) && stack.getCount()==5,"Stack the third layer");
+        h.assertTrue(place(h,player,corner,Direction.EAST) && stack.getCount()==6,"Stack the third layer");
         for (var pos:BlockPos.betweenClosed(base.offset(-1,0,-1),corner.above(2))) {
             var part=h.getBlockState(pos);
             h.assertTrue(part.is(tower) && part.getValue(CoolerRadiatorBlock.BODY) && CoolerRadiatorBlock.base(pos,part).equals(base),"Body before fan at "+pos);
@@ -61,7 +61,11 @@ public class CoolingTowerPlacementGameTests {
         h.assertTrue(h.getBlockState(base.above(2)).getValue(CoolerRadiatorBlock.FACING)==front,"Stacking keeps facing");
         root.lazyTick();
         h.assertTrue(root.owner()==null && h.getBlockState(base.above(3)).isAir(),"The fan is separate");
-        h.assertTrue(place(h,player,corner.above(),Direction.EAST) && stack.getCount()==4,"Clicking a side snaps a layer at the same height");
+        h.assertTrue(!place(h,player,corner.above(),Direction.EAST) && stack.getCount()==6,"A fourth layer is rejected");
+        player.setYRot(front.getOpposite().toYRot());
+        h.setBlock(base.east(3).below(),Blocks.STONE);
+        h.assertTrue(place(h,player,base.east(3).below(),Direction.UP), "Place the adjacent base");
+        h.assertTrue(place(h,player,base.east(3),Direction.UP) && stack.getCount()==4,"Place a separate layer beside the tower");
         h.assertTrue(CoolerRadiatorBlock.joinsShell(h.getBlockState(base.east().above()),h.getBlockState(base.east(2).above()),Direction.EAST),"Snapped facing and height");
         player.setItemInHand(InteractionHand.MAIN_HAND,CEProcessBlocks.SHROUDED_COOLING_FAN.toStack());
         h.assertTrue(place(h,player,corner.above(2),Direction.UP),"Shrouded fan fits when clicking a top corner");
@@ -84,7 +88,8 @@ public class CoolingTowerPlacementGameTests {
             var remaining=(RadiatorBlockEntity)h.getBlockEntity(base.above(y==0 ? 1 : 0));
             remaining.lazyTick();
             h.assertTrue(remaining.owner()==null && remaining.port(null)==null,"Incomplete tower is inactive");
-            h.assertTrue(place(h,player,y==0 ? base.below() : broken.below(),Direction.UP),"Rebuild missing layer");
+            h.assertTrue(place(h,player,y==0 ? base.below() : y==1 ? base.above(2) : broken.below(),
+                y==1 ? Direction.DOWN : Direction.UP),"Rebuild missing layer");
             root=(RadiatorBlockEntity)h.getBlockEntity(base);
             root.lazyTick();
             h.assertTrue(root.owner()==root,"Rebuilt tower activates");

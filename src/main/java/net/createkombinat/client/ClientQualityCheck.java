@@ -184,8 +184,8 @@ public final class ClientQualityCheck {
                 || !drum.isController() || drum.getWidth()!=1 || drum.getHeight()!=3)
                 throw new IllegalStateException("The Ponder must show a one-wide, three-layer separator");
             for(int y=0;y<3;y++) if(scene.getWorld().getBlockState(at.above(y)).getValue(com.simibubi.create.content.fluids.tank.FluidTankBlock.SHAPE)
-                !=com.simibubi.create.content.fluids.tank.FluidTankBlock.Shape.PLAIN)
-                throw new IllegalStateException("The drum still has a Create tank window");
+                !=com.simibubi.create.content.fluids.tank.FluidTankBlock.Shape.WINDOW)
+                throw new IllegalStateException("The drum needs its front sight glass");
             if(target==0 && drum.liquidFraction()<.5f || target==1 && drum.liquidFraction()>.2f)
                 throw new IllegalStateException("The Ponder sight glass must show the selected liquid level");
             try {

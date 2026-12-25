@@ -32,17 +32,25 @@ public class InstrumentLinkBlock extends WrenchableDirectionalBlock implements I
     public static final BooleanProperty LINKED=BooleanProperty.create("linked");
 
     public InstrumentLinkBlock(Properties properties) {
-        super(properties);
+        super(properties.dynamicShape());
         registerDefaultState(defaultBlockState().setValue(LINKED,false));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { super.createBlockStateDefinition(builder.add(LINKED)); }
-    private static final VoxelShape BASE = Block.box(1,1,12,15,15,16);
-    private static final VoxelShape CASE = net.minecraft.world.phys.shapes.Shapes.or(BASE, Block.box(1,7,9,15,14,12));
+    private static final VoxelShape BASE = Block.box(1,1,12,15,8,16);
+    private static final VoxelShape CASE = net.minecraft.world.phys.shapes.Shapes.or(BASE, Block.box(1,1,9,15,8,12), Block.box(3,8,12,13,18,15));
     private static final net.createmod.catnip.math.VoxelShaper SHAPE =
         net.createmod.catnip.math.VoxelShaper.forDirectional(CASE, Direction.NORTH);
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {
-        return SHAPE.get(state.getValue(FACING));
+        var side = state.getValue(FACING);
+        double shift = offset(level, pos, state);
+        return SHAPE.get(side).move(side.getStepX() * shift, side.getStepY() * shift, side.getStepZ() * shift);
+    }
+
+    public static double offset(BlockGetter level, BlockPos pos, BlockState state) {
+        var side = state.getValue(FACING);
+        var support = pos.relative(side.getOpposite());
+        return TowerSurface.offset(level, support, level.getBlockState(support), side) / 16d;
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING,context.getClickedFace()); }
     @Override protected boolean canSurvive(BlockState state,LevelReader level,BlockPos pos) { return !level.getBlockState(getTargetPos(state,pos)).canBeReplaced(); }
