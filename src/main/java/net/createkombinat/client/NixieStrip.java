@@ -26,7 +26,7 @@ public final class NixieStrip {
     private static final float ASPECT = 6 / 9f;
     /** Create's digits fill about 80% of the tube height. */
     private static final float GLYPH_FILL = .8f;
-    private static final float MARGIN = .15f, SOCKET = .5f;
+    private static final float SOCKET = .5f;
     /** Create's pale glass as it is, so the tubes read as glass on the board. */
     private static final int GLASS = 0xFFFFFFFF, GLASS_SIDE = 0x80FFFFFF;
     private static TextureAtlasSprite sprite;
@@ -40,12 +40,12 @@ public final class NixieStrip {
     public static void draw(PoseStack pose, MultiBufferSource buffers, String text, float u0, float u1, float y0, float y1, float face, float depth,
         DyeColor colour, int light) {
         int length = text.codePointCount(0, text.length());
-        float height = y1 - y0 - 2 * MARGIN, span = u1 - u0 - 2 * MARGIN;
+        float height = y1 - y0, span = u1 - u0;
         int count = Math.max(length, (int) (span / (height * ASPECT)));
         if (count == 0)
             return;
-        float width = span / count, start = u0 + MARGIN, base = y0 + MARGIN, top = base + height, glass = base + SOCKET;
-        float front = face + MARGIN, back = face + depth - MARGIN;
+        float width = span / count, start = u0, base = y0, top = base + height, glass = base + SOCKET;
+        float front = face, back = face + depth;
         if (sprite == null)
             sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(TUBE);
         VertexConsumer solid = buffers.getBuffer(RenderType.cutout());
@@ -58,10 +58,8 @@ public final class NixieStrip {
         for (int i = 0; i < count; i++) {
             float a = start + i * width, b = a + width;
             front(pose, glassBuffer, a, glass, b, top, front, 0, 1, 6, 10, GLASS, light);
-            up(pose, glassBuffer, a, b, top, front, back, 6, 0, 12, 6, GLASS, light);
-            side(pose, glassBuffer, b, glass, top, front, back, light);
+            if (i + 1 < count) side(pose, glassBuffer, b, glass, top, front, back, light);
         }
-        side(pose, glassBuffer, start, glass, top, front, back, light);
         var font = Minecraft.getInstance().font;
         var colours = DyeHelper.getDyeColors(colour);
         int core = Color.mixColors(colours.getFirst(), colours.getSecond(), .1f), glow = colours.getSecond();

@@ -21,7 +21,7 @@ public final class InstrumentLinkRenderer implements BlockEntityRenderer<Instrum
         else
             pose.mulPose(Axis.YP.rotationDegrees(180 - face.toYRot()));
         pose.translate(-.5, -.5, -.5);
-        NixieStrip.draw(pose, buffers, be.displayId(), 3, 13, 3, 7, 10.85f, 2.6f, DyeColor.ORANGE, light);
+        NixieStrip.draw(pose, buffers, be.displayId(), 3, 13, 3, 7, 12, 1.4f, DyeColor.ORANGE, light);
         pose.popPose();
     }
 }
