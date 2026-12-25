@@ -468,7 +468,7 @@ def sized_assets():
         write(A / f'blockstates/{block}.json', {'variants': variants})
         scale = (.70, .86, 1.0)[span - 1]
         write(A / f'models/item/{block}.json', {'parent': models['single', True], 'display': {
-            'gui': {'rotation': [-68, 0, 45], 'scale': [round(.575 * scale / span, 4)] * 2 + [round(.65 * scale, 4)]},
+            'gui': {'rotation': [-60, 0, 45], 'scale': [round(.575 * scale / span, 4)] * 2 + [round(.65 * scale, 4)]},
             'ground': {'translation': [0, 3, 0], 'scale': [round(.25 / span, 4)] * 3},
             'fixed': {'scale': [round(.5 / span, 4)] * 3},
             'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [round(.375 / span, 4)] * 3},

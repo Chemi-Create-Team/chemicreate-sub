@@ -58,7 +58,7 @@ def vessel(name):
     body = {'parent':'minecraft:block/block', 'render_type':'minecraft:cutout', 'textures':textures, 'elements':elements}
     model = composite(body, obj_model('item/'+name, faces, textures))
     scale = .83 if column else .82 if drum else .84
-    model['display'] = {'gui': {'rotation':[19,211,0], 'scale':[scale]*3}}
+    model['display'] = {'gui': {'rotation':[30,225,0], 'scale':[scale]*3}}
     write(A / f'models/item/{name}.json', model)
 
 

@@ -250,7 +250,7 @@ def tank_icon(covered):
         {**{side: ('shaft', [6, 0, 10, 16]) for side in SIDES}, 'up': ('end', [6, 6, 10, 10])})
     model = {'parent': 'minecraft:block/block', 'textures': textures, 'elements': elements}
     model = composite(model, mesh)
-    model['display'] = {'gui': {'rotation': [42, 202, 0], 'translation': [0, .5, 0], 'scale': [.81, .81, .81]}}
+    model['display'] = {'gui': {'rotation': [30, 225, 0], 'translation': [0, .5, 0], 'scale': [.81, .81, .81]}}
     write(A / f'models/item/{name}.json', model)
 
 
