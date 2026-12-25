@@ -217,11 +217,6 @@ public final class CreativeTabsClientCheck {
                 || tab.getSearchTabDisplayItems().stream().anyMatch(ItemStack::isEmpty))
             throw new IllegalStateException("Creative styling changed the actual item catalogue");
         for (var section : tab.sections()) {
-            if (Minecraft.getInstance()
-                    .getResourceManager()
-                    .getResource(section.texture())
-                    .isEmpty())
-                throw new IllegalStateException("Missing category banner: " + section.texture());
             for (int i = 0; i < 9; i++)
                 if (!tab.layoutItems().get(section.row() * 9 + i).isEmpty())
                     throw new IllegalStateException("Banner overlaps an item");

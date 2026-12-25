@@ -1,8 +1,6 @@
 package net.createkombinat.registry;
 
-import net.createkombinat.CreateKombinat;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
@@ -14,7 +12,7 @@ import java.util.List;
  * Decorative rows belong to the client layout; the tab and search keep their real item collections.
  */
 public class SectionedCreativeTab extends CreativeModeTab {
-    public record Section(String key, Component title, int row, ResourceLocation texture) {}
+    public record Section(String key, Component title, int row) {}
 
     private List<ItemStack> layoutItems = List.of();
     private List<Section> sections = List.of();
@@ -43,22 +41,13 @@ public class SectionedCreativeTab extends CreativeModeTab {
                             Component.translatable(
                                     "creative_section.create_kombinat."
                                             + group.getKey()),
-                            items.size() / 9,
-                            CreateKombinat.location(
-                                    "textures/gui/creative/" + background(group.getKey()) + ".png")));
+                            items.size() / 9));
             for (int i = 0; i < 9; i++) items.add(ItemStack.EMPTY);
             items.addAll(group.getValue());
             while (items.size() % 9 != 0) items.add(ItemStack.EMPTY);
         }
         layoutItems = List.copyOf(items);
         sections = List.copyOf(headings);
-    }
-
-    private static String background(String section) {
-        return switch (section) {
-            case "reagent_bottles", "splash_bottles" -> "materials";
-            default -> section;
-        };
     }
 
     public List<ItemStack> layoutItems() {

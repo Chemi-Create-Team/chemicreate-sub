@@ -104,8 +104,10 @@ public class ProtrudingShapePlacementGameTests {
         h.setBlock(BASE, net.createkombinat.registry.CEDistillation.COLUMN.get());
         h.assertTrue(place(h, stack, BASE, Direction.WEST).consumesAction(), "Side click adds a storey");
         h.assertTrue(h.getBlockState(BASE.above()).is(net.createkombinat.registry.CEDistillation.COLUMN.get()), "Storey is centred");
-        h.setBlock(BASE.above(2), Blocks.STONE);
-        h.assertTrue(!place(h, stack, BASE, Direction.WEST).consumesAction() && stack.getCount() == 2, "Blocked top consumes nothing");
+        h.assertTrue(place(h, stack, BASE.above(), Direction.DOWN).consumesAction()
+            && h.getBlockState(BASE.above(2)).is(CEDistillation.COLUMN.get()), "Underside of an upper ledge extends the stack");
+        h.setBlock(BASE.above(3), Blocks.STONE);
+        h.assertTrue(!place(h, stack, BASE, Direction.WEST).consumesAction() && stack.getCount() == 1, "Blocked top consumes nothing");
         h.succeed();
     }
 

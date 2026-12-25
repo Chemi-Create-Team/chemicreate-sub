@@ -25,9 +25,7 @@ public final class CreativeSectionBanners {
             int row = section.row() - firstRow;
             if (row < 0 || row >= 5) continue;
             int y = top + row * 18;
-            graphics.blit(section.texture(), x, y, 0, 0, 162, 18, 162, 18);
-            int labelWidth = Math.min(font.width(section.title()) + 8, 158);
-            graphics.fill(x + 2, y + 2, x + labelWidth, y + 16, 0xD010151A);
+            graphics.fill(x, y, x + 162, y + 18, 0xFF202020);
             graphics.drawString(font, section.title(), x + 4, y + 5, 0xFFF0EBDD, true);
         }
         graphics.pose().popPose();

@@ -15,26 +15,33 @@ public class ColumnStoreyItem extends BlockItem {
     public ColumnStoreyItem(Block block, Properties properties) { super(block, properties); }
 
     @Override public InteractionResult place(BlockPlaceContext context) {
-        if (context.replacingClickedOnBlock() || context.getClickedFace() == Direction.DOWN) return super.place(context);
+        // Resolve the tower before BlockItem checks the (possibly occupied) adjacent cell.
+        var target = towerTarget(context);
+        if (target == null) return InteractionResult.FAIL;
+        return super.place(target);
+    }
+
+    public BlockPlaceContext towerTarget(BlockPlaceContext context) {
+        if (context.replacingClickedOnBlock()) return context;
         var level = context.getLevel();
         var hit = context.getClickedPos().relative(context.getClickedFace().getOpposite());
         var state = level.getBlockState(hit);
         var centre = state.is(getBlock()) ? hit : ColumnRingBlock.centre(level, hit, state);
-        if (centre == null || !level.getBlockState(centre).is(getBlock())) return super.place(context);
+        if (centre == null || !level.getBlockState(centre).is(getBlock())) return context;
         int limit = level.getBlockEntity(centre) instanceof FractionatingColumnBlockEntity column
             ? column.getMaxLength(Direction.Axis.Y, 1) : AbsorptionTowerBlockEntity.MAX_STOREYS;
         var top = centre;
         int height = 1;
         while (level.getBlockState(top.below()).is(getBlock())) {
             top = top.below();
-            if (++height > limit) return InteractionResult.FAIL;
+            if (++height > limit) return null;
         }
         top = centre.above();
         while (level.getBlockState(top).is(getBlock())) {
             top = top.above();
-            if (++height > limit) return InteractionResult.FAIL;
+            if (++height > limit) return null;
         }
-        if (height >= limit || !level.getBlockState(top).canBeReplaced()) return InteractionResult.FAIL;
-        return super.place(BlockPlaceContext.at(context, top, Direction.UP));
+        if (height >= limit || !level.getBlockState(top).canBeReplaced()) return null;
+        return BlockPlaceContext.at(context, top, Direction.UP);
     }
 }
