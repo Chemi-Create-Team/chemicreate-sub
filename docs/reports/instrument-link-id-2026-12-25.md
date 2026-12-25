@@ -1,0 +1,4 @@
+# 計装リンクの機器ID表示 0.70.1
+
+実装 b3745f3a。InstrumentLinkBlockEntity のP&IDタグを表示対象と仮定。ハイフンを省き末尾5文字、短ければ空白を足して中央寄せする。保存値は維持。InstrumentLinkRenderer が NixieStrip を使用。instrument_link.json の鉄タンク外装と下段2スロットに合わせて当たり判定とPonderを調整。旧モデル3点は統合。
+DcsGameTests、GraphicPanelGameTests、ThermalControlGameTests 計53件合格。Ponder検証とモデルの範囲と素材参照も確認。次回クライアントで視認性と各向きのスロット操作を確認する。Create本体の物流ネットワーク名は使用しない。
