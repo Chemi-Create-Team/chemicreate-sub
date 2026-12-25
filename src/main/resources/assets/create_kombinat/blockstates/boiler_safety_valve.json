@@ -1,7 +1,34 @@
 {
   "variants": {
-    "": {
-      "model": "create_kombinat:block/boiler_safety_valve"
+    "facing=up": {
+      "model": "create_kombinat:block/boiler_safety_valve",
+      "x": 0,
+      "y": 0
+    },
+    "facing=down": {
+      "model": "create_kombinat:block/boiler_safety_valve",
+      "x": 180,
+      "y": 0
+    },
+    "facing=north": {
+      "model": "create_kombinat:block/boiler_safety_valve",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east": {
+      "model": "create_kombinat:block/boiler_safety_valve",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_kombinat:block/boiler_safety_valve",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_kombinat:block/boiler_safety_valve",
+      "x": 90,
+      "y": 270
     }
   }
 }

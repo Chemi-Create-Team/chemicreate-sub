@@ -54,7 +54,6 @@
     "create_kombinat:cooling_fan",
     "create_kombinat:cooling_fan_shroud",
     "create_kombinat:centrifugal_compressor",
-    "create_kombinat:smart_boiler_controller",
     "create_kombinat:boiler_safety_valve",
     "create_kombinat:cryogenic_tank",
     "create_kombinat:cryogenic_tank_2x2",

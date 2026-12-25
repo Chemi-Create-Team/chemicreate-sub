@@ -16,17 +16,49 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class BoilerSafetyValveBlock extends Block {
-    private static final VoxelShape SHAPE = Shapes.or(box(2,0,2,14,3,14), box(4,3,4,12,16,12));
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.simibubi.create.foundation.block.IBE;
+import net.createkombinat.block.entity.BoilerSafetyValveBlockEntity;
+import net.createkombinat.registry.CEPressure;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
-    public BoilerSafetyValveBlock(Properties properties) { super(properties); }
+/** Fitted on a stainless boiler, flange to the shell; FACING points away from the boiler, where the steam pipe joins. */
+public class BoilerSafetyValveBlock extends Block implements IBE<BoilerSafetyValveBlockEntity>, IWrenchable {
+    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+
+    public BoilerSafetyValveBlock(Properties p) { super(p);registerDefaultState(defaultBlockState().setValue(FACING, Direction.UP)); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(FACING, c.getClickedFace()); }
+    @Override public BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACING, r.rotate(s.getValue(FACING))); }
+    @Override public BlockState mirror(BlockState s, Mirror m) { return s.rotate(m.getRotation(s.getValue(FACING))); }
+    @Override public Class<BoilerSafetyValveBlockEntity> getBlockEntityClass() { return BoilerSafetyValveBlockEntity.class; }
+    @Override public BlockEntityType<? extends BoilerSafetyValveBlockEntity> getBlockEntityType() { return CEPressure.SAFETY_VALVE_ENTITY.get(); }
+    private static final VoxelShape[] SHAPES = new VoxelShape[6];
+    static {
+        for (Direction d : Direction.values()) {
+            int x = d.getStepX(), y = d.getStepY(), z = d.getStepZ();
+            int a = 8 - 7*x, b = 8 - 7*y, c = 8 - 7*z;
+            SHAPES[d.ordinal()] = Shapes.or(
+                box(a-7+6*Math.abs(x), b-7+6*Math.abs(y), c-7+6*Math.abs(z),
+                    a+7-6*Math.abs(x), b+7-6*Math.abs(y), c+7-6*Math.abs(z)),
+                box(4-4*Math.abs(x), 4-4*Math.abs(y), 4-4*Math.abs(z),
+                    12+4*Math.abs(x), 12+4*Math.abs(y), 12+4*Math.abs(z)));
+        }
+    }
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return SHAPE;
+        return SHAPES[state.getValue(FACING).ordinal()];
     }
 
     @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return level.getBlockState(pos.below()).is(CETransport.STAINLESS_BOILER.get());
+        return level.getBlockState(pos.relative(state.getValue(FACING).getOpposite())).is(CETransport.STAINLESS_BOILER.get());
     }
 
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
@@ -39,11 +71,12 @@ public class BoilerSafetyValveBlock extends Block {
             return;
         }
         level.scheduleTick(pos, this, 10);
-        if (!level.isEmptyBlock(pos.above())) return;
-        if (level.getBlockEntity(pos.below()) instanceof HorizontalTankBlockEntity cell
+        Direction face = state.getValue(FACING);
+        if (!level.isEmptyBlock(pos.relative(face))) return;
+        if (level.getBlockEntity(pos.relative(state.getValue(FACING).getOpposite())) instanceof HorizontalTankBlockEntity cell
                 && cell.getControllerBE() instanceof HorizontalTankBlockEntity root && root.releaseExcessSteam()) {
             PlantWarnings.discharge(level, pos, true);
-            level.sendParticles(ParticleTypes.CLOUD, pos.getX()+.5, pos.getY()+1.1, pos.getZ()+.5, 12, .08, .22, .08, .05);
+            level.sendParticles(ParticleTypes.CLOUD, pos.getX()+.5+.8*face.getStepX(), pos.getY()+.5+.8*face.getStepY(), pos.getZ()+.5+.8*face.getStepZ(), 12, .08, .22, .08, .05);
         }
     }
 }

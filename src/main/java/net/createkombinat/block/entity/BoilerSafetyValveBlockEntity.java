@@ -7,7 +7,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBox
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import java.util.List;
 import java.util.Locale;
-import net.createkombinat.block.SmartBoilerControllerBlock;
+import net.createkombinat.block.BoilerSafetyValveBlock;
 import net.createkombinat.client.GoggleSpec;
 import net.createkombinat.registry.CEPressure;
 import net.createkombinat.registry.CETransport;
@@ -28,18 +28,18 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
  * Holds the stainless boiler it is fitted on at a set pressure, so the boiler makes saturated steam at that pressure and its boiling
  * temperature, and gives that steam from all rows through its front face.
  */
-public class SmartBoilerControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
+public class BoilerSafetyValveBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     /** Setting in 0.1 MPa steps (absolute), from just over atmospheric to the boiler's rating. */
     public static final int MIN_TENTHS = 2, MAX_TENTHS = 60;
-    private static final String K = "smart_boiler_controller.create_kombinat.";
+    private static final String K = "boiler_safety_valve.create_kombinat.";
     private ScrollValueBehaviour target;
 
-    public SmartBoilerControllerBlockEntity(BlockPos pos, BlockState state) { super(CEPressure.BOILER_CONTROLLER_ENTITY.get(), pos, state); }
+    public BoilerSafetyValveBlockEntity(BlockPos pos, BlockState state) { super(CEPressure.SAFETY_VALVE_ENTITY.get(), pos, state); }
 
     @Override public void addBehaviours(List<BlockEntityBehaviour> list) {
         target = new ScrollValueBehaviour(Component.translatable(K + "target"), this, new CenteredSideValueBoxTransform(
-            (state, side) -> side.getAxis() != state.getValue(SmartBoilerControllerBlock.FACING).getAxis()) {
-            @Override protected Vec3 getSouthLocation() { return new Vec3(.5, .5, 14.05 / 16); }
+            (state, side) -> side.getAxis() != state.getValue(BoilerSafetyValveBlock.FACING).getAxis()) {
+            @Override protected Vec3 getSouthLocation() { return new Vec3(.5, .5, 12.05 / 16); }
         }).between(MIN_TENTHS, MAX_TENTHS);
         target.withFormatter(v -> String.format(Locale.ROOT, "%.1f", v / 10d));
         target.value = MAX_TENTHS;
@@ -52,7 +52,7 @@ public class SmartBoilerControllerBlockEntity extends SmartBlockEntity implement
     /** The controller cell of the stainless boiler behind the flange, or null. */
     public HorizontalTankBlockEntity boiler() {
         if (level == null) return null;
-        var behind = worldPosition.relative(getBlockState().getValue(SmartBoilerControllerBlock.FACING).getOpposite());
+        var behind = worldPosition.relative(getBlockState().getValue(BoilerSafetyValveBlock.FACING).getOpposite());
         if (!level.hasChunkAt(behind) || !level.getBlockState(behind).is(CETransport.STAINLESS_BOILER.get())) return null;
         return level.getBlockEntity(behind) instanceof HorizontalTankBlockEntity cell && cell.getControllerBE() instanceof HorizontalTankBlockEntity root ? root : null;
     }
@@ -65,7 +65,7 @@ public class SmartBoilerControllerBlockEntity extends SmartBlockEntity implement
     }
 
     private IFluidHandler port(Direction side) {
-        if (side != null && side != getBlockState().getValue(SmartBoilerControllerBlock.FACING)) return null;
+        if (side != null && side != getBlockState().getValue(BoilerSafetyValveBlock.FACING)) return null;
         return new IFluidHandler() {
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int tank) { var b = boiler(); return b == null ? FluidStack.EMPTY : b.drainSteam(Integer.MAX_VALUE, FluidAction.SIMULATE); }
@@ -95,6 +95,6 @@ public class SmartBoilerControllerBlockEntity extends SmartBlockEntity implement
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CEPressure.BOILER_CONTROLLER_ENTITY.get(), (be, side) -> be.port(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CEPressure.SAFETY_VALVE_ENTITY.get(), (be, side) -> be.port(side));
     }
 }

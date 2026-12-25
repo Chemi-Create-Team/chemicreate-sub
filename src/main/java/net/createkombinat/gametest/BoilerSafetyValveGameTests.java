@@ -4,9 +4,9 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.HorizontalFluidTankBlock;
-import net.createkombinat.block.SmartBoilerControllerBlock;
+import net.createkombinat.block.BoilerSafetyValveBlock;
 import net.createkombinat.block.entity.HorizontalTankBlockEntity;
-import net.createkombinat.block.entity.SmartBoilerControllerBlockEntity;
+import net.createkombinat.block.entity.BoilerSafetyValveBlockEntity;
 import net.createkombinat.registry.CEPressure;
 import net.createkombinat.registry.CETransport;
 import net.createkombinat.thermal.FluidState;
@@ -27,8 +27,8 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 @GameTestHolder(CreateKombinat.MOD_ID)
 @PrefixGameTestTemplate(false)
-public final class SmartBoilerControllerGameTests {
-    private SmartBoilerControllerGameTests() { }
+public final class BoilerSafetyValveGameTests {
+    private BoilerSafetyValveGameTests() { }
 
     private static void firedBurner(GameTestHelper h, BlockPos under) {
         h.setBlock(under, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
@@ -54,8 +54,8 @@ public final class SmartBoilerControllerGameTests {
     public static void controllerSetsTheBoilingPressureAndGivesTheSteam(GameTestHelper h) {
         BlockPos base = new BlockPos(6, 3, 8), fitted = base.east().above();
         var root = boiler(h, base);
-        h.setBlock(fitted, CEPressure.BOILER_CONTROLLER.get().defaultBlockState().setValue(SmartBoilerControllerBlock.FACING, Direction.UP));
-        var controller = (SmartBoilerControllerBlockEntity) h.getBlockEntity(fitted);
+        h.setBlock(fitted, CEPressure.SAFETY_VALVE.get().defaultBlockState().setValue(BoilerSafetyValveBlock.FACING, Direction.UP));
+        var controller = (BoilerSafetyValveBlockEntity) h.getBlockEntity(fitted);
         controller.setTargetPascal(1e6);
         h.assertTrue(controller.boiler() == root, "The controller finds the boiler behind its flange");
         h.assertTrue(port(h, fitted, Direction.NORTH) == null, "Only the front face is a port");
@@ -103,5 +103,20 @@ public final class SmartBoilerControllerGameTests {
             h.assertTrue(!root.releaseExcessSteam(), "No repeated discharge before refilling");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void valveConnectsOnEveryBoilerFace(GameTestHelper h) {
+        var base = new BlockPos(6, 4, 8);
+        h.setBlock(base, CETransport.STAINLESS_BOILER.get().defaultBlockState());
+        for (Direction face : Direction.values()) {
+            var pos = base.relative(face);
+            h.setBlock(pos, CEPressure.SAFETY_VALVE.get().defaultBlockState().setValue(BoilerSafetyValveBlock.FACING, face));
+            var valve = (BoilerSafetyValveBlockEntity) h.getBlockEntity(pos);
+            h.assertTrue(valve.boiler() == h.getBlockEntity(base), "Flange faces boiler " + face);
+            for (Direction side : Direction.values())
+                h.assertTrue((port(h, pos, side) != null) == (side == face), "Only outward port on " + face);
+        }
+        h.succeed();
     }
 }

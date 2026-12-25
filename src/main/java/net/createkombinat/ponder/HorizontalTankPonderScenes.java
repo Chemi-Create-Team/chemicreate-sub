@@ -66,7 +66,7 @@ public final class HorizontalTankPonderScenes {
     /** The same boiler, fired and filled, with a smart boiler controller on its roof setting the pressure it boils at. */
     public static void controller(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("smart_boiler_controller", PonderText.title(LANG + "controller_title", "Smart Boiler Controller"));
+        scene.title("boiler_safety_valve", PonderText.title(LANG + "controller_title", "Boiler Safety Valve"));
         scene.configureBasePlate(0, 0, 9);
         scene.scaleSceneView(.70f);
         scene.showBasePlate();
@@ -85,8 +85,8 @@ public final class HorizontalTankPonderScenes {
 
         // On the west end, where the storyboard's steam pipe starts; the pipe beyond it then takes the steam.
         BlockPos fitted = util.grid().at(1, 2, 3);
-        scene.world().setBlock(fitted, net.createkombinat.registry.CEPressure.BOILER_CONTROLLER.get().defaultBlockState()
-            .setValue(net.createkombinat.block.SmartBoilerControllerBlock.FACING, Direction.WEST), false);
+        scene.world().setBlock(fitted, net.createkombinat.registry.CEPressure.SAFETY_VALVE.get().defaultBlockState()
+            .setValue(net.createkombinat.block.BoilerSafetyValveBlock.FACING, Direction.WEST), false);
         scene.world().showSection(util.select().position(fitted), Direction.EAST);
         text(scene, util, fitted, 120, "controller_place");
         scene.world().showSection(util.select().position(0, 2, 3), Direction.EAST);
