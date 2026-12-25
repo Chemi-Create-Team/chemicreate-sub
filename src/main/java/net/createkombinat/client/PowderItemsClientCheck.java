@@ -22,7 +22,7 @@ final class PowderItemsClientCheck {
         "borax", "carbon_powder", "chromium_oxide",
         "gypsum",
         "iron_oxide_red",
-        "nickel_oxide", "pvc_resin",
+        "pvc_resin",
         "salt", "sulfur_dust",
         "treatment_sludge",
         "water_treatment_flocculant",

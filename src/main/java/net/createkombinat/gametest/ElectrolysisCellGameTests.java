@@ -254,10 +254,10 @@ public class ElectrolysisCellGameTests {
             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.UP)
             .setValue(com.simibubi.create.content.logistics.funnel.FunnelBlock.EXTRACTING, false)
             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
-        var item = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), funnel.getX() + .5, funnel.getY() + 1.1, funnel.getZ() + .5, CEElectrolysis.NICKEL_ELECTRODE_PLATE.toStack(4));
+        var item = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), funnel.getX() + .5, funnel.getY() + 1.1, funnel.getZ() + .5, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack(4));
         item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);h.getLevel().addFreshEntity(item);
         h.succeedWhen(() -> {
-            h.assertTrue(head.nickel() == 4 && !item.isAlive(), "The funnel on the raised head collects the four nickel electrodes once: " + head.nickel());
+            h.assertTrue(head.stainlessSteel() == 4 && !item.isAlive(), "The funnel on the raised head collects the four stainless steel electrodes once: " + head.stainlessSteel());
             var port = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, head.getBlockPos(), Direction.UP);
             h.assertTrue(port.extractItem(1, 1, false).isEmpty(), "Funnels never pull the plates back out");
             owner.setRunning(true);turn(head, 17);

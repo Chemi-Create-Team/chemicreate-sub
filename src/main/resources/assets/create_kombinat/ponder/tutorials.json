@@ -5298,139 +5298,6 @@
     ]
   },
   {
-    "id": "manufacturing_nickel",
-    "family": "nickel",
-    "size": 11,
-    "height": 9,
-    "components": [
-      "nickel_ingot",
-      "nickel_oxide",
-      "nickel_sheet"
-    ],
-    "steps": [
-      {
-        "key": "step_1",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
-          "recipe": "create_kombinat:mixing/nickel_oxide_roasted_in_air",
-          "offset": 32,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_2",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
-          "recipe": "create_kombinat:mixing/nickel_ingot_reduced_with_carbon",
-          "offset": 32,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_3",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/nickel_ingot",
-          "offset": 64,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_4",
-        "target": [
-          5,
-          3,
-          5
-        ],
-        "process": {
-          "kind": "pressing",
-          "recipe": "create_kombinat:pressing/nickel_sheet",
-          "offset": 96,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            5,
-            3,
-            5
-          ],
-          "input": [
-            5,
-            1,
-            5
-          ],
-          "output": [
-            5,
-            1,
-            5
-          ]
-        }
-      }
-    ]
-  },
-  {
     "id": "manufacturing_chromium",
     "family": "chromium",
     "size": 11,
@@ -6758,10 +6625,11 @@
     "height": 9,
     "components": [
       "deepslate_galena_ore",
-      "raw_lead",
       "galena_ore",
       "lead_ingot",
-      "lead_nugget"
+      "lead_nugget",
+      "lead_plate",
+      "raw_lead"
     ],
     "steps": [
       {
@@ -6835,6 +6703,36 @@
           "kind": "pressing",
           "recipe": "create_kombinat:compacting/lead_ingot_from_nuggets",
           "offset": 64,
+          "width": 11,
+          "height": 6,
+          "machine": [
+            5,
+            3,
+            5
+          ],
+          "input": [
+            5,
+            1,
+            5
+          ],
+          "output": [
+            5,
+            1,
+            5
+          ]
+        }
+      },
+      {
+        "key": "step_4",
+        "target": [
+          5,
+          3,
+          5
+        ],
+        "process": {
+          "kind": "pressing",
+          "recipe": "create_kombinat:pressing/lead_plate",
+          "offset": 96,
           "width": 11,
           "height": 6,
           "machine": [

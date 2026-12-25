@@ -2,12 +2,12 @@
   "type": "create:pressing",
   "ingredients": [
     {
-      "tag": "c:ingots/nickel"
+      "tag": "c:ingots/lead"
     }
   ],
   "results": [
     {
-      "id": "create_kombinat:nickel_sheet"
+      "id": "create_kombinat:lead_plate"
     }
   ]
 }

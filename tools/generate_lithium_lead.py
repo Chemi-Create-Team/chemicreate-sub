@@ -115,8 +115,8 @@ def recipes():
     tag('c/tags/item/ingots/lead.json', [NS + 'lead_ingot']); tag('c/tags/item/ingots.json', ['#c:ingots/lead'])
     stain, lead = NS + 'stainless_steel_sheet', NS + 'lead_ingot'
     for kind in BATTERIES:
-        write(D / f'recipe/{kind}_battery_terminal.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ["CRC", "GLG", "SNS"],
-            'key': {'C': {'item': 'minecraft:copper_ingot'}, 'N': {'item': NS + 'nickel_ingot'}, "R": {"item": "minecraft:redstone"}, "G": {"item": "minecraft:glass"}, "L": {"item": lead}, "S": {"item": stain}}, 'result': item(NS + f'empty_{kind}_battery')})
+        write(D / f'recipe/{kind}_battery.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ["CRC", "GLG", "SPS"],
+            'key': {'C': {'item': 'minecraft:copper_ingot'}, 'P': {'item': NS + 'lead_plate'}, "R": {"item": "minecraft:redstone"}, "G": {"item": "minecraft:glass"}, "L": {"item": lead}, "S": {"item": stain}}, 'result': item(NS + f'empty_{kind}_battery')})
 
 
 def translations():

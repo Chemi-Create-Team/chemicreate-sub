@@ -14,7 +14,6 @@ ORES = {
 }
 OXIDES = {
     'alumina': ((232, 232, 226), ('Alumina', 'アルミナ', '氧化铝')),
-    'nickel_oxide': ((104, 134, 86), ('Nickel Oxide', '酸化ニッケル', '氧化镍')),
     'chromium_oxide': ((58, 100, 50), ('Chromium Oxide Green', '酸化クロム（クロムグリーン）', '氧化铬绿')),
     'iron_oxide_red': ((140, 52, 34), ('Iron Oxide Red', '酸化鉄赤（ベンガラ）', '氧化铁红')),
 }
@@ -77,11 +76,10 @@ def blocks():
 
 
 def recipes():
-    """Roasting and hydrogen for nickel, and chromite roasting for chromium oxide. Sulfur trioxide from calcining and sulfur dioxide from roasting go back to the sulfuric acid line."""
+    """Chromite roasting for chromium oxide. Sulfur trioxide from calcining and sulfur dioxide from roasting go back to the sulfuric acid line."""
     U = NS; acid = U + 'sulfuric_acid'
     reactions = {
         'aluminium_sulfate_solution': ([{'item': U + 'bauxite'}, {'item': U + 'bauxite'}, fluid(acid, 1000)], [fluid_out(U + 'aluminium_sulfate_solution', 1000)], 'heated'),
-        'nickel_ingot': ([{'item': U + 'nickel_oxide'}, fluid(U + 'hydrogen_gas', 500)], [item(U + 'nickel_ingot'), fluid_out('minecraft:water', 250)], 'heated'),
         # Roasting chromite in oxygen; the green oxide is the pigment, the iron comes out as nuggets.
         'chromium_oxide': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, fluid(U + 'oxygen_gas', 1000)], [item(U + 'chromium_oxide', 2), item('minecraft:iron_nugget', 2)], 'superheated'),
         'iron_oxide_red': ([{'item': 'minecraft:iron_ingot'}, fluid(U + 'oxygen_gas', 250)], [item(U + 'iron_oxide_red')], 'heated'),

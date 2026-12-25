@@ -2441,8 +2441,8 @@
   },
   "guide.manufacturing_fuel_refining.step_5": {
     "en_us": "For heavy oil, use the hydrocracking catalyst and high-pressure hydrogen.\n%s → %s",
-    "ja_jp": "重油にはニッケル・ゼオライト触媒と高圧水素を使います。\n%s → %s",
-    "zh_cn": "重油使用镍分子筛催化剂和高压氢气。\n%s → %s"
+    "ja_jp": "重油にはゼオライト触媒と高圧水素を使います。\n%s → %s",
+    "zh_cn": "重油使用分子筛催化剂和高压氢气。\n%s → %s"
   },
   "guide.manufacturing_fuel_refining.step_6": {
     "en_us": "Refill the lower sump as spray water evaporates. Send the cooled hydrocracker effluent to the separation tower.",
@@ -2545,9 +2545,9 @@
     "zh_cn": "在超级加热的工作盆中混合2个铬铁矿与2份碳粉。矿石中的铁留在金属里，得到铬铁。\n%s → %s"
   },
   "guide.manufacturing_chromium.step_3": {
-    "en_us": "Superheat six iron ingots, two ferrochrome and one nickel to make six stainless steel ingots.\n%s → %s",
-    "ja_jp": "鉄インゴット6個・フェロクロム2個・ニッケル1個を超過熱して、ステンレス鋼インゴット6個を作ります。\n%s → %s",
-    "zh_cn": "超级加热6个铁锭、2个铬铁和1个镍，得到6个不锈钢锭。\n%s → %s"
+    "en_us": "Superheat six iron ingots and two ferrochrome to make six stainless steel ingots.\n%s → %s",
+    "ja_jp": "鉄インゴット6個・フェロクロム2個を超過熱して、ステンレス鋼インゴット6個を作ります。\n%s → %s",
+    "zh_cn": "超级加热6个铁锭、2个铬铁，得到6个不锈钢锭。\n%s → %s"
   },
   "guide.manufacturing_chromium.title": {
     "en_us": "From chromite to ferrochrome",
@@ -2666,8 +2666,8 @@
   },
   "guide.manufacturing_catalysts.step_6": {
     "en_us": "The heavy-oil branch uses the hydrocracking cartridge. Check the recipe and pressure of the process before loading it.\n%s → %s",
-    "ja_jp": "重油の分解にはニッケル・ゼオライト触媒を使います。装荷する前に工程の原料と必要圧力を確認します。\n%s → %s",
-    "zh_cn": "重油裂化支路使用镍分子筛催化剂，装入前确认工序原料与所需压力。\n%s → %s"
+    "ja_jp": "重油の分解にはゼオライト触媒を使います。装荷する前に工程の原料と必要圧力を確認します。\n%s → %s",
+    "zh_cn": "重油裂化支路使用分子筛催化剂，装入前确认工序原料与所需压力。\n%s → %s"
   },
   "guide.manufacturing_catalysts.step_7": {
     "en_us": "Recover a worn cartridge and use its matching regeneration recipe. The iron example here restores the cartridge for reuse.\n%s → %s",
@@ -2745,9 +2745,9 @@
     "zh_cn": "向槽内供应水和液氮，制冰配方生成冰和氮气。\n%s → %s"
   },
   "guide.manufacturing_steel.step_3": {
-    "en_us": "Superheat iron, ferrochrome and nickel in a basin to make stainless steel ingots.\n%s → %s",
-    "ja_jp": "鉢で鉄・フェロクロム・ニッケルを超過熱し、ステンレス鋼インゴットを作ります。\n%s → %s",
-    "zh_cn": "在工作盆中超级加热铁、铬铁和镍，得到不锈钢锭。\n%s → %s"
+    "en_us": "Superheat iron and ferrochrome in a basin to make stainless steel ingots.\n%s → %s",
+    "ja_jp": "鉢で鉄・フェロクロムを超過熱し、ステンレス鋼インゴットを作ります。\n%s → %s",
+    "zh_cn": "在工作盆中超级加热铁和铬铁，得到不锈钢锭。\n%s → %s"
   },
   "electrolysis_cell.title": {
     "en_us": "Stainless steel basin electrolysis",
@@ -2790,9 +2790,9 @@
     "zh_cn": "任意面均可进液。下半部细管回收液体产物。"
   },
   "electrolysis_cell.wire": {
-    "en_us": "Wire both terminals on top of each electrode head to CEE. At 400 V each plate uses 1 kW, or 700 W for nickel.",
-    "ja_jp": "各電極ヘッド上面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ニッケルは700 Wです。",
-    "zh_cn": "将每个电极吊架顶部两个端子接入CEE。400 V时普通极板每片消耗1 kW，镍极板700 W。"
+    "en_us": "Wire both terminals on top of each electrode head to CEE. At 400 V each plate uses 1 kW, or 700 W for stainless steel.",
+    "ja_jp": "各電極ヘッド上面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ステンレス鋼は700 Wです。",
+    "zh_cn": "将每个电极吊架顶部两个端子接入CEE。400 V时普通极板每片消耗1 kW，不锈钢极板700 W。"
   },
   "electrolysis_cell.run": {
     "en_us": "Right-click a head empty-handed to start. Current flows once all electrodes are down.",
@@ -3260,9 +3260,9 @@
     "zh_cn": "从侧面轴输入至少64 RPM，压机消耗256 SU/RPM。"
   },
   "cubic_press.items": {
-    "en_us": "Insert graphite and nickel with funnels, chutes or arms from above or the sides without a shaft. Iron also works, but is slower.",
-    "ja_jp": "上面か軸のない側面へ漏斗・シュート・アームで黒鉛とニッケルを入れます。鉄も使えますが加工は遅くなります。",
-    "zh_cn": "通过顶部或无轴侧面的漏斗、溜槽或机械臂输入石墨和镍。铁也可用，但加工较慢。"
+    "en_us": "Insert graphite and stainless steel with funnels, chutes or arms from above or the sides without a shaft. Iron also works, but is slower.",
+    "ja_jp": "上面か軸のない側面へ漏斗・シュート・アームで黒鉛とステンレス鋼を入れます。鉄も使えますが加工は遅くなります。",
+    "zh_cn": "通过顶部或无轴侧面的漏斗、溜槽或机械臂输入石墨和不锈钢。铁也可用，但加工较慢。"
   },
   "cubic_press.run": {
     "en_us": "Six anvils compress the glowing sample into a diamond. Returned catalyst goes back into its input slot; the output slot holds diamonds only.",
@@ -4499,31 +4499,6 @@
     "en_us": "Iron tanks share copper temperature and pressure limits and stainless corrosion resistance. Place them together to expand capacity.",
     "zh_cn": "铁罐的温度和压力额定值与铜罐相同，耐腐蚀性与不锈钢罐相同。相邻放置可扩容。"
   },
-  "guide.manufacturing_nickel.title": {
-    "en_us": "Nickel from tailings",
-    "ja_jp": "尾鉱泥からニッケルを作る",
-    "zh_cn": "从尾矿泥制取镍"
-  },
-  "guide.manufacturing_nickel.step_1": {
-    "en_us": "Wash tailings mud for crushed nickel. Roast one portion in a heated basin to obtain one nickel oxide and one iron nugget.\n%s → %s",
-    "ja_jp": "尾鉱泥の水洗いで得た砕かれたニッケルの原石1個を加熱した鉢で焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。\n%s → %s",
-    "zh_cn": "水洗尾矿泥获得粉碎镍矿。在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。\n%s → %s"
-  },
-  "guide.manufacturing_nickel.step_2": {
-    "en_us": "Superheat the nickel oxide with carbon powder in the basin to reduce it to nickel.\n%s → %s",
-    "ja_jp": "超加熱した鉢で、酸化ニッケルを炭素粉と混ぜてニッケルに還元します。\n%s → %s",
-    "zh_cn": "在超级加热的工作盆中把氧化镍与碳粉混合，还原成镍。\n%s → %s"
-  },
-  "guide.manufacturing_nickel.step_3": {
-    "en_us": "Reducing with hydrogen needs no carbon and gives back water.\n%s → %s",
-    "ja_jp": "水素で還元すると炭素が要らず、水も回収できます。\n%s → %s",
-    "zh_cn": "用氢还原无需碳，还能回收水。\n%s → %s"
-  },
-  "guide.manufacturing_nickel.step_4": {
-    "en_us": "Press the nickel into sheets for electrodes, alloys and fluid equipment.\n%s → %s",
-    "ja_jp": "ニッケルを板にプレスし、電極・合金・流体設備へ使います。\n%s → %s",
-    "zh_cn": "将镍压成板，供电极、合金与流体设备使用。\n%s → %s"
-  },
   "guide.manufacturing_lead.title": {
     "en_us": "From raw lead to lead ingots",
     "ja_jp": "鉛の原石から鉛インゴットを作る",
@@ -4628,5 +4603,10 @@
     "ja_jp": "下段からは塩分を含む水酸化ナトリウム水溶液を回収します。",
     "en_us": "Draw off the sodium hydroxide solution below. It still contains salt.",
     "zh_cn": "从下半部抽出仍含盐的氢氧化钠溶液。"
+  },
+  "guide.manufacturing_lead.step_4": {
+    "en_us": "Press a lead ingot into a battery plate.\n%s → %s",
+    "ja_jp": "鉛インゴットをプレスして電池用の鉛板にします。\n%s → %s",
+    "zh_cn": "将铅锭压成电池用铅板。\n%s → %s"
   }
 }

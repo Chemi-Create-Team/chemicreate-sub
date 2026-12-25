@@ -31,7 +31,7 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
         BRINE_PER_PLATE = 2, SODA_PER_PLATE = 2, SULFUROUS_PER_PLATE = 2;
     /** The hybrid sulfur cell oxidises sulfur dioxide at the anode instead of water, at about 0.6 V instead of 1.8 V. */
     public static final double SULFUROUS_JOULES_PER_PLATE = 20;
-    public static final double JOULES_PER_PLATE = 50, NICKEL_JOULES_PER_PLATE = 35, OHMS_PER_PLATE = 160,
+    public static final double JOULES_PER_PLATE = 50, STAINLESS_STEEL_JOULES_PER_PLATE = 35, OHMS_PER_PLATE = 160,
         BUFFER_JOULES = 40000;
 
     private static final class Recipes {
@@ -66,11 +66,11 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
         return new ElectrolysisProcess(fluid, data.feedAmount(), Fluids.EMPTY, 0, Fluids.EMPTY, 0, data.result().getItem(), data.result().getCount(), recovered.getFluid(), recovered.getAmount(), data.work());
     }
 
-    public static double work(ElectrolysisProcess process, double cycles, int nickel) {
-        return process == null ? 0 : work(cycles, nickel) * process.cycleWork() / JOULES_PER_PLATE;
+    public static double work(ElectrolysisProcess process, double cycles, int stainlessSteel) {
+        return process == null ? 0 : work(cycles, stainlessSteel) * process.cycleWork() / JOULES_PER_PLATE;
     }
-    public static double work(double cycles, int nickel) {
-        double efficient = Math.min(cycles, nickel);
-        return efficient * NICKEL_JOULES_PER_PLATE + (cycles - efficient) * JOULES_PER_PLATE;
+    public static double work(double cycles, int stainlessSteel) {
+        double efficient = Math.min(cycles, stainlessSteel);
+        return efficient * STAINLESS_STEEL_JOULES_PER_PLATE + (cycles - efficient) * JOULES_PER_PLATE;
     }
 }

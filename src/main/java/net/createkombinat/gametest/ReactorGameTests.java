@@ -385,11 +385,11 @@ public class ReactorGameTests {
         var jacket=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,hot.getBlockPos().offset(0,0,1),Direction.WEST);
         h.assertTrue(items!=null && jacket!=null,"The vessel takes items and fluids on its outer faces");
         h.assertTrue(items.insertItem(0,new ItemStack(Items.DIRT),false).isEmpty() && hot.recoverInputItem(0,1).is(Items.DIRT),"A stirred vessel stores ordinary basin items and lets the player recover them independently of recipes");
-        h.assertTrue(items.insertItem(0,CEMetals.NICKEL_OXIDE.toStack(),false).isEmpty() && items.extractItem(0,1,true).is(CEMetals.NICKEL_OXIDE.get()),"Like a basin, feed slots take reaction ingredients and give unused ones back");
-        h.assertTrue(jacket.fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(),500),EXECUTE)==500,"Gas goes in through the vessel");run(hot,100);
-        h.assertTrue(hot.status().equals("heat") && items.getStackInSlot(0).getCount()==1,"Without a burner the heated nickel reduction cannot start");
+        h.assertTrue(items.insertItem(0,new ItemStack(Items.IRON_INGOT),false).isEmpty() && items.extractItem(0,1,true).is(Items.IRON_INGOT),"Like a basin, feed slots take reaction ingredients and give unused ones back");
+        h.assertTrue(jacket.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),250),EXECUTE)==250,"Gas goes in through the vessel");run(hot,100);
+        h.assertTrue(hot.status().equals("heat") && items.getStackInSlot(0).getCount()==1,"Without a burner the heated iron oxidation cannot start");
         h.getLevel().setBlock(hot.getBlockPos().below(),AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL,BlazeBurnerBlock.HeatLevel.KINDLED),3);run(hot,100);
-        h.assertTrue(items.getStackInSlot(0).isEmpty() && in(hot).getFluidInTank(0).isEmpty() && items.extractItem(9,1,false).is(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(CreateKombinat.location("nickel_ingot"))),"A kindled burner under the vessel stirs nickel oxide with hydrogen into nickel in a product slot");
+        h.assertTrue(items.getStackInSlot(0).isEmpty() && in(hot).getFluidInTank(0).isEmpty() && items.extractItem(9,1,false).is(CEMetals.IRON_OXIDE_RED.get()),"A kindled burner under the vessel stirs iron with oxygen into red iron oxide in a product slot");
         h.succeed();
     }
     @GameTest(template="test_reactor",timeoutTicks=50)

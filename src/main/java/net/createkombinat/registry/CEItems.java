@@ -78,10 +78,8 @@ public class CEItems {
         "sulfur_dust",
         () -> new Item(new Item.Properties())
     );
-    public static final DeferredItem<Item> NICKEL_INGOT = ITEMS.register(
-        "nickel_ingot",
-        () -> new Item(new Item.Properties())
-    );
+    public static final DeferredItem<Item> COBALT = ITEMS.registerSimpleItem("cobalt");
+    public static final DeferredItem<Item> ZEOLITE = ITEMS.registerSimpleItem("zeolite");
     public static final DeferredItem<Item> FERROCHROME = ITEMS.registerSimpleItem("ferrochrome");
     public static final DeferredItem<Item> CARBON_POWDER = ITEMS.registerSimpleItem("carbon_powder");
     public static final DeferredItem<Item> STAINLESS_STEEL_INGOT = ITEMS.register(

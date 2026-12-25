@@ -385,7 +385,7 @@ final class GunpowderPlant {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         BlockPos at = cell[0], brush = cell[1], panel = at.above();
         var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, at.above(), Direction.UP);
-        PlaytestPlant.require(rack != null && rack.insertItem(1, new ItemStack(CEElectrolysis.NICKEL_ELECTRODE_PLATE.get(), 16), false).isEmpty(), "Sixteen nickel plates fill the head");
+        PlaytestPlant.require(rack != null && rack.insertItem(1, new ItemStack(CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.get(), 16), false).isEmpty(), "Sixteen stainlessSteel plates fill the head");
         var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(at.above());
         PlaytestPlant.require(controller.validate(), "The electrolysis cell forms: " + controller.status());
         for (int terminal = 0; terminal < 2; terminal++) wiring.connect(new InWorldNode(terminal, brush), new InWorldNode(terminal, panel), copper);

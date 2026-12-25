@@ -49,7 +49,10 @@ public class OreLeachingGameTests {
         var mud = pond.items.getStackInSlot(4);
         h.assertTrue(water.is(net.minecraft.world.level.material.Fluids.WATER) && water.getAmount() == 750 && mud.is(item("tailings_mud")) && mud.getCount() == 1, "Recover water and mud");
         var wash = (com.simibubi.create.content.processing.recipe.StandardProcessingRecipe<?>) level.getRecipeManager().byKey(CreateKombinat.location("splashing/tailings_mud")).orElseThrow().value();
-        h.assertTrue(wash.getIngredients().getFirst().test(mud) && wash.getRollableResults().size() == 3, "Mud washes into three possible minerals");
+        h.assertTrue(wash.getIngredients().getFirst().test(mud) && wash.getRollableResults().size() == 2
+            && wash.getRollableResults().stream().anyMatch(result -> result.getStack().is(item("chromite")))
+            && wash.getRollableResults().stream().anyMatch(result -> result.getStack().is(item("create:crushed_raw_lead"))),
+            "Mud washes into chromite and crushed lead");
         h.succeed();
     }
     @GameTest(template = "test_wet_processing")
@@ -88,9 +91,9 @@ public class OreLeachingGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
-    public static void blockedElectrowinningHasNoMaterialCostAndNickelStillDiscountsEnergy(GameTestHelper h) {
+    public static void blockedElectrowinningHasNoMaterialCostAndStainlessSteelStillDiscountsEnergy(GameTestHelper h) {
         var owner = ElectrolysisCellGameTests.one(h);var top = owner.heads().getFirst();
-        top.electrodes.setStackInSlot(0, ItemStack.EMPTY);top.electrodes.setStackInSlot(1, CEElectrolysis.NICKEL_ELECTRODE_PLATE.toStack());
+        top.electrodes.setStackInSlot(0, ItemStack.EMPTY);top.electrodes.setStackInSlot(1, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack());
         ElectrolysisCellGameTests.feed(owner, new FluidStack(fluid("copper_sulfate_solution"), 1000));
         for (var head : owner.heads()) head.products.setStackInSlot(0, new ItemStack(Items.COBBLESTONE, 64));ElectrolysisCellGameTests.run(owner, 400, 400);
         h.assertTrue(owner.stored(0) == 1000 && owner.consumed() == 0, "No feed or electricity accepted with all metal outlets blocked");
@@ -99,7 +102,7 @@ public class OreLeachingGameTests {
         ElectrolysisCellGameTests.run(owner, 400, 400);h.assertTrue(owner.stored(0) == 1000 && owner.consumed() == 0, "Full regenerated acid bank blocks the batch");
         for (var cell : owner.cells()) cell.tanks.get(3).drain(ElectrolysisCellBlockEntity.CAPACITY, EXECUTE);
         ElectrolysisCellGameTests.run(owner, 400, 400);
-        h.assertTrue(owner.metalStored() == 3 && owner.stored(3) == 250 && Math.abs(owner.consumed() - 14000) < .001, "Nickel electrowinning recovers exactly three ingots and acid for 14 kJ");
+        h.assertTrue(owner.metalStored() == 3 && owner.stored(3) == 250 && Math.abs(owner.consumed() - 14000) < .001, "Copper electrowinning with stainless steel plates recovers exactly three ingots and acid for 14 kJ");
         var port = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, top.getBlockPos(), Direction.UP);
         h.assertTrue(port != null && port.extractItem(3, 64, false).isEmpty() && owner.metalStored() == 3, "The metal stays on the plates while they are down");
         owner.setRunning(false);ElectrolysisCellGameTests.lower(owner);

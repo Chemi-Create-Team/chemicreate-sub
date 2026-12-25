@@ -22,7 +22,7 @@ public final class CEElectrolysis {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateKombinat.MOD_ID);
     public static final DeferredItem<Item> ELECTRODE_PLATE = ITEMS.registerSimpleItem("asbestos_wrapped_electrode");
-    public static final DeferredItem<Item> NICKEL_ELECTRODE_PLATE = ITEMS.registerSimpleItem("nickel_electrode_plate");
+    public static final DeferredItem<Item> STAINLESS_STEEL_ELECTRODE_PLATE = ITEMS.registerSimpleItem("stainless_steel_electrode_plate");
     public static final DeferredBlock<ElectrolysisCellBlock> CELL = BLOCKS.registerBlock("stainless_steel_basin", ElectrolysisCellBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<ElectrodeHeadBlock> HEAD = BLOCKS.registerBlock("electrolysis_electrode_head", ElectrodeHeadBlock::new,

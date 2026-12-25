@@ -84,18 +84,18 @@ public class CECreativeModeTabs {
         List.of("chromite", "raw_lead", "borax", "gypsum",
             "asbestos"),
         List.of("salt", "sulfur_dust",
-            "iron_sulfate_hydrate", "nickel_oxide", "chromium_oxide", "iron_oxide_red",
+            "iron_sulfate_hydrate", "cobalt", "zeolite", "chromium_oxide", "iron_oxide_red",
             "ammonium_nitrate", "quicklime",
             "sodium_bicarbonate", "sodium_carbonate", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
             "pvc_resin", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "charred_wood"),
-        List.of("carbon_powder", "ferrochrome", "lead_nugget", "lead_ingot", "sodium_lead_alloy", "nickel_ingot",
-            "stainless_steel_ingot", "nickel_sheet", "stainless_steel_sheet"),
+        List.of("carbon_powder", "ferrochrome", "lead_nugget", "lead_ingot", "sodium_lead_alloy", "lead_plate",
+            "stainless_steel_ingot", "stainless_steel_sheet"),
         List.of("polyethylene", "polypropylene", "synthetic_rubber", "synthetic_rubber_sheet"),
         List.of("iron_catalyst", "oxidation_catalyst", "cracking_catalyst", "polymerization_catalyst", "hydrotreating_catalyst",
             "hydrocracking_catalyst", "shift_catalyst_core", "iron_ft_catalyst_core", "cobalt_ft_catalyst_core", "zsm5_catalyst_core",
             "cumene_catalyst_core", "platinum_zeolite_core", "water_filter_medium"),
-        List.of("nickel_electrode_plate", "asbestos_wrapped_electrode"),
+        List.of("stainless_steel_electrode_plate", "asbestos_wrapped_electrode"),
         List.of("gas_mask", "gas_mask_filter")
     ));
 

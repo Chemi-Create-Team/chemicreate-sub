@@ -45,9 +45,7 @@ public final class CEMetals {
             ORES.put("deepslate_" + ore + "_ore", ore("deepslate_" + ore + "_ore", Blocks.DEEPSLATE_IRON_ORE));
         }
     }
-    public static final DeferredItem<Item> NICKEL_SHEET = ITEMS.registerSimpleItem("nickel_sheet");
     public static final DeferredItem<Item> IRON_SULFATE_HYDRATE = ITEMS.registerSimpleItem("iron_sulfate_hydrate");
-    public static final DeferredItem<Item> NICKEL_OXIDE = ITEMS.registerSimpleItem("nickel_oxide");
     public static final DeferredItem<Item> CHROMIUM_OXIDE = ITEMS.registerSimpleItem("chromium_oxide");
     public static final DeferredItem<Item> IRON_OXIDE_RED = ITEMS.registerSimpleItem("iron_oxide_red");
 
@@ -55,6 +53,7 @@ public final class CEMetals {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COPPER_SULFATE_SOLUTION = stream("copper_sulfate_solution", 0xEE3D86D2);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ZINC_SULFATE_SOLUTION = stream("zinc_sulfate_solution", 0xEED6E2DE);
     public static final DeferredItem<Item> LEAD_NUGGET = ITEMS.registerSimpleItem("lead_nugget");
+    public static final DeferredItem<Item> LEAD_PLATE = ITEMS.registerSimpleItem("lead_plate");
     public static final DeferredItem<Item> LEAD_INGOT = ITEMS.registerSimpleItem("lead_ingot");
     public static final DeferredItem<Item> SODIUM_LEAD_ALLOY = ITEMS.registerSimpleItem("sodium_lead_alloy");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LEAD_CHLORIDE_SOLUTION = stream("lead_chloride_solution", 0xEEE6E2D2);

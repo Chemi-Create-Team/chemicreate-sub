@@ -14,10 +14,11 @@
       "tag": "c:plates/stainless_steel"
     },
     "B": {
-      "tag": "c:ingots/nickel"
+      "item": "create_kombinat:cobalt"
     }
   },
   "result": {
-    "id": "create_kombinat:cobalt_ft_catalyst_core"
+    "id": "create_kombinat:cobalt_ft_catalyst_core",
+    "count": 1
   }
 }

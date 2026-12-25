@@ -128,7 +128,7 @@ def pipe(name, light, dark, face, band, collar, r):
     im.save(A / f'textures/block/transport/{name}.png')
     # Keep the pump texture above. The pipe shares stainless geometry and uses an atlas palette.
     write(A / f'blockstates/{name}.json', json.loads((A / 'blockstates/stainless_steel_pipe.json').read_text(encoding='utf-8')))
-    sprite = NS + 'block/transport/stainless_steel_pipes_nickel'
+    sprite = NS + 'block/transport/stainless_steel_pipes'
     write(A / f'models/item/{name}.json', {'parent': NS + 'item/stainless_steel_pipe', 'textures': {'1': sprite, 'particle': sprite}})
 
 

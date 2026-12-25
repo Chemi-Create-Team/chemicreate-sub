@@ -14,8 +14,9 @@ REGENERATION = {
     'oxidation_catalyst': [{'item': 'minecraft:gold_nugget'}] * 3,
     'cracking_catalyst': [{'tag': 'c:ingots/aluminum'}],
     'polymerization_catalyst': [{'item': 'create_kombinat:chromium_oxide'}],
-    'hydrotreating_catalyst': [{'tag': 'c:ingots/nickel'}],
-    'hydrocracking_catalyst': [{'tag': 'c:ingots/nickel'}],
+    'hydrotreating_catalyst': [{'item': NS + 'iron_oxide_red'}],
+    'hydrocracking_catalyst': [{'item': NS + 'zeolite'}],
+    'cobalt_ft_catalyst_core': [{'item': NS + 'cobalt'}],
 }
 def recipes():
     for catalyst, extra in REGENERATION.items():

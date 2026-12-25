@@ -15,6 +15,7 @@ TEMPLATE_DATA = ROOT / 'tools/data/manufacturing'
 
 # Equipment tutorials remain the source of these working assemblies.
 TEMPLATES = {
+    'lead_smelting': ('template/lead_smelting', (4, 2, 4), (3, 2, 4), (7, 4, 4)),
     'vessel': ('template/process_vessel', (4, 2, 4), (3, 2, 4), (7, 4, 4)),
     'catalytic': ('plant/reaction_tower', (4, 2, 4), (3, 2, 4), (5, 2, 4)),
     'centrifuge': ('plant/gas_centrifuge', (2, 2, 3), (2, 2, 3), (2, 3, 3)),
@@ -269,6 +270,8 @@ COLUMN_LEVELS = {
 
 
 def unit_key(stage):
+    if stage['recipe'] == NS + 'pressure_reaction/galena_direct_smelting':
+        return 'lead_smelting'
     if stage['recipe'] == NS + 'compacting/lead_ingot_from_nuggets':
         return 'lead_compacting'
     if stage['recipe'] == NS + 'pressure_reaction/prepare_slime_coolant':
@@ -483,19 +486,12 @@ route('refrigeration', ('Coolants — refrigeration and ice', '冷媒の製造�
     step('vessel', 'pressure_reaction/freeze_water', 'Cool a water-filled stirred vessel with a cooling source to make ice.', '水入りの撹拌槽を、冷熱源で冷やして氷を作ります。', '用冷源冷却盛水搅拌槽以制冰。'),
 ], family='coolants')
 
-route('nickel', ('Nickel from tailings', '尾鉱泥からニッケルを作る', '从尾矿泥制取镍'),
-    ['nickel_oxide', 'nickel_ingot', 'nickel_sheet'], [
-    step('mixing', 'mixing/nickel_oxide_roasted_in_air', 'Wash tailings mud for crushed nickel. Roast one portion in a heated basin to obtain one nickel oxide and one iron nugget.', '尾鉱泥の水洗いで得た砕かれたニッケルの原石1個を加熱した鉢で焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。', '水洗尾矿泥获得粉碎镍矿。在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。'),
-    step('mixing', 'mixing/nickel_ingot_reduced_with_carbon', 'Superheat the nickel oxide with carbon powder in the basin to reduce it to nickel.', '超加熱した鉢で、酸化ニッケルを炭素粉と混ぜてニッケルに還元します。', '在超级加热的工作盆中把氧化镍与碳粉混合，还原成镍。'),
-    step('vessel', 'pressure_reaction/nickel_ingot', 'Reducing with hydrogen needs no carbon and gives back water.', '水素で還元すると炭素が要らず、水も回収できます。', '用氢还原无需碳，还能回收水。'),
-    step('pressing', 'pressing/nickel_sheet', 'Press the nickel into sheets for electrodes, alloys and fluid equipment.', 'ニッケルを板にプレスし、電極・合金・流体設備へ使います。', '将镍压成板，供电极、合金与流体设备使用。'),
-])
-
 route('lead', ('From raw lead to lead ingots', '鉛の原石から鉛インゴットを作る', '从粗铅制取铅锭'),
-    ['galena_ore', 'deepslate_galena_ore', 'raw_lead', 'lead_nugget', 'lead_ingot'], [
+    ['galena_ore', 'deepslate_galena_ore', 'raw_lead', 'lead_nugget', 'lead_ingot', 'lead_plate'], [
     step('crushing', 'create:crushing/raw_lead', 'Crush raw lead or lead ore in Create Crushing Wheels to obtain crushed raw lead.', 'Createの粉砕ホイールで鉛の原石または鉱石を粉砕します。', '用机械动力粉碎轮将粗铅或铅矿石粉碎成粉碎铅矿。'),
     step('vessel', 'pressure_reaction/galena_direct_smelting', 'Heat a stirred tank with one crushed raw lead and 500 mB oxygen. Recover nine lead nuggets and 500 mB sulfur dioxide.', '撹拌槽を加熱し、砕かれた鉛の原石1個と酸素500 mBから鉛ナゲット9個と二酸化硫黄500 mBを回収します。', '加热搅拌槽，加入1份粉碎铅矿和500 mB氧气，回收9个铅粒和500 mB二氧化硫。'),
     step('pressing', 'compacting/lead_ingot_from_nuggets', 'Press nine lead nuggets in an unheated basin into one lead ingot. A 3×3 crafting grid also works.', '加熱しない鉢で鉛ナゲット9個をプレスして鉛インゴット1個にします。3×3の作業台でも作れます。', '在无需加热的工作盆中压制9个铅粒得到1个铅锭，也可用3×3合成格。'),
+    step('pressing', 'pressing/lead_plate', 'Press a lead ingot into a battery plate.', '鉛インゴットをプレスして電池用の鉛板にします。', '将铅锭压成电池用铅板。'),
 ])
 
 route('chromium', ('From chromite to ferrochrome', 'クロム鉄鉱からフェロクロムを作る', '从铬铁矿制取铬铁'),

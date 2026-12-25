@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#c:ingots/nickel",
+    "create_kombinat:cobalt",
     {
       "id": "#c:ingots/platinum",
       "required": false

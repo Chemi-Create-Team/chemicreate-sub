@@ -190,8 +190,8 @@ public class CraftingRecipeGameTests {
     @GameTest(template = "test_reactor")
     public static void theRefiningEquipmentNeedsOnlyBasinMadeStainlessSteel(GameTestHelper h) {
         Set<Item> refined = new HashSet<>();
-        BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.parse("c:ingots/nickel"))).forEach(holder -> refined.add(holder.value()));
-        h.assertTrue(refined.contains(item("nickel_ingot")), "Nickel is tagged for alloying");
+        BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.parse("c:plates/lead"))).forEach(holder -> refined.add(holder.value()));
+        h.assertTrue(refined.contains(item("lead_plate")), "Lead is tagged for battery plates");
         var recipes = h.getLevel().getRecipeManager();
         for (String retired : List.of("mixing/stainless_steel_ingot", "pressure_reaction/chromium_ingot", "corrosion_resistant_bucket"))
             h.assertTrue(recipes.byKey(CreateKombinat.location(retired)).isEmpty(), "Retired recipe " + retired);
@@ -205,6 +205,17 @@ public class CraftingRecipeGameTests {
                 for (ItemStack stack : ingredient.getItems()) h.assertTrue(!refined.contains(stack.getItem()), holder.id() + " needs " + stack.getItem() + ", which the refining makes");
         }
         h.assertTrue(checked.size() == REFINING.size(), "Every refining part has a crafting recipe: " + checked);
+        for (String[] route : List.of(new String[]{"lead_acid_battery", "lead_plate"},
+            new String[]{"stainless_steel_electrode_plate", "stainless_steel_sheet"},
+            new String[]{"hydrotreating_catalyst", "iron_oxide_red"}, new String[]{"hydrocracking_catalyst", "zeolite"},
+            new String[]{"cobalt_ft_catalyst_core", "cobalt"})) {
+            var recipe = recipes.byKey(CreateKombinat.location(route[0])).orElseThrow().value();
+            h.assertTrue(contains(recipe, item(route[1])), route[0] + " requires " + route[1]);
+            if (route[0].endsWith("catalyst") || route[0].endsWith("core")) {
+                var repair = recipes.byKey(CreateKombinat.location(route[0] + "_regeneration")).orElseThrow().value();
+                h.assertTrue(contains(repair, item(route[1])), "Regeneration requires " + route[1]);
+            }
+        }
         var plate = (CraftingRecipe) h.getLevel().getRecipeManager().byKey(CreateKombinat.location("asbestos_wrapped_electrode")).orElseThrow().value();
         var asbestos = item("asbestos");
         var input = grid(plate);
@@ -214,7 +225,7 @@ public class CraftingRecipeGameTests {
         h.assertTrue(!plate.matches(CraftingInput.of(input.width(), input.height(), wool), h.getLevel()), "Gray wool no longer substitutes for asbestos");
         // The stainless steel the machines are made of comes from Create's basin alone.
         var mixing = h.getLevel().getRecipeManager().getAllRecipesFor(com.simibubi.create.AllRecipeTypes.MIXING.getType()).stream().map(holder -> holder.id().getPath()).toList();
-        for (String step : List.of("mixing/nickel_oxide_roasted_in_air", "mixing/nickel_ingot_reduced_with_carbon", "mixing/ferrochrome", "mixing/stainless_steel_from_ferrochrome"))
+        for (String step : List.of("mixing/ferrochrome", "mixing/stainless_steel_from_ferrochrome"))
             h.assertTrue(mixing.contains(step), "Basin step before stainless steel: " + step);
         h.succeed();
     }
@@ -239,7 +250,7 @@ public class CraftingRecipeGameTests {
         // later equipment, never waits for nitric acid.
         List<String> bootstrap = List.of(
             "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_from_ferrochrome",
-            "mixing/nickel_oxide_roasted_in_air", "pressure_reaction/nickel_ingot", "mixing/ferrochrome",
+            "pressing/lead_plate", "pressure_reaction/iron_oxide_red", "mixing/cobalt", "mixing/zeolite", "mixing/ferrochrome",
             "pressure_reaction/sulfur_dioxide");
         var manager = h.getLevel().getRecipeManager();
         FluidStack nitricAcid = new FluidStack(CEFluids.NITRIC_ACID.get(), 1);
@@ -289,7 +300,7 @@ public class CraftingRecipeGameTests {
     @GameTest(template = "test_empty")
     public static void rawMetalLessonsUseCurrentEquipment(GameTestHelper h) throws Exception {
         var catalog = net.createkombinat.ponder.PlantTutorialCatalog.class;
-        for (String metal : List.of("lead", "nickel")) {
+        for (String metal : List.of("lead", "chromium")) {
             var lesson = net.createkombinat.ponder.PlantTutorialCatalog.all().stream()
                 .filter(t -> metal.equals(t.family())).findFirst().orElseThrow();
             try (var stream = net.createkombinat.ResourceStack.open(catalog,

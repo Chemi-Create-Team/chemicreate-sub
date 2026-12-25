@@ -4,14 +4,14 @@
   "pattern": [
     "CRC",
     "GLG",
-    "SNS"
+    "SPS"
   ],
   "key": {
     "C": {
       "item": "minecraft:copper_ingot"
     },
-    "N": {
-      "item": "create_kombinat:nickel_ingot"
+    "P": {
+      "item": "create_kombinat:lead_plate"
     },
     "R": {
       "item": "minecraft:redstone"

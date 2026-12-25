@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """The player's manual and the guide advancements. Run from the repository root.
 
-The manual is a vanilla written book whose pages are translated text, so it reads in the player's language and needs no screen of
-its own. The guide's root advancement is granted on joining and hands every player the book once; a book and an iron ingot craft
-another. Each guide advancement says what to do next and which Ponder lesson shows it.
+The guide opens in the advancements screen. The root advancement is granted on joining. Each guide advancement says what to do next and which Ponder lesson shows it.
 
 Page sizes are checked against the book's 114 x 14-line page with conservative glyph widths, so no page overflows."""
 import json
@@ -37,7 +35,7 @@ PAGES = [
     ('Sulfuric acid\n\nBurn sulfur in a heated vessel with air from an open pipe end. Stir the gas into water with air and an iron nugget: dilute acid, no power.\nUse stainless steel pipe.\nPonder: From sulfur and recovered gas to sulfuric acid', '硫酸\n\nネザーラックを粉砕した硫黄粉を、加熱した槽で空気と燃やします。空気は配管の口から吸います。その気体を撹拌槽で水・空気・鉄ナゲットと混ぜると希硫酸。電気は要りません。\n酸はステンレスパイプで送ります。\nPonder：硫黄と回収ガスから硫酸を作る', '硫酸\n\n将粉碎下界岩得到的硫粉在加热的槽中用空气燃烧，空气从管口吸入。再在搅拌槽中与水、空气和铁粒混合即得稀硫酸，无需电力。\n酸用不锈钢管输送。\n思索：从硫与回收气体制取硫酸'),
     ('4 Faster farms\n\nGoal: one fertilizer grows the 3 x 3 crops around the one you use it on; deployers spread it too.\nCompress air, separate nitrogen, make ammonia, then nitric acid and ammonium nitrate.', '4 農業を速くする\n\n目標：肥料1個で、使った作物の周囲3×3がまとめて育つ。デプロイヤーでも使えます。\n空気を圧縮して窒素を分け、アンモニア→硝酸→硝酸アンモニウム。', '4 加快农业\n\n目标：1个肥料让所用作物周围3×3一起生长，机械手也能使用。\n压缩空气分离氮，制氨→硝酸→硝酸铵。'),
     ('Use ammonium nitrate on a crop to fertilize the surrounding 3 × 3 area.\nPonder: From ammonia to nitric acid and fertilizers', '硝酸アンモニウムを作物に使うと周囲3×3に施肥できます。\n\nPonder：アンモニアから硝酸と肥料を作る', '对作物使用硝酸铵可为周围3×3区域施肥。\n\n思索：从氨制取硝酸与肥料'),
-    ('5 Better materials\n\nCrush ores for tougher pipes and tanks. Each metal has its own Ponder.\nRoast crushed nickel, then reduce its oxide with hydrogen. Heat crushed lead with oxygen; press 9 nuggets into an ingot.', '5 よい素材を作る\n\n鉱石から、丈夫な配管やタンク用の金属を作ります。まず粉砕します。金属ごとにPonderがあります。\nニッケルは砕かれた原石を焙焼し、水素で還元します。鉛は砕かれた原石を酸素と加熱し、ナゲット9個をインゴットにします。', '5 制作更好的材料\n\n矿石可制成更坚固的管道和储罐用金属。先粉碎，每种金属都有思索。\n焙烧粉碎镍矿并用氢还原制镍。粉碎铅矿与氧气加热，再将9个铅粒压成铅锭。'),
+    ('5 Better materials\n\nCrush ores for tougher pipes and tanks. Each metal has its own Ponder.\nHeat crushed lead with oxygen; press 9 nuggets into an ingot.', '5 よい素材を作る\n\n鉱石から、丈夫な配管やタンク用の金属を作ります。まず粉砕します。金属ごとにPonderがあります。\n鉛は砕かれた原石を酸素と加熱し、ナゲット9個をインゴットにします。', '5 制作更好的材料\n\n矿石可制成更坚固的管道和储罐用金属。先粉碎，每种金属都有思索。\n粉碎铅矿与氧气加热，再将9个铅粒压成铅锭。'),
     ('Aluminium, zirconium: dissolve in acid to an oxide, then use the molten salt electrolysis furnace. Make zirconia first: the furnace needs it.', 'アルミ・ジルコニウム：酸で溶かして酸化物にし、溶融塩電解炉で金属にします。炉に使うジルコニアを先に作ります。', '铝、锆：用酸溶成氧化物，再用熔盐电解炉炼成金属。先制取电解炉需要的氧化锆。'),
     ('Oil: preheat crude, split it in a one-block-wide column, crack naphtha, polymerise ethylene.', '石油：原油を予熱し、分留塔で分け、ナフサを分解し、エチレンを重合します。', '石油：预热原油，在分馏塔中分离，裂解石脑油，聚合乙烯。'),
     ('6 Grades and pipes\n\nChoose pipes and tanks by heat grade, pressure grade and corrosion resistance. Incompatible fluids are refused. Pumps also move gases.\nPonder: Pressure, the basics', '6 等級と配管\n\n配管とタンクは温度等級・圧力等級・耐食で選びます。合わない流体は搬入できません。気体もポンプで送ります。\nPonder：圧力の基本', '6 等级与管道\n\n按温度等级、压力等级和耐腐蚀性选择管道与储罐。不合适的流体会被拒收，气体也由泵输送。\n思索：压力基础'),
@@ -48,14 +46,13 @@ PAGES = [
 # Goals (more metal, power, farms) are framed; the steps leading to them are tasks.
 STEPS = [
     ('root', None, 'create_kombinat:stirred_tank', 'task', None, ("Create: Kombinat", "Create: Kombinat", "Create: Kombinat"), ('Thick-framed advancements are the main path: earn them from 1 in order. Hover one to see how.', '太い枠の実績が本筋。1から順に取ろう。カーソルを合わせると作り方が出る。', '粗框进度是主线：从1开始依次完成。悬停可查看做法。')),
-    ('nickel', 'root', 'create_kombinat:nickel_ingot', 'goal', ['create_kombinat:nickel_ingot'], ('1. Nickel', '1 ニッケル', '1 镍'), ('Roast 1 crushed raw nickel in a heated basin, then superheat the oxide with carbon powder. Ponder: Nickel Ingot', '砕かれたニッケルの原石1個を加熱の鉢で焙焼し、炭素粉と超加熱する。Ponder：ニッケルインゴット', '在加热的工作盆中焙烧1份粉碎镍矿，再与碳粉超级加热。思索：镍锭')),
-    ('ferrochrome', 'nickel', 'create_kombinat:ferrochrome', 'goal', ['create_kombinat:ferrochrome'], ('2. Ferrochrome', '2 フェロクロム', '2 铬铁'), ('Superheat 2 chromite and 2 carbon powder in a basin. Ponder: Ferrochrome', 'クロム鉄鉱2個と炭素粉2個を超加熱の鉢で混ぜる。Ponder：フェロクロム', '在超级加热的工作盆中混合2个铬铁矿和2份碳粉。思索：铬铁')),
+    ('ferrochrome', 'root', 'create_kombinat:ferrochrome', 'goal', ['create_kombinat:ferrochrome'], ('1. Ferrochrome', '1 フェロクロム', '1 铬铁'), ('Superheat 2 chromite and 2 carbon powder in a basin. Ponder: Ferrochrome', 'クロム鉄鉱2個と炭素粉2個を超加熱の鉢で混ぜる。Ponder：フェロクロム', '在超级加热的工作盆中混合2个铬铁矿和2份碳粉。思索：铬铁')),
     ('stainless_steel', 'ferrochrome', 'create_kombinat:stainless_steel_ingot', 'goal', ['create_kombinat:stainless_steel_ingot'], ('2. Stainless Steel', '化学時代', '2 不锈钢'), ('Superheat 6 iron and 2 ferrochrome in a basin to make 6 stainless steel ingots. Ponder: Stainless Steel Ingot', '鉄6・フェロクロム2を鉢で超加熱し、ステンレス鋼インゴット6個を作る。Ponder：ステンレス鋼インゴット', '在工作盆中超级加热6铁和2铬铁，得到6个不锈钢锭。思索：不锈钢锭')),
-    ('vessel', 'stainless_steel', 'create_kombinat:stirred_tank', 'goal', ['create_kombinat:stirred_tank'], ("4. The Plant's Heart", '4 工場の心臓', '4 工厂之心'), ('Craft an open stirred tank with an encased fan and seven iron tanks.', 'ケース入りファンと鉄のタンク7個で開放型の撹拌槽を作る', '用鼓风机和七个铁储罐合成开放式搅拌槽。')),
-    ('electrolysis', 'vessel', 'create_kombinat:stainless_steel_basin', 'goal', ['create_kombinat:stainless_steel_basin'], ('5. Splitting Water', '5 水を分ける', '5 分解水'), ('Build a stainless steel basin with an electrode head, and power it. Ponder: Stainless Steel Basin', 'ステンレス鉢に電極ヘッドを付けて電気を通す。Ponder：ステンレス鉢', '给不锈钢盆装上电极头并通电。思索：不锈钢盆')),
-    ('sulfuric_acid', 'electrolysis', 'create_kombinat:sulfuric_acid_bucket', 'goal', ['create_kombinat:dilute_sulfuric_acid_bucket', 'create_kombinat:sulfuric_acid_bucket'], ('6. Sulfuric Acid', '6 硫酸', '6 硫酸'), ('Burn sulfur powder with air in a heated tank, then absorb the gas in water: dilute acid. Ponder: Sulfuric Acid Stainless Steel Bucket', '硫黄粉を加熱した槽で空気と燃やし、撹拌槽で水に吸わせて希硫酸に。Ponder：硫酸入りステンレスバケツ', '在加热的罐中用空气燃烧硫粉，再在搅拌罐中用水吸收。思索：硫酸不锈钢桶')),
-    ('leaching', 'sulfuric_acid', 'create_kombinat:copper_sulfate_solution_bucket', 'goal', ['create_kombinat:iron_sulfate_solution_bucket', 'create_kombinat:copper_sulfate_solution_bucket', 'create_kombinat:zinc_sulfate_solution_bucket', 'create_kombinat:tin_sulfate_solution_bucket'], ('7. More Metal', '7 金属が増える', '7 金属增产'), ('Leach crushed ore in dilute acid in a heated stirred tank, then settle it in a clarifier. Ponder: Clarifier Center Drive', '加熱した撹拌タンクで砕いた鉱石を希硫酸に溶かし、沈殿池で精製液に。Ponder：円形沈殿池のセンタードライブ', '用稀硫酸浸出粉碎的矿石，在沉淀池中得到精制液。思索：圆形沉淀池中心驱动器')),
-    ('power', 'leaching', 'create_kombinat:empty_lead_acid_battery', 'challenge', ['create_kombinat:empty_lead_acid_battery'], ('8. More Rotation', '8 回転力が増える', '8 更多旋转动力'), ('Craft an unfinished lead-acid battery.', '未完成の鉛蓄電池を作る。', 'Craft an unfinished lead-acid battery.')),
+    ('vessel', 'stainless_steel', 'create_kombinat:stirred_tank', 'goal', ['create_kombinat:stirred_tank'], ("3. The Plant's Heart", '3 工場の心臓', '3 工厂之心'), ('Craft an open stirred tank with an encased fan and seven iron tanks.', 'ケース入りファンと鉄のタンク7個で開放型の撹拌槽を作る', '用鼓风机和七个铁储罐合成开放式搅拌槽。')),
+    ('electrolysis', 'vessel', 'create_kombinat:stainless_steel_basin', 'goal', ['create_kombinat:stainless_steel_basin'], ('4. Splitting Water', '4 水を分ける', '4 分解水'), ('Build a stainless steel basin with an electrode head, and power it. Ponder: Stainless Steel Basin', 'ステンレス鉢に電極ヘッドを付けて電気を通す。Ponder：ステンレス鉢', '给不锈钢盆装上电极头并通电。思索：不锈钢盆')),
+    ('sulfuric_acid', 'electrolysis', 'create_kombinat:sulfuric_acid_bucket', 'goal', ['create_kombinat:dilute_sulfuric_acid_bucket', 'create_kombinat:sulfuric_acid_bucket'], ('5. Sulfuric Acid', '5 硫酸', '5 硫酸'), ('Burn sulfur powder with air in a heated tank, then absorb the gas in water: dilute acid. Ponder: Sulfuric Acid Stainless Steel Bucket', '硫黄粉を加熱した槽で空気と燃やし、撹拌槽で水に吸わせて希硫酸に。Ponder：硫酸入りステンレスバケツ', '在加热的罐中用空气燃烧硫粉，再在搅拌罐中用水吸收。思索：硫酸不锈钢桶')),
+    ('leaching', 'sulfuric_acid', 'create_kombinat:copper_sulfate_solution_bucket', 'goal', ['create_kombinat:iron_sulfate_solution_bucket', 'create_kombinat:copper_sulfate_solution_bucket', 'create_kombinat:zinc_sulfate_solution_bucket', 'create_kombinat:tin_sulfate_solution_bucket'], ('6. More Metal', '6 金属が増える', '6 金属增产'), ('Leach crushed ore in dilute acid in a heated stirred tank, then settle it in a clarifier. Ponder: Clarifier Center Drive', '加熱した撹拌タンクで砕いた鉱石を希硫酸に溶かし、沈殿池で精製液に。Ponder：円形沈殿池のセンタードライブ', '用稀硫酸浸出粉碎的矿石，在沉淀池中得到精制液。思索：圆形沉淀池中心驱动器')),
+    ('power', 'leaching', 'create_kombinat:empty_lead_acid_battery', 'challenge', ['create_kombinat:empty_lead_acid_battery'], ('7. More Rotation', '7 回転力が増える', '7 更多旋转动力'), ('Press a lead ingot into a plate and craft an unfinished lead-acid battery.', '鉛インゴットをプレスして鉛板を作り、未完成の鉛蓄電池を作る。', '将铅锭压成铅板，再合成未完成的铅酸蓄电池。')),
     ('zirconia', 'sulfuric_acid', 'create_kombinat:zirconia', 'task', ['create_kombinat:zirconia'], ('Zirconia', 'ジルコニア', '氧化锆'), ('Heat zirconyl sulfate to superheated in a pressure reactor to get zirconia. Ponder: Zirconia', '硫酸ジルコニルを加圧反応器で過熱して作る。Ponder：ジルコニア', '在压力反应器中把硫酸氧锆过热加热。思索：氧化锆')),
     ('aluminum', 'zirconia', 'create_kombinat:aluminum_ingot', 'task', ['create_kombinat:aluminum_ingot'], ('Furnace metals', '電解炉の金属', '电解炉金属'), ('Smelt aluminium in the molten salt electrolysis furnace. Ponder: Aluminum Ingot', '溶融塩電解炉でアルミを作る。Ponder：アルミニウムインゴット', '用熔盐电解炉制取铝。思索：铝锭')),
     ('plastic', 'stainless_steel', 'create_kombinat:polyethylene', 'task', ['create_kombinat:polyethylene'], ('Plastics', 'プラスチック', '塑料'), ('Obtain polyethylene.', 'ポリエチレンを入手する。', '获得聚乙烯。')),
@@ -128,14 +125,6 @@ def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
-def book():
-    """The written book's components: translated pages and name, its title only the inner book's own label. Text in item data is
-    written as JSON in a string."""
-    return {'minecraft:written_book_content': {'title': "Create: Kombinat", 'author': "Create: Kombinat", 'resolved': True,
-                                               'pages': [json.dumps({'translate': f'book.{NS}.manual.page_{i}'}) for i in range(len(PAGES))]},
-            'minecraft:custom_name': json.dumps({'translate': f'book.{NS}.manual', 'italic': False})}
-
-
 def criterion(item):
     """An item held, or (written effect:id) a status effect gained."""
     if item.startswith('effect:'):
@@ -147,11 +136,6 @@ def data():
     for page in PAGES:
         for index, text in enumerate(page):
             assert lines(text) <= 14, (LANGUAGES[index], lines(text), text)
-    write(D / 'loot_table/gameplay/manual.json', {'type': 'minecraft:advancement_reward', 'pools': [{'rolls': 1, 'entries': [
-        {'type': 'minecraft:item', 'name': 'minecraft:written_book', 'functions': [{'function': 'minecraft:set_components', 'components': book()}]}]}]})
-    write(D / 'recipe/manual.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
-                                     'ingredients': [{'item': 'minecraft:book'}, {'item': 'minecraft:iron_ingot'}],
-                                     'result': {'id': 'minecraft:written_book', 'count': 1, 'components': book()}})
     folder = D / 'advancement/guide'
     armory_folder = AD / 'advancement/guide'
     # Only the steps below are written; guide advancements made by other generators stay.
@@ -163,7 +147,6 @@ def data():
         if parent is None:
             display['background'] = f'{NS}:textures/block/stainless_steel_block.png'
             advancement['criteria'] = {'joined': {'trigger': 'minecraft:tick'}}
-            advancement['rewards'] = {'loot': [f'{NS}:gameplay/manual']}
         else:
             advancement['parent'] = f'{NS}:guide/{parent}'
             advancement['criteria'] = {item.split(':')[-1]: criterion(item) for item in items}
@@ -185,6 +168,7 @@ def language():
             strings[f'advancement.{NS}.guide.{name}.description'] = description[index]
         write(path, strings)
         path = AA / 'lang' / f'{code}.json'
+        if not path.exists(): continue
         strings = json.loads(path.read_text())
         for name, _, _, _, _, title, description in STEPS:
             if name not in ARMORY: continue

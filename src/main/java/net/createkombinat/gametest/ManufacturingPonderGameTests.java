@@ -76,7 +76,7 @@ public final class ManufacturingPonderGameTests {
             }
         }
         var required = new ArrayList<>(List.of("air", "hydrogen", "ammonia", "nitric_fertilizer", "sulfuric_acid",
-            "chlor_alkali", "polymers", "rubber", "pvc", "fuel_refining", "coolants", "nickel", "chromium", "steel",
+            "chlor_alkali", "polymers", "rubber", "pvc", "fuel_refining", "coolants", "chromium", "steel",
             "pigments", "construction", "water", "catalysts", "carbon_oxides", "rock_minerals", "potions", "lead"));
         required.removeAll(families.keySet());
         helper.assertTrue(required.isEmpty(), "Missing manufacturing families " + required);

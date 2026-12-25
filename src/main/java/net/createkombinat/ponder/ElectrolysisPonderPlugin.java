@@ -88,7 +88,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
                 CreateKombinat.location("stainless_steel_basin"),
                 CreateKombinat.location("electrolysis_electrode_head"),
                 CreateKombinat.location("asbestos_wrapped_electrode"),
-                CreateKombinat.location("nickel_electrode_plate"))
+                CreateKombinat.location("stainless_steel_electrode_plate"))
             .addStoryBoard("plant/electrolysis_cell", ElectrolysisCellPonderScenes::cells)
             .addStoryBoard("plant/electrolysis_cell", ElectrolysisCellPonderScenes::outlets);
         helper.forComponents(CreateKombinat.location("forced_draft_cooler"), CreateKombinat.location("closed_cooling_tower_layer"))

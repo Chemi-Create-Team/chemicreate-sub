@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Nickel, ferrochrome and stainless steel in Create's open basin, before any stainless machine exists.
+"""Ferrochrome and stainless steel in Create's open basin, before any stainless machine exists.
 
-Crushed nickel is roasted in the air over a heated basin; its sulfur leaves as gas. Nickel oxide and chromite are reduced with carbon
+Chromite is reduced with carbon
 powder over a superheated basin. Carbon cannot strip chromite's iron, so it gives ferrochrome, the iron-chromium alloy real stainless
 steel is made from; its iron counts towards the steel. Run from the repository root.
 """
@@ -15,9 +15,6 @@ def mixing(name, ingredients, results, heat):
 
 
 def recipes():
-    mixing('nickel_oxide_roasted_in_air', [{'item': 'create:crushed_raw_nickel'}],
-           [{'id': NS + 'nickel_oxide'}, {'id': 'minecraft:iron_nugget'}], 'heated')
-    mixing('nickel_ingot_reduced_with_carbon', [{'item': NS + 'nickel_oxide'}, {'item': NS + 'carbon_powder'}], [{'id': NS + 'nickel_ingot'}], 'superheated')
     mixing('ferrochrome', [{'item': NS + 'chromite'}] * 2 + [{'item': NS + 'carbon_powder'}] * 2, [{'id': NS + 'ferrochrome', 'count': 2}], 'superheated')
     mixing('stainless_steel_from_ferrochrome', [{'tag': 'c:ingots/iron'}] * 6 + [{'item': NS + 'ferrochrome'}] * 2,
            [{'id': NS + 'stainless_steel_ingot', 'count': 6}], 'superheated')
@@ -38,4 +35,4 @@ def translations():
 
 if __name__ == '__main__':
     recipes(); assets(); translations()
-    print('Generated roasting in air, carbon reduction to nickel and ferrochrome, and stainless steel from ferrochrome')
+    print('Generated carbon reduction to ferrochrome, and stainless steel from ferrochrome')

@@ -8,16 +8,16 @@
   ],
   "key": {
     "M": {
-      "tag": "c:ingots/nickel"
+      "item": "create_kombinat:iron_oxide_red"
     },
     "A": {
-      "tag": "c:ingots/nickel"
+      "item": "create_kombinat:iron_oxide_red"
     },
     "I": {
       "item": "create_kombinat:iron_catalyst"
     },
     "N": {
-      "tag": "c:ingots/nickel"
+      "item": "create_kombinat:iron_oxide_red"
     }
   },
   "result": {

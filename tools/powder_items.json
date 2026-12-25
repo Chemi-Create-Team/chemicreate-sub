@@ -58,14 +58,6 @@
       ],
       "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
     },
-    "nickel_oxide": {
-      "colour": [
-        104,
-        134,
-        86
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
     "pvc_resin": {
       "colour": [
         226,
@@ -134,9 +126,10 @@
     "lead_ingot": "Metal ingot; retain its ingot sprite.",
     "magnesium_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
     "magnesium_sulfate": "Refined chemical or mineral product; retain its own sprite.",
-    "nickel_electrode_plate": "Manufactured component, machine, membrane, equipment or container.",
-    "nickel_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
-    "nickel_sheet": "Manufactured component, machine, membrane, equipment or container.",
+    "stainless_steel_electrode_plate": "Manufactured component, machine, membrane, equipment or container.",
+    "cobalt": "Catalyst material; retain its own sprite.",
+    "zeolite": "Catalyst material; retain its own sprite.",
+    "lead_plate": "Manufactured component, machine, membrane, equipment or container.",
     "npk_fertilizer": "Refined chemical or mineral product; retain its own sprite.",
     "oxidation_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
     "phosphate_fertilizer": "Refined chemical or mineral product; retain its own sprite.",

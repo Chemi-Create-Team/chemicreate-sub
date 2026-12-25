@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "#c:raw_materials/lead",
-    "#c:raw_materials/nickel"
+    "#c:raw_materials/lead"
   ]
 }
