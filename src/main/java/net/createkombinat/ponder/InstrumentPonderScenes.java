@@ -187,9 +187,9 @@ public final class InstrumentPonderScenes {
     /** Right-clicks the two frequency slots on the front of a link with an item each, as with a redstone link. */
     private static void slots(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos link, ItemStack first, ItemStack last) {
         var front = util.vector().blockSurface(link, Direction.SOUTH);
-        scene.overlay().showControls(front.add(-.2, .15, 0), Pointing.RIGHT, 25).rightClick().withItem(first);
+        scene.overlay().showControls(front.add(-.2, -.219, -.75), Pointing.RIGHT, 25).rightClick().withItem(first);
         scene.idle(30);
-        scene.overlay().showControls(front.add(.2, .15, 0), Pointing.LEFT, 25).rightClick().withItem(last);
+        scene.overlay().showControls(front.add(.2, -.219, -.75), Pointing.LEFT, 25).rightClick().withItem(last);
         scene.idle(30);
         // LinkBehaviour.setFrequency joins the redstone link network of the Ponder level, which has none; reading the saved frequency does not.
         scene.world().modifyBlockEntityNBT(sel(link), InstrumentLinkBlockEntity.class, nbt -> {

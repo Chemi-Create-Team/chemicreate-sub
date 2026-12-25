@@ -1,8 +1,0 @@
-{
-  "parent": "create:block/redstone_link/receiver_vertical_powered",
-  "textures": {
-    "redstone_antenna": "create:block/redstone_antenna_powered",
-    "particle": "create:block/redstone_bridge_powered",
-    "redstone_bridge_side": "create:block/redstone_bridge_powered"
-  }
-}

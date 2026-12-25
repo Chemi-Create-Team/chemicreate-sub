@@ -1,6 +1,6 @@
 package net.createkombinat.block;
 
-import com.simibubi.create.AllShapes;
+import net.minecraft.core.Direction;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.WrenchableDirectionalBlock;
@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The instrument link: a plate on any face of a machine, valve or pipe, shaped like Create's redstone link and set with the same two frequency items.
+ * The instrument link: a plate on any face of a machine, valve or pipe, shaped like a stock link and set with the same two frequency items.
  * Links of one frequency form one plant network; an instrument board of that frequency draws their devices. LINKED shows whether it reads a device.
  */
 public class InstrumentLinkBlock extends WrenchableDirectionalBlock implements IBE<InstrumentLinkBlockEntity>, IWrenchable {
@@ -37,7 +37,13 @@ public class InstrumentLinkBlock extends WrenchableDirectionalBlock implements I
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { super.createBlockStateDefinition(builder.add(LINKED)); }
-    @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) { return AllShapes.REDSTONE_BRIDGE.get(state.getValue(FACING)); }
+    private static final VoxelShape BASE = Block.box(1,1,12,15,15,16);
+    private static final VoxelShape CASE = net.minecraft.world.phys.shapes.Shapes.or(BASE, Block.box(1,7,9,15,14,12));
+    private static final net.createmod.catnip.math.VoxelShaper SHAPE =
+        net.createmod.catnip.math.VoxelShaper.forDirectional(CASE, Direction.NORTH);
+    @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {
+        return SHAPE.get(state.getValue(FACING));
+    }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING,context.getClickedFace()); }
     @Override protected boolean canSurvive(BlockState state,LevelReader level,BlockPos pos) { return !level.getBlockState(getTargetPos(state,pos)).canBeReplaced(); }
     /** Pops off, dropping itself, when the block it sits on goes. */

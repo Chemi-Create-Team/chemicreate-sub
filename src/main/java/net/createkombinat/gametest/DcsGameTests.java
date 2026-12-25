@@ -76,6 +76,19 @@ public class DcsGameTests {
         h.assertTrue(result.consumesAction(),"The transmitter is placed on "+attached+": "+result);
     }
 
+    @GameTest(template="test_petrochemical",timeoutTicks=40)
+    public static void fiveNixiesPreserveOriginalTag(GameTestHelper h) {
+        h.setBlock(SIDE.west(), Blocks.STONE);
+        h.setBlock(SIDE, onEastOf());
+        var link = (InstrumentLinkBlockEntity) h.getBlockEntity(SIDE);
+        h.assertTrue("     ".equals(link.displayId()), "Unconnected tubes are dark");
+        link.retag("007");
+        h.assertTrue(" 007 ".equals(link.displayId()), "Short IDs retain leading zeros");
+        link.retag("P-12345");
+        h.assertTrue("12345".equals(link.displayId()) && "P-12345".equals(link.tag()), "Display only shortens long tags");
+        h.succeed();
+    }
+
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void aTransmitterOnATankReadsItAsTK101(GameTestHelper h) {
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
@@ -86,7 +99,7 @@ public class DcsGameTests {
             h.assertTrue(h.getBlockState(SIDE).getValue(InstrumentLinkBlock.LINKED),"LINKED is set");
             var node=node(h,SIDE);
             h.assertTrue(node!=null && DeviceType.TANK.name().equals(node.type) && "TK-101".equals(node.tag) && node.device.equals(global(h,TANK)),"The network has the tank as TK-101");
-            h.assertTrue("TK-101".equals(be.tag()) && !be.networkName().isEmpty(),"The block entity carries the tag and the network name");
+            h.assertTrue("TK-101".equals(be.tag()) && "TK101".equals(be.displayId()) && !be.networkName().isEmpty(),"The block entity carries the tag and the network name");
             h.succeed();
         });
     }
@@ -560,7 +573,7 @@ public class DcsGameTests {
             var network=data(h).network(be.network());
             data(h).rename(network,node(h,SIDE),"FEED-1");
             h.runAfterDelay(60,()->{
-                h.assertTrue("FEED-1".equals(node(h,SIDE).tag) && "FEED-1".equals(be.tag()),"The tag stays FEED-1: "+node(h,SIDE).tag+" / "+be.tag());
+                h.assertTrue("FEED-1".equals(node(h,SIDE).tag) && "FEED-1".equals(be.tag()) && "FEED1".equals(be.displayId()),"The tag stays FEED-1: "+node(h,SIDE).tag+" / "+be.tag());
                 h.succeed();
             });
         });

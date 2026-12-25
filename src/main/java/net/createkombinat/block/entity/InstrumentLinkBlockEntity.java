@@ -17,6 +17,9 @@ import net.createkombinat.dcs.PlantNetworkSavedData;
 import net.createkombinat.registry.CEHeating;
 import net.createkombinat.registry.CEWorldFluids;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
@@ -49,12 +52,41 @@ public class InstrumentLinkBlockEntity extends SmartBlockEntity implements IHave
     /** Takes a tag renamed on the P&ID without waiting for the next resync. */
     public void retag(String tag) { this.tag=tag;setChanged();sendData(); }
     public String tag() { return tag; }
+    // Only compact the local readout. Network lookups and goggles retain the original tag.
+    private String displayedTag, displayId;
+    public String displayId() {
+        if (tag.equals(displayedTag)) return displayId;
+        displayedTag = tag;
+        String id = tag.replace("-", "");
+        int count = id.codePointCount(0, id.length());
+        if (count > 5) displayId = id.substring(id.offsetByCodePoints(0, count - 5));
+        else displayId = " ".repeat((5-count)/2) + id + " ".repeat((6-count)/2);
+        return displayId;
+    }
+
+    private static final class FaceSlot extends RedstoneLinkFrequencySlot {
+        private final boolean left;
+        FaceSlot(boolean first) { super(first); left = first; }
+
+        @Override public float getScale() { return .34f; }
+
+        @Override public Vec3 getLocalOffset(LevelAccessor level,
+                BlockPos pos, BlockState state) {
+            var face = state.getValue(InstrumentLinkBlock.FACING);
+            var up = face.getAxis().isVertical() ? (face == Direction.UP
+                ? Direction.SOUTH : Direction.NORTH) : Direction.UP;
+            var right = face.getAxis().isVertical() ? Direction.WEST : face.getCounterClockWise();
+            return new Vec3(.5,.5,.5).relative(face, -3.99/16)
+                .relative(up, -3.5/16).relative(right, (left ? -3 : 3)/16d);
+        }
+    }
+
     public String networkName() { return networkName; }
     public void placedBy(UUID player) { owner=player;setChanged(); }
 
     /** The two frequency items, set like a redstone link's; the received redstone signal is ignored. */
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        link=LinkBehaviour.receiver(this,ValueBoxTransform.Dual.makeSlots(RedstoneLinkFrequencySlot::new),signal->{});
+        link=LinkBehaviour.receiver(this,ValueBoxTransform.Dual.makeSlots(FaceSlot::new),signal->{});
         behaviours.add(link);
     }
 

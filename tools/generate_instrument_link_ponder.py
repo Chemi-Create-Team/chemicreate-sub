@@ -19,9 +19,9 @@ s.save('instrument_link')
 
 texts = {
  'title': ('Instrument links and frequencies', '計装リンクと周波数', '仪表链接与频率'),
- 'place': ('Place an instrument link on the side of a machine, tank, smart control pipe or fluid pipe, like a redstone link. The lamp lights once it reads a device.',
-   '計装リンクを機械・タンク・スマート制御パイプ・流体パイプの側面に、レッドストーンリンクのように取り付けます。機器を読み取るとランプが点灯します。',
-   '像红石连接器一样把仪表链接装在机器、储罐、智能控制管道或流体管道的侧面，读取到设备后指示灯亮起。'),
+ 'place': ('Place an instrument link on the side of a machine, tank, smart control pipe or fluid pipe, like a redstone link. The five nixie tubes show the device tag.',
+   '計装リンクを機械・タンク・スマート制御パイプ・流体パイプの側面に、レッドストーンリンクのように取り付けます。機器のタグが5桁のニキシー管に表示されます。',
+   '像红石连接器一样把仪表链接装在机器、储罐、智能控制管道或流体管道的侧面，五位辉光管显示设备位号。'),
  'frequency': ('Like a redstone link, it has two frequency slots: right-click each with an item. Links and boards with the same two items belong to the same plant network.',
    'レッドストーンリンクと同じく周波数スロットが2つあり、それぞれにアイテムを持って右クリックして設定します。同じ2つのアイテムのリンクとボードは、同じプラントネットワークに属します。',
    '和红石连接器一样有两个频率槽，手持物品分别右键设置。两个物品相同的链接与看板属于同一个工厂网络。'),
@@ -34,9 +34,9 @@ texts = {
  'goggles': ('Look at a link with goggles to read its tag number and its network.',
    'ゴーグルでリンクを見ると、タグ番号とネットワークを確認できます。',
    '戴护目镜查看链接，可读取位号与所属网络。'),
- 'unlinked': ('On a plain block with no device the lamp stays off: it is not linked and joins no measurement.',
-   '機器のない普通のブロックに付けるとランプは消えたままで、未接続のため計測に加わりません。',
-   '装在没有设备的普通方块上时指示灯不亮，表示未连接，不参与测量。')}
+ 'unlinked': ('On a plain block with no device the nixie tubes stay dark: it is not linked and joins no measurement.',
+   '機器のない普通のブロックに付けるとニキシー管は消えたままで、未接続のため計測に加わりません。',
+   '装在没有设备的普通方块上时辉光管不亮，表示未连接，不参与测量。')}
 for lang, i in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
     p = A / 'lang' / f'{lang}.json'
     raw = p.read_bytes().decode('utf-8')
