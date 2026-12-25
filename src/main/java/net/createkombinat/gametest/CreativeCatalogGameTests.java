@@ -38,8 +38,9 @@ public class CreativeCatalogGameTests {
             var id = CreateKombinat.location(path);
             h.assertTrue(own.stream().noneMatch(item -> BuiltInRegistries.ITEM.getKey(item).equals(id)), "Retired item in registry: " + id);
         }
-        for(var item:own) h.assertTrue(catalogue.contains(item) == !(item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY),
-            "Only filled buckets are hidden: "+BuiltInRegistries.ITEM.getKey(item));
+        var unfinished = net.createkombinat.registry.CEBattery.EMPTY_LEAD_ACID_BATTERY.get();
+        for(var item:own) h.assertTrue(catalogue.contains(item) == !(item == unfinished || item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY),
+            "Only unfinished batteries and filled buckets are hidden: "+BuiltInRegistries.ITEM.getKey(item));
         var order=base.getDisplayItems().stream().map(stack->BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).toList();
         h.assertTrue(before(order,"salt","lead_ingot")
             &&before(order,"lead_ingot","gas_mask"),"Materials run from ores, powders and metals to wearables: "+order);

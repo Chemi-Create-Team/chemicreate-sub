@@ -22,7 +22,7 @@ s.save(ID)
 
 TEXTS = {
     'title': ('Lead-acid battery banks', '鉛蓄電池を作る', '搭建铅酸蓄电池组'),
-    'step_1': ('Craft an empty battery. Each battery stores 800 kJ.', '空の鉛蓄電池をクラフトします。容量は1台800 kJです。', '合成空铅酸蓄电池。每台可储存800 kJ。'),
+    'step_1': ('Craft an unfinished lead-acid battery. Each battery stores 800 kJ.', '未完成の鉛蓄電池をクラフトします。容量は1台800 kJです。', '合成未完成的铅酸蓄电池。每台可储存800 kJ。'),
     'step_2': ('Click near an edge of the support to orient the first battery. Red marks positive and black marks negative.',
         '台座のどの辺をクリックするかで1台目の向きが決まります。赤が正極、黒が負極です。',
         '点击底座不同的边来确定第一个蓄电池的方向。红色是正极，黑色是负极。'),

@@ -109,7 +109,7 @@ public class CECreativeModeTabs {
         List.of("stainless_boiler", "boiler_safety_valve", "flare_tip", "fluid_heat_exchanger", "closed_cooling_tower_layer", "open_cooling_tower_layer", "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),
         List.of("fractionating_column", "large_absorption_tower", "gas_liquid_separator", "clarifier_center_drive"),
         List.of("stirred_tank", "covered_stirred_tank", "tubular_reactor", "reaction_tower", "steam_gasifier"),
-        List.of("stainless_steel_basin", "electrolysis_electrode_head", "empty_lead_acid_battery", "lead_acid_battery"),
+        List.of("stainless_steel_basin", "electrolysis_electrode_head", "lead_acid_battery"),
         List.of("instrument_link", "instrument_panel", "instrument_board"),
         List.of("facility_constructor", "industrial_ladder", "vault_hatch")
     ));
@@ -126,6 +126,7 @@ public class CECreativeModeTabs {
         var listed = new HashSet<Item>();
         for (var paths : MATERIAL_GROUPS) for (var path : paths) listed.add(item(path));
         for (var paths : EQUIPMENT_GROUPS) for (var path : paths) listed.add(item(path));
+        listed.add(CEBattery.EMPTY_LEAD_ACID_BATTERY.get());
         listed.add(CEWorldFluids.STAINLESS_BUCKET.get());
         listed.add(CEFluidBottles.FLUID_BOTTLE.get());
         listed.add(CEFluidBottles.SPLASH_FLUID_BOTTLE.get());

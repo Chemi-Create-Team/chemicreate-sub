@@ -4085,9 +4085,9 @@
     "zh_cn": "搭建铅酸蓄电池组"
   },
   "guide.battery_bank.step_1": {
-    "en_us": "Craft an empty battery. Each battery stores 800 kJ.",
-    "ja_jp": "空の鉛蓄電池をクラフトします。容量は1台800 kJです。",
-    "zh_cn": "合成空铅酸蓄电池。每台可储存800 kJ。"
+    "en_us": "Craft an unfinished lead-acid battery. Each battery stores 800 kJ.",
+    "ja_jp": "未完成の鉛蓄電池をクラフトします。容量は1台800 kJです。",
+    "zh_cn": "合成未完成的铅酸蓄电池。每台可储存800 kJ。"
   },
   "guide.battery_bank.step_2": {
     "en_us": "Click near an edge of the support to orient the first battery. Red marks positive and black marks negative.",
