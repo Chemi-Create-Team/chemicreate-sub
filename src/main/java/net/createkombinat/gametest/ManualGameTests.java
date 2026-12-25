@@ -8,7 +8,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class ManualGameTests {
-    private static final String[] GUIDE = {"root", "dispatch", "vessel", "electrolysis", "sulfuric_acid", "leaching", "titanium",
+    private static final String[] GUIDE = {"root", "dispatch", "vessel", "electrolysis", "sulfuric_acid", "leaching", "nickel",
         "stainless_steel", "power", "plastic", "compressor", "fertilizer", "mining"};
 
     /** Guide steps an addon ships, with an item that shows the addon is installed. */

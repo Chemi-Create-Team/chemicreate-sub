@@ -25,12 +25,12 @@
         ]
       }
     },
-    "titanium_alloy_pipe": {
+    "nickel_alloy_pipe": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "create_kombinat:titanium_alloy_pipe"
+            "items": "create_kombinat:nickel_alloy_pipe"
           }
         ]
       }
@@ -49,7 +49,7 @@
   "requirements": [
     [
       "stainless_steel_pipe",
-      "titanium_alloy_pipe",
+      "nickel_alloy_pipe",
       "glass_pipe"
     ]
   ]

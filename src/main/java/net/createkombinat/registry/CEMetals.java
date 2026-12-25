@@ -9,7 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -37,8 +36,9 @@ public final class CEMetals {
     public static final Map<String, DeferredItem<Item>> MINERALS = new LinkedHashMap<>();
     public static final Map<String, DeferredItem<BlockItem>> ORES = new LinkedHashMap<>();
     static {
-        for (String ore : new String[] { "ilmenite", "chromite", "galena" }) {
+        for (String ore : new String[] { "pentlandite", "chromite", "galena" }) {
             MINERALS.put(ore, ITEMS.registerSimpleItem(switch (ore) {
+                case "pentlandite" -> "raw_nickel";
                 case "galena" -> "raw_lead";
                 default -> ore;
             }));
@@ -46,15 +46,9 @@ public final class CEMetals {
             ORES.put("deepslate_" + ore + "_ore", ore("deepslate_" + ore + "_ore", Blocks.DEEPSLATE_IRON_ORE));
         }
     }
-    public static final DeferredBlock<Block> TITANIUM_BLOCK = BLOCKS.registerSimpleBlock(
-        "titanium_block", BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK));
-    public static final DeferredItem<BlockItem> TITANIUM_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(TITANIUM_BLOCK);
-    public static final DeferredItem<Item> TITANIUM_NUGGET = ITEMS.registerSimpleItem("titanium_nugget");
-    public static final DeferredItem<Item> CRUSHED_ILMENITE = ITEMS.registerSimpleItem("crushed_ilmenite");
-    public static final DeferredItem<Item> SPONGE_TITANIUM = ITEMS.registerSimpleItem("sponge_titanium");
-    public static final DeferredItem<Item> TITANIUM_SHEET = ITEMS.registerSimpleItem("titanium_sheet");
+    public static final DeferredItem<Item> NICKEL_SHEET = ITEMS.registerSimpleItem("nickel_sheet");
     public static final DeferredItem<Item> IRON_SULFATE_HYDRATE = ITEMS.registerSimpleItem("iron_sulfate_hydrate");
-    public static final DeferredItem<Item> RUTILE_POWDER = ITEMS.registerSimpleItem("rutile_powder");
+    public static final DeferredItem<Item> NICKEL_OXIDE = ITEMS.registerSimpleItem("nickel_oxide");
     public static final DeferredItem<Item> CHROMIUM_OXIDE = ITEMS.registerSimpleItem("chromium_oxide");
     public static final DeferredItem<Item> IRON_OXIDE_RED = ITEMS.registerSimpleItem("iron_oxide_red");
 
@@ -74,7 +68,7 @@ public final class CEMetals {
 
     private CEMetals() { }
 
-    private static DeferredItem<BlockItem> ore(String name, Block like) {
+    private static DeferredItem<BlockItem> ore(String name, net.minecraft.world.level.block.Block like) {
         DeferredBlock<DropExperienceBlock> block = BLOCKS.registerBlock(name, properties -> new DropExperienceBlock(UniformInt.of(1, 3), properties),
             BlockBehaviour.Properties.ofFullCopy(like));
         return ITEMS.registerSimpleBlockItem(block);

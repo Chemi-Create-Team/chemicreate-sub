@@ -11,7 +11,7 @@ A = ROOT / 'src/main/resources/assets/create_kombinat'
 D = ROOT / 'src/main/resources/data/create_kombinat'
 NS = 'create_kombinat:'
 MATERIALS = {
-    'titanium_alloy': ('Titanium Alloy', 'チタン合金', '钛合金'),
+    'nickel_alloy': ('Nickel Alloy', 'ニッケル合金', '镍合金'),
     'stainless_steel': ('Stainless Steel', 'ステンレス鋼', '不锈钢'),
 }
 

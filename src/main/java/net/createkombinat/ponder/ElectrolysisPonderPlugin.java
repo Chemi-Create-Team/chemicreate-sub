@@ -18,8 +18,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        helper.forComponents(CreateKombinat.location("reduction_furnace"))
-            .addStoryBoard("plant/reduction_furnace", ReductionPonderScenes::furnace);
         var preparation = new java.util.ArrayList<ResourceLocation>();
         for (String name : java.util.List.of("raw_lead", "lead_ingot", "tailings_mud", "dilute_sulfuric_acid_bucket")) preparation.add(CreateKombinat.location(name));
         helper.forComponents(preparation.toArray(ResourceLocation[]::new)).addStoryBoard("plant/ore_recovery", MetalRecoveryPonderScenes::preparation);
@@ -90,7 +88,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
                 CreateKombinat.location("stainless_steel_basin"),
                 CreateKombinat.location("electrolysis_electrode_head"),
                 CreateKombinat.location("asbestos_wrapped_electrode"),
-                CreateKombinat.location("stainless_electrode_plate"))
+                CreateKombinat.location("nickel_electrode_plate"))
             .addStoryBoard("plant/electrolysis_cell", ElectrolysisCellPonderScenes::cells)
             .addStoryBoard("plant/electrolysis_cell", ElectrolysisCellPonderScenes::outlets);
         helper.forComponents(CreateKombinat.location("forced_draft_cooler"), CreateKombinat.location("closed_cooling_tower_layer"))
@@ -117,7 +115,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("chemistry/ammonia_separator", AmmoniaSeparatorPonderScenes::separator);
         helper.forComponents(CreateKombinat.location("flare_tip"),CreateKombinat.location("stainless_steel_pipe"))
             .addStoryBoard("plant/flare_stack",FlarePonderScenes::flare);
-        helper.forComponents(CreateKombinat.location("narrow_pipe"), CreateKombinat.location("titanium_narrow_pipe"), CreateKombinat.location("glass_narrow_pipe"), CreateKombinat.location("narrow_pump"))
+        helper.forComponents(CreateKombinat.location("narrow_pipe"), CreateKombinat.location("nickel_narrow_pipe"), CreateKombinat.location("glass_narrow_pipe"), CreateKombinat.location("narrow_pump"))
             .addStoryBoard("plant/material_pump", NarrowPonderScenes::lanes)
             .addStoryBoard("plant/material_pump", NarrowPonderScenes::drive);
         helper.forComponents(CreateKombinat.location("stainless_steel_straight_pipe"))

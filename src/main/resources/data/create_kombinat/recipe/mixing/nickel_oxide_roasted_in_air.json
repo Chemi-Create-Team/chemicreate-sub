@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create:crushed_raw_nickel"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:nickel_oxide"
+    },
+    {
+      "id": "minecraft:iron_nugget"
+    }
+  ],
+  "heat_requirement": "heated"
+}

@@ -24,10 +24,6 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
     public ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cathodeAmount, Fluid anode, int soda) {
         this(feed, input, cathode, cathodeAmount, anode, soda, Items.AIR, 0, Fluids.EMPTY, 0, JOULES_PER_PLATE);
     }
-    public boolean moltenSalt() { return feed == CEProcessFluids.MOLTEN_SALT.get(); }
-    public boolean accepts(FluidStack stack) {
-        return stack.is(feed) && (!moltenSalt() || net.createkombinat.thermal.FluidState.kelvin(stack) >= 1073.15);
-    }
     public boolean electrowinning() { return metal != Items.AIR; }
     /** Whether the anode gives off a gas; it gives none where the anode reaction stays in the solution, as in the sulfurous acid cell. */
     public boolean anodeGas() { return anode != Fluids.EMPTY; }
@@ -35,7 +31,7 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
         BRINE_PER_PLATE = 2, SODA_PER_PLATE = 2, SULFUROUS_PER_PLATE = 2;
     /** The hybrid sulfur cell oxidises sulfur dioxide at the anode instead of water, at about 0.6 V instead of 1.8 V. */
     public static final double SULFUROUS_JOULES_PER_PLATE = 20;
-    public static final double JOULES_PER_PLATE = 50, STAINLESS_JOULES_PER_PLATE = 35, OHMS_PER_PLATE = 160,
+    public static final double JOULES_PER_PLATE = 50, NICKEL_JOULES_PER_PLATE = 35, OHMS_PER_PLATE = 160,
         BUFFER_JOULES = 40000;
 
     private static final class Recipes {
@@ -70,11 +66,11 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
         return new ElectrolysisProcess(fluid, data.feedAmount(), Fluids.EMPTY, 0, Fluids.EMPTY, 0, data.result().getItem(), data.result().getCount(), recovered.getFluid(), recovered.getAmount(), data.work());
     }
 
-    public static double work(ElectrolysisProcess process, double cycles, int stainless) {
-        return process == null ? 0 : work(cycles, stainless) * process.cycleWork() / JOULES_PER_PLATE;
+    public static double work(ElectrolysisProcess process, double cycles, int nickel) {
+        return process == null ? 0 : work(cycles, nickel) * process.cycleWork() / JOULES_PER_PLATE;
     }
-    public static double work(double cycles, int stainless) {
-        double efficient = Math.min(cycles, stainless);
-        return efficient * STAINLESS_JOULES_PER_PLATE + (cycles - efficient) * JOULES_PER_PLATE;
+    public static double work(double cycles, int nickel) {
+        double efficient = Math.min(cycles, nickel);
+        return efficient * NICKEL_JOULES_PER_PLATE + (cycles - efficient) * JOULES_PER_PLATE;
     }
 }

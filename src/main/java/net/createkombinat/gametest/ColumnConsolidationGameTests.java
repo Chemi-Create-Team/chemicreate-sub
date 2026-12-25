@@ -65,21 +65,21 @@ public class ColumnConsolidationGameTests {
                     net.minecraft.nbt.NbtUtils.readBlockState(h.getLevel().holderLookup(net.minecraft.core.registries.Registries.BLOCK),palette.getCompound(block.getInt("state"))));
             }
         }
-        ((FractionatingColumnBlockEntity)h.getBlockEntity(origin.offset(3,DistillationProfile.MULTI_HEIGHT,3))).rebuild();
-        var owner=((FractionatingColumnBlockEntity)h.getBlockEntity(origin.offset(3,1,3))).getControllerBE();
+        ((FractionatingColumnBlockEntity)h.getBlockEntity(origin.offset(8,DistillationProfile.MULTI_HEIGHT,13))).rebuild();
+        var owner=((FractionatingColumnBlockEntity)h.getBlockEntity(origin.offset(8,1,13))).getControllerBE();
         var recipe=DistillationProfile.fraction("distill_crude");
-        var source=((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(origin.offset(6,3,3))).getTankInventory();
+        var source=((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(origin.offset(12,3,13))).getTankInventory();
         source.fill(feed(recipe,4),EXECUTE);
         h.runAfterDelay(5,()->{
-            ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(origin.offset(6,2,3))).generatedSpeed.setValue(64);
-            for(int i=0;i<5;i++)((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(origin.offset(4,rigRow(i)+1,2))).generatedSpeed.setValue(64);
+            ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(origin.offset(11,2,13))).generatedSpeed.setValue(64);
+            for(int i=0;i<5;i++)((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(origin.offset(9,rigRow(i)+1,12-2*i))).generatedSpeed.setValue(64);
         });
         h.succeedWhen(()->{
             h.assertTrue(source.getFluid().isEmpty(),"The illustrated feed pump empties its source");
             for(int i=0;i<5;i++) {
-                var target=((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(origin.offset(3,rigRow(i)+1,0))).getTankInventory().getFluid();
+                var target=((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(origin.offset(8,rigRow(i)+1,9-2*i))).getTankInventory().getFluid();
                 var expected=recipe.outputs().get(i).copyWithAmount(4*recipe.outputs().get(i).getAmount());
-                h.assertTrue(target.is(expected.getFluid()) && target.getAmount()==expected.getAmount(),"The illustrated outlet "+(i+1)+" collects only its paid fraction: "+target+"; recipe="+owner.recipeId()+" input="+owner.stock(0)+" cut="+owner.stock(i+1)+" pump="+((com.simibubi.create.content.fluids.pump.PumpBlockEntity)h.getBlockEntity(origin.offset(3,rigRow(i)+1,1))).getSpeed());
+                h.assertTrue(target.is(expected.getFluid()) && target.getAmount()==expected.getAmount(),"The illustrated outlet "+(i+1)+" collects only its paid fraction: "+target+"; recipe="+owner.recipeId()+" input="+owner.stock(0)+" cut="+owner.stock(i+1)+" pump="+((com.simibubi.create.content.fluids.pump.PumpBlockEntity)h.getBlockEntity(origin.offset(8,rigRow(i)+1,11-2*i))).getSpeed());
             }
             for(int i=0;i<6;i++)h.assertTrue(owner.stock(i)==0,"No paid fluid remains stranded in the tower");
         });

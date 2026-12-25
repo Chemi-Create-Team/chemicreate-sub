@@ -76,7 +76,7 @@ public final class ManufacturingPonderGameTests {
             }
         }
         var required = new ArrayList<>(List.of("air", "hydrogen", "ammonia", "nitric_fertilizer", "sulfuric_acid",
-            "chlor_alkali", "polymers", "rubber", "pvc", "fuel_refining", "coolants", "titanium", "chromium", "steel",
+            "chlor_alkali", "polymers", "rubber", "pvc", "fuel_refining", "coolants", "nickel", "chromium", "steel",
             "pigments", "construction", "water", "catalysts", "carbon_oxides", "rock_minerals", "potions", "lead"));
         required.removeAll(families.keySet());
         helper.assertTrue(required.isEmpty(), "Missing manufacturing families " + required);
@@ -131,7 +131,7 @@ public final class ManufacturingPonderGameTests {
                 "The compatibility recipe preserves crushed netherrack");
         }
         var alloy = ManufacturingRecipe.resolve(level, CreateKombinat.MOD_ID + ":mixing/stainless_steel_from_ferrochrome");
-        helper.assertTrue(alloy.items().stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum() == 8
+        helper.assertTrue(alloy.items().stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum() == 9
             && alloy.products().getFirst().is(CEItems.STAINLESS_STEEL_INGOT.get()) && alloy.products().getFirst().getCount() == 6, "Repeated ingredients retain alloy batch quantities");
         helper.succeed();
     }

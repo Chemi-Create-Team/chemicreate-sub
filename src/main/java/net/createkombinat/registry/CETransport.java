@@ -29,7 +29,7 @@ public final class CETransport {
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(CreateKombinat.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CreateKombinat.MOD_ID);
     public static final DeferredBlock<MaterialPipeBlock> GLASS_PIPE=pipe("glass_pipe",PipeMaterial.GLASS,BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).noOcclusion());
-    public static final DeferredBlock<MaterialPipeBlock> TITANIUM_ALLOY_PIPE=pipe("titanium_alloy_pipe",PipeMaterial.TITANIUM_ALLOY);
+    public static final DeferredBlock<MaterialPipeBlock> NICKEL_ALLOY_PIPE=pipe("nickel_alloy_pipe",PipeMaterial.NICKEL_ALLOY);
     public static final DeferredBlock<com.simibubi.create.content.fluids.spout.SpoutBlock> IRON_SPOUT =
         BLOCKS.registerBlock("iron_spout", com.simibubi.create.content.fluids.spout.SpoutBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
@@ -41,13 +41,13 @@ public final class CETransport {
         ITEMS.registerSimpleBlockItem(IRON_ITEM_DRAIN);
     }
     public static final java.util.List<DeferredBlock<net.createkombinat.block.MaterialPumpBlock>> MATERIAL_PUMPS=
-        java.util.List.of(pump("titanium_alloy", PipeMaterial.TITANIUM_ALLOY),
+        java.util.List.of(pump("nickel_alloy", PipeMaterial.NICKEL_ALLOY),
             pump("stainless_steel", PipeMaterial.STAINLESS));
     public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pump.PumpBlockEntity>> MATERIAL_PUMP_ENTITY=TYPES.register("material_pump",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pump.PumpBlockEntity(CETransport.MATERIAL_PUMP_ENTITY.get(),pos,state),
             MATERIAL_PUMPS.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final Supplier<BlockEntityType<MaterialPipeBlockEntity>> PIPE=TYPES.register("material_pipe",()->
-        BlockEntityType.Builder.of(MaterialPipeBlockEntity::new,TITANIUM_ALLOY_PIPE.get(),GLASS_PIPE.get()).build(null));
+        BlockEntityType.Builder.of(MaterialPipeBlockEntity::new,NICKEL_ALLOY_PIPE.get(),GLASS_PIPE.get()).build(null));
     // Create's fluid pipe, encased pipe and glass pipe in stainless steel: Create's shapes and behaviour with their own material.
     public static final DeferredBlock<StainlessPipeBlock> STAINLESS_PIPE=BLOCKS.registerBlock("stainless_steel_pipe",StainlessPipeBlock::new,stainlessPipe().forceSolidOff());
     public static final DeferredBlock<StainlessEncasedPipeBlock> STAINLESS_ENCASED_PIPE=BLOCKS.registerBlock("stainless_steel_encased_pipe",StainlessEncasedPipeBlock::new,

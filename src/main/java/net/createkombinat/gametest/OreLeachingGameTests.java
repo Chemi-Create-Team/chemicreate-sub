@@ -88,9 +88,9 @@ public class OreLeachingGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
-    public static void blockedElectrowinningHasNoMaterialCostAndStainlessStillDiscountsEnergy(GameTestHelper h) {
+    public static void blockedElectrowinningHasNoMaterialCostAndNickelStillDiscountsEnergy(GameTestHelper h) {
         var owner = ElectrolysisCellGameTests.one(h);var top = owner.heads().getFirst();
-        top.electrodes.setStackInSlot(0, ItemStack.EMPTY);top.electrodes.setStackInSlot(1, CEElectrolysis.STAINLESS_ELECTRODE_PLATE.toStack());
+        top.electrodes.setStackInSlot(0, ItemStack.EMPTY);top.electrodes.setStackInSlot(1, CEElectrolysis.NICKEL_ELECTRODE_PLATE.toStack());
         ElectrolysisCellGameTests.feed(owner, new FluidStack(fluid("copper_sulfate_solution"), 1000));
         for (var head : owner.heads()) head.products.setStackInSlot(0, new ItemStack(Items.COBBLESTONE, 64));ElectrolysisCellGameTests.run(owner, 400, 400);
         h.assertTrue(owner.stored(0) == 1000 && owner.consumed() == 0, "No feed or electricity accepted with all metal outlets blocked");
@@ -99,7 +99,7 @@ public class OreLeachingGameTests {
         ElectrolysisCellGameTests.run(owner, 400, 400);h.assertTrue(owner.stored(0) == 1000 && owner.consumed() == 0, "Full regenerated acid bank blocks the batch");
         for (var cell : owner.cells()) cell.tanks.get(3).drain(ElectrolysisCellBlockEntity.CAPACITY, EXECUTE);
         ElectrolysisCellGameTests.run(owner, 400, 400);
-        h.assertTrue(owner.metalStored() == 3 && owner.stored(3) == 250 && Math.abs(owner.consumed() - 14000) < .001, "Stainless electrowinning recovers exactly three ingots and acid for 14 kJ");
+        h.assertTrue(owner.metalStored() == 3 && owner.stored(3) == 250 && Math.abs(owner.consumed() - 14000) < .001, "Nickel electrowinning recovers exactly three ingots and acid for 14 kJ");
         var port = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, top.getBlockPos(), Direction.UP);
         h.assertTrue(port != null && port.extractItem(3, 64, false).isEmpty() && owner.metalStored() == 3, "The metal stays on the plates while they are down");
         owner.setRunning(false);ElectrolysisCellGameTests.lower(owner);

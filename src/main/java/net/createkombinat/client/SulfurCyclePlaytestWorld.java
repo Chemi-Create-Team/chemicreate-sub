@@ -264,7 +264,7 @@ public final class SulfurCyclePlaytestWorld {
         supply(level, WATER_SUPPLY, new FluidStack(Fluids.WATER, 1_000));
         var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(CELL.above());
         var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, CELL.above(), Direction.UP);
-        require(rack != null && rack.insertItem(1, CEElectrolysis.STAINLESS_ELECTRODE_PLATE.toStack(), false).isEmpty(), "The stainless plate fits the head");
+        require(rack != null && rack.insertItem(1, CEElectrolysis.NICKEL_ELECTRODE_PLATE.toStack(), false).isEmpty(), "The nickel plate fits the head");
         require(cell.validate(), "The stainless steel basin forms: " + cell.status());
         var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
         var wiring = InfrastructureSavedData.load(level);

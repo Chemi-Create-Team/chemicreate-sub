@@ -1,7 +1,0 @@
-{
-  "selector": "create_kombinat:titanium_block",
-  "priority": 1001,
-  "properties": {
-    "sable:mass": 2.3
-  }
-}

@@ -1,6 +1,0 @@
-{
-  "parent": "create_kombinat:block/reduction_furnace",
-  "textures": {
-    "lamp": "create_kombinat:block/reactor/lamp_on"
-  }
-}

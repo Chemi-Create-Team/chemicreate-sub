@@ -8,10 +8,10 @@
   ],
   "key": {
     "M": {
-      "item": "create_kombinat:chromium_oxide"
+      "tag": "c:ingots/nickel"
     },
     "N": {
-      "item": "create_kombinat:chromium_oxide"
+      "tag": "c:ingots/nickel"
     },
     "H": {
       "item": "create_kombinat:hydrotreating_catalyst"

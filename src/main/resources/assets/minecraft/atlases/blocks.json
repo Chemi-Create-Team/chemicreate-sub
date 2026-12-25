@@ -31,7 +31,7 @@
       ],
       "palette_key": "create_kombinat:palettes/steel_key",
       "permutations": {
-        "titanium": "create_kombinat:palettes/titanium",
+        "nickel": "create_kombinat:palettes/nickel",
         "glass": "create_kombinat:palettes/glass"
       }
     }

@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** What the plant's products are for once made: fertiliser, road salt, grease and the stainless electrode. */
+/** What the plant's products are for once made: fertiliser, road salt, grease and the nickel electrode. */
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class ProductUseGameTests {
     private static Player holding(GameTestHelper h, ItemStack stack) {
@@ -71,18 +71,18 @@ public class ProductUseGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
-    public static void stainlessPlatesTakeLessWorkAndComeBackOutAndDrop(GameTestHelper h) {
-        h.assertTrue(ElectrolysisProcess.work(10, 4) == 4 * ElectrolysisProcess.STAINLESS_JOULES_PER_PLATE + 6 * ElectrolysisProcess.JOULES_PER_PLATE, "Stainless saves real electrical work");
+    public static void nickelPlatesTakeLessWorkAndComeBackOutAndDrop(GameTestHelper h) {
+        h.assertTrue(ElectrolysisProcess.work(10, 4) == 4 * ElectrolysisProcess.NICKEL_JOULES_PER_PLATE + 6 * ElectrolysisProcess.JOULES_PER_PLATE, "Nickel saves real electrical work");
         var owner = ElectrolysisCellGameTests.assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 1, Direction.NORTH);
         var head = owner.heads().getFirst();
         var hit = new BlockHitResult(Vec3.atCenterOf(head.getBlockPos()).add(0, .5, 0), Direction.UP, head.getBlockPos(), false);
         var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-        var stack = CEElectrolysis.STAINLESS_ELECTRODE_PLATE.toStack(2);
+        var stack = CEElectrolysis.NICKEL_ELECTRODE_PLATE.toStack(2);
         head.getBlockState().useItemOn(stack, h.getLevel(), player, InteractionHand.MAIN_HAND, hit);
         head.getBlockState().useItemOn(CEElectrolysis.ELECTRODE_PLATE.toStack(), h.getLevel(), player, InteractionHand.MAIN_HAND, hit);
-        h.assertTrue(head.plates() == 2 && head.stainless() == 1 && stack.getCount() == 1, "The raised head accepts and debits both electrode materials");
+        h.assertTrue(head.plates() == 2 && head.nickel() == 1 && stack.getCount() == 1, "The raised head accepts and debits both electrode materials");
         player.setShiftKeyDown(true);head.getBlockState().useWithoutItem(h.getLevel(), player, hit);player.setShiftKeyDown(false);
-        h.assertTrue(head.plates() == 1 && head.stainless() == 0 && player.getInventory().countItem(CEElectrolysis.STAINLESS_ELECTRODE_PLATE.get()) >= 1, "The stainless electrode comes back out");
+        h.assertTrue(head.plates() == 1 && head.nickel() == 0 && player.getInventory().countItem(CEElectrolysis.NICKEL_ELECTRODE_PLATE.get()) >= 1, "The nickel electrode comes back out");
         var at = head.getBlockPos();h.getLevel().destroyBlock(at, true);
         var dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(2));
         h.assertTrue(dropped.stream().anyMatch(item -> item.getItem().is(CEElectrolysis.ELECTRODE_PLATE.get())), "A broken head drops the plate it still carried");h.succeed();

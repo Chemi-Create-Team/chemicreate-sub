@@ -9,7 +9,7 @@
     },
     "description": {
       "translate": "advancement.create_kombinat.challenges.pipe_spaghetti.description",
-      "fallback": "1チャンク内にステンレスパイプまたはチタン合金管を100本以上設置する。"
+      "fallback": "1チャンク内にステンレスパイプまたはニッケル合金管を100本以上設置する。"
     },
     "frame": "challenge",
     "hidden": false,

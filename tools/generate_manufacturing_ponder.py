@@ -145,7 +145,7 @@ def simple_units():
     scene.block(5, 1, 5, 'create:basin', facing='down')
     scene.block(5, 3, 5, 'create:mechanical_press', facing='north')
     scene.block(4, 3, 5, 'create:creative_motor', facing='east')
-    units['metal_compacting'] = (scene, (5, 3, 5), (5, 1, 5), (5, 1, 5))
+    units['lead_compacting'] = (scene, (5, 3, 5), (5, 1, 5), (5, 1, 5))
 
     scene = ponder.Structure(11, 6)
     for x in (4, 6):
@@ -154,13 +154,6 @@ def simple_units():
     scene.block(5, 3, 5, 'create:chute', facing='down', shape='normal', waterlogged='false')
     scene.block(5, 1, 5, 'create:depot', waterlogged='false')
     units['crushing'] = (scene, (4, 2, 5), (5, 4, 5), (5, 1, 5))
-
-    scene = ponder.Structure(11, 5)
-    scene.block(3, 1, 5, 'create:encased_fan', facing='east')
-    scene.block(2, 1, 5, 'create:creative_motor', facing='east')
-    scene.block(4, 1, 5, 'minecraft:water', level='0')
-    scene.block(5, 1, 5, 'create:depot', waterlogged='false')
-    units['washing'] = (scene, (3, 1, 5), (5, 1, 5), (5, 1, 5))
 
     scene = ponder.Structure(11, 5)
     scene.block(5, 2, 5, 'create:millstone')
@@ -276,8 +269,8 @@ COLUMN_LEVELS = {
 
 
 def unit_key(stage):
-    if stage['recipe'] in (NS + 'compacting/lead_ingot_from_nuggets', NS + 'compacting/titanium_ingot'):
-        return 'metal_compacting'
+    if stage['recipe'] == NS + 'compacting/lead_ingot_from_nuggets':
+        return 'lead_compacting'
     if stage['recipe'] == NS + 'pressure_reaction/prepare_slime_coolant':
         return 'liquid_vessel'
     return 'column:'+stage['recipe'] if stage['kind']=='column' else stage['kind']
@@ -490,13 +483,13 @@ route('refrigeration', ('Coolants — refrigeration and ice', '冷媒の製造�
     step('vessel', 'pressure_reaction/freeze_water', 'Cool a water-filled stirred vessel with a cooling source to make ice.', '水入りの撹拌槽を、冷熱源で冷やして氷を作ります。', '用冷源冷却盛水搅拌槽以制冰。'),
 ], family='coolants')
 
-route('titanium', ('Ilmenite and titanium', 'チタン鉄鉱とチタン', '钛铁矿与钛'),
-    ['ilmenite_ore', 'deepslate_ilmenite_ore', 'ilmenite', 'crushed_ilmenite', 'rutile_powder', 'sponge_titanium',
-     'titanium_ingot', 'titanium_nugget', 'titanium_block', 'titanium_sheet', 'titanium_alloy_pipe'], [
-    step('crushing', 'crushing/ilmenite', 'Crush ilmenite or its ore in Crushing Wheels.', 'チタン鉄鉱やその鉱石を粉砕ホイールで砕きます。', '用粉碎轮粉碎钛铁矿或其矿石。'),
-    step('washing', 'splashing/crushed_ilmenite', 'Blow air through water onto crushed ilmenite to collect rutile powder and an iron nugget.', 'ファンで水を通した風を砕いたチタン鉄鉱に当て、ルチル粉末と鉄ナゲットを回収します。', '用风扇将气流穿过水吹向粉碎钛铁矿，收集金红石粉和铁粒。'),
-    step('pressing', 'compacting/titanium_ingot', 'Superheat and mix titanium sponge, then press 100 mB of molten titanium in a basin to form an ingot.', 'スポンジチタンを超加熱した鉢で撹拌して溶かし、溶融チタン100 mBを鉢でプレスしてインゴットにします。', '在超级加热的工作盆中搅拌熔化海绵钛，再用机械压机将100 mB熔融钛压成钛锭。'),
-    step('pressing', 'pressing/titanium_sheet', 'Press the ingot into a titanium sheet for alloy pipes.', 'インゴットをプレスして合金管用のチタン板を作ります。', '将钛锭压成钛板，用于合金管道。'),
+route('nickel', ('From raw nickel to nickel', 'ニッケルの原石からニッケルを作る', '从粗镍制取镍'),
+    ['pentlandite_ore', 'deepslate_pentlandite_ore', 'raw_nickel', 'nickel_oxide', 'nickel_ingot', 'nickel_sheet', 'nickel_alloy_pipe'], [
+    step('crushing', 'create:crushing/raw_nickel', 'Crush raw nickel or nickel ore in Create Crushing Wheels to obtain crushed raw nickel.', 'Createの粉砕ホイールでニッケルの原石または鉱石を粉砕します。', '用机械动力粉碎轮将粗镍或镍矿石粉碎成粉碎镍矿。'),
+    step('mixing', 'mixing/nickel_oxide_roasted_in_air', 'Roast one crushed raw nickel in a heated basin to obtain one nickel oxide and one iron nugget.', '加熱した鉢で砕かれたニッケルの原石1個を焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。', '在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。'),
+    step('mixing', 'mixing/nickel_ingot_reduced_with_carbon', 'Superheat the nickel oxide with carbon powder in the basin to reduce it to nickel.', '超加熱した鉢で、酸化ニッケルを炭素粉と混ぜてニッケルに還元します。', '在超级加热的工作盆中把氧化镍与碳粉混合，还原成镍。'),
+    step('vessel', 'pressure_reaction/nickel_ingot', 'Reducing with hydrogen needs no carbon and gives back water.', '水素で還元すると炭素が要らず、水も回収できます。', '用氢还原无需碳，还能回收水。'),
+    step('pressing', 'pressing/nickel_sheet', 'Press the nickel into sheets for electrodes, alloys and fluid equipment.', 'ニッケルを板にプレスし、電極・合金・流体設備へ使います。', '将镍压成板，供电极、合金与流体设备使用。'),
 ])
 
 route('lead', ('From raw lead to lead ingots', '鉛の原石から鉛インゴットを作る', '从粗铅制取铅锭'),

@@ -36,7 +36,7 @@ public class CraftingRecipeGameTests {
         "low_pressure_turbine_blade", "cooling_fan", "cubic_press");
     /** Everything the metal refining needs: stirred tank, the oxidation catalyst, absorption tower and electrolyzer. */
     private static final List<String> REFINING = List.of("stirred_tank", "large_absorption_tower",
-        "oxidation_catalyst", "iron_catalyst", "stainless_steel_basin", "electrolysis_electrode_head", "asbestos_wrapped_electrode", "stainless_electrode_plate",
+        "oxidation_catalyst", "iron_catalyst", "stainless_steel_basin", "electrolysis_electrode_head", "asbestos_wrapped_electrode",
         "sulfur_dust", "stainless_steel_pipe");
 
     private static boolean ours(RecipeHolder<?> holder) { return holder.id().getNamespace().equals(CreateKombinat.MOD_ID); }
@@ -190,10 +190,8 @@ public class CraftingRecipeGameTests {
     @GameTest(template = "test_reactor")
     public static void theRefiningEquipmentNeedsOnlyBasinMadeStainlessSteel(GameTestHelper h) {
         Set<Item> refined = new HashSet<>();
-        BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.parse("c:ingots/titanium"))).forEach(holder -> refined.add(holder.value()));
-        refined.addAll(List.of(item("titanium_sheet"), item("titanium_block"), item("titanium_nugget"),
-            item("titanium_alloy_pipe"), item("titanium_alloy_pump"), item("titanium_narrow_pipe")));
-        h.assertTrue(refined.contains(item("titanium_ingot")), "Titanium is tagged for alloying");
+        BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.parse("c:ingots/nickel"))).forEach(holder -> refined.add(holder.value()));
+        h.assertTrue(refined.contains(item("nickel_ingot")), "Nickel is tagged for alloying");
         var recipes = h.getLevel().getRecipeManager();
         for (String retired : List.of("mixing/stainless_steel_ingot", "pressure_reaction/chromium_ingot", "corrosion_resistant_bucket"))
             h.assertTrue(recipes.byKey(CreateKombinat.location(retired)).isEmpty(), "Retired recipe " + retired);
@@ -216,7 +214,7 @@ public class CraftingRecipeGameTests {
         h.assertTrue(!plate.matches(CraftingInput.of(input.width(), input.height(), wool), h.getLevel()), "Gray wool no longer substitutes for asbestos");
         // The stainless steel the machines are made of comes from Create's basin alone.
         var mixing = h.getLevel().getRecipeManager().getAllRecipesFor(com.simibubi.create.AllRecipeTypes.MIXING.getType()).stream().map(holder -> holder.id().getPath()).toList();
-        for (String step : List.of("mixing/ferrochrome", "mixing/stainless_steel_from_ferrochrome"))
+        for (String step : List.of("mixing/nickel_oxide_roasted_in_air", "mixing/nickel_ingot_reduced_with_carbon", "mixing/ferrochrome", "mixing/stainless_steel_from_ferrochrome"))
             h.assertTrue(mixing.contains(step), "Basin step before stainless steel: " + step);
         h.succeed();
     }
@@ -241,7 +239,7 @@ public class CraftingRecipeGameTests {
         // later equipment, never waits for nitric acid.
         List<String> bootstrap = List.of(
             "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_from_ferrochrome",
-            "mixing/ferrochrome",
+            "mixing/nickel_oxide_roasted_in_air", "pressure_reaction/nickel_ingot", "mixing/ferrochrome",
             "pressure_reaction/sulfur_dioxide");
         var manager = h.getLevel().getRecipeManager();
         FluidStack nitricAcid = new FluidStack(CEFluids.NITRIC_ACID.get(), 1);
@@ -261,39 +259,21 @@ public class CraftingRecipeGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void crushingWashingAndMetalCompaction(GameTestHelper h) {
+    public static void createCrushingAndLeadCompaction(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
         var access = h.getLevel().registryAccess();
-        for (String source : List.of("raw_lead", "galena_ore", "deepslate_galena_ore")) {
-            var raw = items.get(CreateKombinat.location(source)).getDefaultInstance();
-            String path = source.equals("raw_lead") ? "raw_lead" : "lead_ore";
-            var recipe = manager.byKey(ResourceLocation.parse("create:crushing/" + path)).orElseThrow().value();
-            h.assertTrue(!raw.isEmpty() && recipe.getIngredients().getFirst().test(raw)
-                && recipe.getResultItem(access).is(AllItems.CRUSHED_LEAD.get()), "Create crushes " + source + " into lead");
+        for (String metal : List.of("lead", "nickel")) {
+            String mineral = metal.equals("lead") ? "galena" : "pentlandite";
+            var crushed = items.get(net.minecraft.resources.ResourceLocation.parse("create:crushed_raw_" + metal));
+            for (String source : List.of("raw_" + metal, mineral + "_ore", "deepslate_" + mineral + "_ore")) {
+                var raw = items.get(CreateKombinat.location(source)).getDefaultInstance();
+                String path = source.equals("raw_" + metal) ? "raw_" + metal : metal + "_ore";
+                var recipe = manager.byKey(net.minecraft.resources.ResourceLocation.parse("create:crushing/" + path)).orElseThrow().value();
+                h.assertTrue(!raw.isEmpty() && recipe.getIngredients().getFirst().test(raw)
+                    && recipe.getResultItem(access).is(crushed), "Create crushes " + source + " into " + metal);
+            }
         }
-        for (String source : List.of("ilmenite", "ilmenite_ore", "deepslate_ilmenite_ore")) {
-            var recipe = manager.byKey(CreateKombinat.location("crushing/" + source)).orElseThrow().value();
-            h.assertTrue(recipe.getIngredients().getFirst().test(item(source).getDefaultInstance())
-                && recipe.getResultItem(access).is(item("crushed_ilmenite")), "Crush " + source + " into crushed ilmenite");
-        }
-        var wash = (ProcessingRecipe<?, ?>) manager.byKey(CreateKombinat.location("splashing/crushed_ilmenite")).orElseThrow().value();
-        h.assertTrue(wash.getIngredients().getFirst().test(item("crushed_ilmenite").getDefaultInstance())
-            && wash.getRollableResults().getFirst().getStack().is(item("rutile_powder"))
-            && wash.getRollableResults().getLast().getStack().is(Items.IRON_NUGGET), "Wash crushed ilmenite for rutile and iron");
-        for (var type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
-            for (var holder : manager.getAllRecipesFor(type))
-                h.assertTrue(!holder.value().getResultItem(access).is(item("titanium_ingot")), "Titanium has no furnace shortcut");
-        }
-        var melt = (com.simibubi.create.content.processing.recipe.ProcessingRecipe<?, ?>)
-            manager.byKey(CreateKombinat.location("mixing/molten_titanium")).orElseThrow().value();
-        var compact = (com.simibubi.create.content.processing.recipe.ProcessingRecipe<?, ?>)
-            manager.byKey(CreateKombinat.location("compacting/titanium_ingot")).orElseThrow().value();
-        var metal = melt.getFluidResults().getFirst();
-        h.assertTrue(melt.getIngredients().getFirst().test(item("sponge_titanium").getDefaultInstance())
-            && metal.is(net.createkombinat.registry.CEProcessFluids.MOLTEN_TITANIUM.get()) && metal.getAmount() == 100
-            && compact.getFluidIngredients().getFirst().test(metal)
-            && compact.getResultItem(access).is(item("titanium_ingot")), "Melt sponge before pressing the ingot");
         var reaction = manager.byKey(CreateKombinat.location("pressure_reaction/galena_direct_smelting")).orElseThrow().value();
         var nuggets = reaction.getResultItem(access);
         h.assertTrue(reaction.getIngredients().getFirst().test(com.simibubi.create.AllItems.CRUSHED_LEAD.asStack())
@@ -312,7 +292,7 @@ public class CraftingRecipeGameTests {
     @GameTest(template = "test_empty")
     public static void rawMetalLessonsUseCurrentEquipment(GameTestHelper h) throws Exception {
         var catalog = net.createkombinat.ponder.PlantTutorialCatalog.class;
-        for (String metal : List.of("lead", "titanium")) {
+        for (String metal : List.of("lead", "nickel")) {
             var lesson = net.createkombinat.ponder.PlantTutorialCatalog.all().stream()
                 .filter(t -> metal.equals(t.family())).findFirst().orElseThrow();
             try (var stream = net.createkombinat.ResourceStack.open(catalog,

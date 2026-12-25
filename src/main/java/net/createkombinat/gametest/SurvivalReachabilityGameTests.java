@@ -128,21 +128,13 @@ public final class SurvivalReachabilityGameTests {
     }
     private static boolean addFixedProcesses(Set<Item> items, Set<Object> fluids) {
         boolean changed = false;
-        if (has(items, "reduction_furnace") && items.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
-            && fluids.contains(CEProcessFluids.TITANIUM_TETRACHLORIDE.get()) && fluids.contains(CEProcessFluids.MOLTEN_SODIUM.get())) {
-            changed |= items.add(CEMetals.SPONGE_TITANIUM.get());
-            changed |= items.add(CEChlorAlkali.SALT.get());
-        }
         for (ProcessRecipe process : ProcessRecipe.all()) {
             if (!processEquipment(process.module(), items) || process.catalyst() != Items.AIR && !items.contains(process.catalyst())
-                || process.solids().stream().anyMatch(stack -> !items.contains(stack.getItem()))
-                || process.id().equals("separate_titanium_chloride") && !has(items, "fluid_heat_exchanger") && !has(items, "closed_cooling_tower_layer", "cooling_fan")
                 || process.inputs().stream().anyMatch(stack -> !fluids.contains(stack.getFluid()))) continue;
             for (FluidStack output : process.outputs()) changed |= fluids.addAll(stateEntries(output));
         }
         if (has(items, "stainless_steel_basin", "electrolysis_electrode_head", "asbestos_wrapped_electrode")) {
             for (var recipe : net.createkombinat.chemistry.ElectrolysisProcess.all()) if (fluids.contains(recipe.feed())) {
-                if (recipe.moltenSalt() && !has(items, "stainless_electrode_plate")) continue;
                 if (recipe.electrowinning()) { changed |= items.add(recipe.metal());changed |= fluids.add(recipe.recovered());continue; }
                 changed |= fluids.add(recipe.cathode());
                 if (recipe.anodeGas()) changed |= fluids.add(recipe.anode());

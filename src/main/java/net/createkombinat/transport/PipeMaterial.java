@@ -13,7 +13,7 @@ public enum PipeMaterial {
     /** Austenitic stainless stays tough down to cryogenic temperatures and resists acids and alkalis, but not chlorine. */
     STAINLESS(0,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.BASE),
     GLASS(253.15,473.15,16e5,Corrosion.ACID,Corrosion.HALOGEN),
-    TITANIUM_ALLOY(150,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.HALOGEN,Corrosion.BASE),
+    NICKEL_ALLOY(150,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.HALOGEN,Corrosion.BASE),
     /** The pressure valves: an alloy body with acid-proof trim. */
     VALVE(0,FluidState.MAX_K,FluidState.MAX_PA,Corrosion.ACID,Corrosion.BASE);
 

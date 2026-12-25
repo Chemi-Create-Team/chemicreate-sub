@@ -6,7 +6,7 @@
       "item": "create_kombinat:hydrocracking_catalyst"
     },
     {
-      "item": "create_kombinat:chromium_oxide"
+      "tag": "c:ingots/nickel"
     }
   ],
   "result": {

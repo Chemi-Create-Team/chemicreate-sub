@@ -6,7 +6,7 @@ import net.minecraft.world.item.Item;
 
 enum NarrowMaterial {
     STEEL(PipeMaterial.STAINLESS, () -> NarrowRegistry.PIPE.get()),
-    TITANIUM(PipeMaterial.TITANIUM_ALLOY, () -> NarrowRegistry.TITANIUM_PIPE.get()),
+    NICKEL(PipeMaterial.NICKEL_ALLOY, () -> NarrowRegistry.NICKEL_PIPE.get()),
     GLASS(PipeMaterial.GLASS, () -> NarrowRegistry.GLASS_PIPE.get());
 
     final PipeMaterial pipe;

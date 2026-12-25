@@ -2353,7 +2353,7 @@
     "components": [
       "stainless_steel_pipe",
       "glass_pipe",
-      "titanium_alloy_pipe"
+      "nickel_alloy_pipe"
     ],
     "steps": [
       {
@@ -5299,22 +5299,18 @@
     ]
   },
   {
-    "id": "manufacturing_titanium",
-    "family": "titanium",
+    "id": "manufacturing_nickel",
+    "family": "nickel",
     "size": 11,
-    "height": 6,
+    "height": 9,
     "components": [
-      "crushed_ilmenite",
-      "deepslate_ilmenite_ore",
-      "ilmenite",
-      "ilmenite_ore",
-      "rutile_powder",
-      "sponge_titanium",
-      "titanium_alloy_pipe",
-      "titanium_block",
-      "titanium_ingot",
-      "titanium_nugget",
-      "titanium_sheet"
+      "deepslate_pentlandite_ore",
+      "nickel_alloy_pipe",
+      "nickel_ingot",
+      "nickel_oxide",
+      "nickel_sheet",
+      "raw_nickel",
+      "pentlandite_ore"
     ],
     "steps": [
       {
@@ -5326,7 +5322,7 @@
         ],
         "process": {
           "kind": "crushing",
-          "recipe": "create_kombinat:crushing/ilmenite",
+          "recipe": "create:crushing/raw_nickel",
           "offset": 0,
           "width": 11,
           "height": 6,
@@ -5350,29 +5346,29 @@
       {
         "key": "step_2",
         "target": [
-          3,
-          1,
+          5,
+          2,
           5
         ],
         "process": {
-          "kind": "washing",
-          "recipe": "create_kombinat:splashing/crushed_ilmenite",
+          "kind": "mixing",
+          "recipe": "create_kombinat:mixing/nickel_oxide_roasted_in_air",
           "offset": 32,
           "width": 11,
-          "height": 5,
+          "height": 8,
           "machine": [
-            3,
-            1,
+            5,
+            2,
             5
           ],
           "input": [
             5,
-            1,
-            5
+            2,
+            4
           ],
           "output": [
             5,
-            1,
+            2,
             5
           ]
         }
@@ -5381,28 +5377,28 @@
         "key": "step_3",
         "target": [
           5,
-          3,
+          2,
           5
         ],
         "process": {
-          "kind": "pressing",
-          "recipe": "create_kombinat:compacting/titanium_ingot",
-          "offset": 64,
+          "kind": "mixing",
+          "recipe": "create_kombinat:mixing/nickel_ingot_reduced_with_carbon",
+          "offset": 32,
           "width": 11,
-          "height": 6,
+          "height": 8,
           "machine": [
             5,
-            3,
+            2,
             5
           ],
           "input": [
             5,
-            1,
-            5
+            2,
+            4
           ],
           "output": [
             5,
-            1,
+            2,
             5
           ]
         }
@@ -5410,13 +5406,43 @@
       {
         "key": "step_4",
         "target": [
+          4,
+          2,
+          4
+        ],
+        "process": {
+          "kind": "vessel",
+          "recipe": "create_kombinat:pressure_reaction/nickel_ingot",
+          "offset": 64,
+          "width": 11,
+          "height": 9,
+          "machine": [
+            4,
+            2,
+            4
+          ],
+          "input": [
+            3,
+            2,
+            4
+          ],
+          "output": [
+            7,
+            4,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_5",
+        "target": [
           5,
           3,
           5
         ],
         "process": {
           "kind": "pressing",
-          "recipe": "create_kombinat:pressing/titanium_sheet",
+          "recipe": "create_kombinat:pressing/nickel_sheet",
           "offset": 96,
           "width": 11,
           "height": 6,

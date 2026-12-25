@@ -10,7 +10,7 @@ D = A.parent.parent / 'data'
 
 
 def catalyst():
-    """The catalyst cartridge filled with chromium oxide on pale zeolite extrudates."""
+    """The catalyst cartridge filled with nickel on pale zeolite extrudates."""
     base = Image.open(A / 'textures/item/oxidation_catalyst.png').convert('RGBA')
     bed, pellet, shine = (58, 66, 60, 255), (168, 182, 162, 255), (214, 226, 204, 255)
     for y in range(3, 13):
@@ -34,7 +34,7 @@ def catalyst():
 
 NAMES = {
     'fluid.create_kombinat.cooled_hydrocracker_effluent': ('Cooled Hydrocracker Effluent', '冷却した分解反応液', '冷却的加氢裂化产物'),
-    'item.create_kombinat.hydrocracking_catalyst': ('Chromium Oxide Zeolite Catalyst', '酸化クロム・ゼオライト触媒', '氧化铬分子筛催化剂'),
+    'item.create_kombinat.hydrocracking_catalyst': ('Hydrocracking Catalyst', '水素化分解触媒', '加氢裂化催化剂'),
 }
 PROCESSES = {
     'process.create_kombinat.recipe.hydrocrack_heavy_oil': ('Catalytic hydrocracking of heavy oil', '触媒による重油の水素化分解'),

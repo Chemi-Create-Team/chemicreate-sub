@@ -23,13 +23,13 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
             this(part(prefix+"core"),part(prefix+"collar"),part(prefix+"arm"),part(prefix+"flange"),part(prefix+"link"));
         }
     }
-    private static final Parts STEEL = new Parts(""), TITANIUM = new Parts("titanium_"), GLASS = new Parts("glass_");
+    private static final Parts STEEL = new Parts(""), NICKEL = new Parts("nickel_"), GLASS = new Parts("glass_");
     private static final PartialModel PUMP = part("pump");
 
     private static Parts parts(NarrowBE be, int i) {
         return switch (be.material(i)) {
             case STEEL -> STEEL;
-            case TITANIUM -> TITANIUM;
+            case NICKEL -> NICKEL;
             case GLASS -> GLASS;
         };
     }

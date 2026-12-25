@@ -2,22 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "M A",
-    " I ",
-    "A N"
+    " M ",
+    "AIA",
+    " N "
   ],
   "key": {
     "M": {
-      "item": "create_kombinat:chromium_oxide"
+      "tag": "c:ingots/nickel"
     },
     "A": {
-      "item": "create_kombinat:chromium_oxide"
+      "tag": "c:ingots/nickel"
     },
     "I": {
       "item": "create_kombinat:iron_catalyst"
     },
     "N": {
-      "item": "create_kombinat:chromium_oxide"
+      "tag": "c:ingots/nickel"
     }
   },
   "result": {

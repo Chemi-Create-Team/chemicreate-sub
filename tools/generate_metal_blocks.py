@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Stainless steel and titanium blocks: textures, models, loot, recipes, tags, their Sable mass and translations. Run from the repository root.
-
-Titanium reuses the iron block sprite. The Sable mass follows the density of titanium."""
+"""Generate the stainless steel block and its resources."""
 import json, sys
 from PIL import Image
 sys.path.insert(0, 'tools')
@@ -10,7 +8,6 @@ from generate_reactor_assets import A, D, NS, write
 
 BLOCKS = {
     'stainless_steel_block': ('stainless_steel', 'c:ingots/stainless_steel', 4.0, ('Block of Stainless Steel', 'ステンレス鋼ブロック', '不锈钢块')),
-    'titanium_block': ('titanium', 'c:ingots/titanium', 2.3, ('Block of Titanium', 'チタンブロック', '钛块')),
 }
 
 
@@ -46,7 +43,7 @@ def tag(path, values):
 def data(selected=None):
     for name, (metal, ingot, mass, _) in BLOCKS.items():
         if selected and name not in selected: continue
-        texture = 'minecraft:block/iron_block' if name == 'titanium_block' else NS + f'block/{name}'
+        texture = NS + f'block/{name}'
         write(A / f'models/block/{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': texture}})
         write(A / f'blockstates/{name}.json', {'variants': {'': {'model': NS + f'block/{name}'}}})
         write(A / f'models/item/{name}.json', {'parent': NS + f'block/{name}'})
@@ -77,4 +74,4 @@ def translations(selected=None):
 
 if __name__ == '__main__':
     textures(); data(); translations()
-    print('Generated the stainless steel and titanium blocks')
+    print('Generated the stainless steel block')
