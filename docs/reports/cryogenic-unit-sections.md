@@ -1,0 +1,1 @@
+0.71.16 64a0f63a。SizedCryogenicTankBlockEntity は単体幅3まで、長さは幅順5、12、15。容量は単体×断面積×長さ。SizedCryogenicTankItem で端面に不足分を一括設置。既成品は従来通り。generate_cryogenic_tank.pyで各セルの形状を生成。GameTest 9件成功。3軸の拡幅、9個消費、不足時、500 mBの分割後保持、実画面で縦2×2と横3×3を確認。満水時の破壊と他MODの保護領域は未検証。
