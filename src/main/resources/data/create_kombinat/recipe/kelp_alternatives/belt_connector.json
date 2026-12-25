@@ -4,11 +4,14 @@
   "key": {
     "D": {
       "item": "create_kombinat:synthetic_rubber_sheet"
+    },
+    "P": {
+      "item": "create_kombinat:pvc_resin"
     }
   },
   "pattern": [
     "DDD",
-    "DDD"
+    "PPP"
   ],
   "result": {
     "count": 1,

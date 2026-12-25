@@ -12,7 +12,13 @@
       "item": "create_kombinat:synthetic_rubber"
     },
     {
-      "item": "minecraft:iron_nugget"
+      "item": "create_kombinat:pvc_resin"
+    },
+    {
+      "item": "create_kombinat:pvc_resin"
+    },
+    {
+      "item": "create_kombinat:pvc_resin"
     }
   ],
   "result": {

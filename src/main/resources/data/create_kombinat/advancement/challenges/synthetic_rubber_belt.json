@@ -9,7 +9,7 @@
     },
     "description": {
       "translate": "advancement.create_kombinat.challenges.synthetic_rubber_belt.description",
-      "fallback": "合成生ゴムからベルトコンベアを作る。"
+      "fallback": "合成生ゴム3個と塩化ビニル樹脂3個でベルトコンベアを作る。"
     },
     "frame": "task",
     "hidden": false,
