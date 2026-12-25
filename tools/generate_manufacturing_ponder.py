@@ -484,7 +484,7 @@ route('refrigeration', ('Coolants — refrigeration and ice', '冷媒の製造�
 ], family='coolants')
 
 route('nickel', ('From raw nickel to nickel', 'ニッケルの原石からニッケルを作る', '从粗镍制取镍'),
-    ['pentlandite_ore', 'deepslate_pentlandite_ore', 'raw_nickel', 'nickel_oxide', 'nickel_ingot', 'nickel_sheet', 'nickel_alloy_pipe'], [
+    ['pentlandite_ore', 'deepslate_pentlandite_ore', 'raw_nickel', 'nickel_oxide', 'nickel_ingot', 'nickel_sheet'], [
     step('crushing', 'create:crushing/raw_nickel', 'Crush raw nickel or nickel ore in Create Crushing Wheels to obtain crushed raw nickel.', 'Createの粉砕ホイールでニッケルの原石または鉱石を粉砕します。', '用机械动力粉碎轮将粗镍或镍矿石粉碎成粉碎镍矿。'),
     step('mixing', 'mixing/nickel_oxide_roasted_in_air', 'Roast one crushed raw nickel in a heated basin to obtain one nickel oxide and one iron nugget.', '加熱した鉢で砕かれたニッケルの原石1個を焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。', '在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。'),
     step('mixing', 'mixing/nickel_ingot_reduced_with_carbon', 'Superheat the nickel oxide with carbon powder in the basin to reduce it to nickel.', '超加熱した鉢で、酸化ニッケルを炭素粉と混ぜてニッケルに還元します。', '在超级加热的工作盆中把氧化镍与碳粉混合，还原成镍。'),

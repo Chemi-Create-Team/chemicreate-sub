@@ -1,7 +1,0 @@
-{
-  "parent": "create_kombinat:block/material_pump/item",
-  "textures": {
-    "4": "create_kombinat:block/material_pump/nickel_alloy_pump",
-    "particle": "create_kombinat:block/transport/nickel_alloy_pipe"
-  }
-}

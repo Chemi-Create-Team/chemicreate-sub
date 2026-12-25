@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pressure vessels, stainless and cryogenic tanks, and the nickel alloy, cryogenic and PVC pipes.
+"""Pressure vessels, stainless and cryogenic tanks, and the cryogenic and PVC pipes.
 
 Tanks reuse Create's tank geometry through child models; only the 16 px textures and
 their RECTANGLE connected-texture sheets are drawn here.
@@ -26,7 +26,6 @@ PALETTES = {
 STAINLESS = dict(plate=(168, 175, 184), seam=(146, 153, 162), frame=(122, 129, 138), hi=(222, 228, 234), shadow=(92, 98, 106), rivet=(236, 240, 244))
 # Material pipes: body colours (light edge, dark edge, face, centre band), the flange texture and the half-width of the body.
 PIPES = {
-    'nickel_alloy_pipe': ((150, 146, 128), (60, 58, 50), (106, 103, 90), (124, 120, 106), 'block/chemical/cast_iron', 4),
     # The vacuum jacket is wider than the line it carries. (206, 214, 220), (222, 228, 234), 'block/tank/cryogenic_tank_top', 5),
     # Dark grey rigid PVC with solvent-welded rubber-lined flanges. (82, 86, 92), (98, 102, 108), 'block/chemical/rubber', 4),
 }
@@ -135,8 +134,6 @@ def pipe(name, light, dark, face, band, collar, r):
 
 def survival():
     recipes = {
-        # Monel: nickel with copper.
-        'nickel_alloy_pipe': ([' N ', 'CPC', ' N '], {'N': {'tag': 'c:ingots/nickel'}, 'C': {'tag': 'c:plates/copper'}, 'P': {'item': 'create:fluid_pipe'}}, 4),
         # A stainless line in a stainless vacuum jacket lined with aluminium foil.
         'cryogenic_tank': (['SAS', 'ABA', 'SAS'], {'S': {'tag': 'c:plates/stainless_steel'}, 'A': {'tag': 'c:plates/aluminum'}, 'B': {'item': 'minecraft:barrel'}}, 1),
     }

@@ -131,7 +131,7 @@ public final class ManufacturingPonderGameTests {
                 "The compatibility recipe preserves crushed netherrack");
         }
         var alloy = ManufacturingRecipe.resolve(level, CreateKombinat.MOD_ID + ":mixing/stainless_steel_from_ferrochrome");
-        helper.assertTrue(alloy.items().stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum() == 9
+        helper.assertTrue(alloy.items().stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum() == 8
             && alloy.products().getFirst().is(CEItems.STAINLESS_STEEL_INGOT.get()) && alloy.products().getFirst().getCount() == 6, "Repeated ingredients retain alloy batch quantities");
         helper.succeed();
     }
@@ -157,7 +157,8 @@ public final class ManufacturingPonderGameTests {
                     String id = air ? "air" : process.recipe().substring("process:".length());
                     int required = net.createkombinat.chemistry.DistillationProfile.requiredHeight(id), height = process.height() - 2;
                     helper.assertTrue(height == required, "A lesson column draws exactly the minimum height: " + id + " " + height + " / " + required);
-                    var origin = new net.minecraft.core.BlockPos(process.offset() + 5, 1, 5);
+                    var machine = process.machine();
+                    var origin = new net.minecraft.core.BlockPos(process.offset() + machine[0], machine[1], machine[2]);
                     long cells = blocks.entrySet().stream().filter(entry -> entry.getValue().getString("Name").equals(CreateKombinat.MOD_ID + ":fractionating_column")
                         && entry.getKey().getX() >= process.offset() && entry.getKey().getX() < process.offset() + process.width()).count();
                     helper.assertTrue(cells == height, "Every column layer is exactly one block: " + id);
@@ -167,14 +168,14 @@ public final class ManufacturingPonderGameTests {
                     int pipes = 0;
                     for (int layer = 0; layer < height; layer++) {
                         var port = blocks.get(origin.above(layer).north());
-                        if (port != null && port.getString("Name").equals("create:smart_fluid_pipe")) pipes++;
+                        if (port != null && port.getString("Name").equals("create_kombinat:stainless_steel_straight_pipe")) pipes++;
                     }
                     helper.assertTrue(pipes == cuts, "Only the real cuts have an outlet pipe: " + id);
                     for (int slot = 1; slot <= cuts; slot++) {
                         final int number = slot, tall = height;
                         int layer = air ? java.util.stream.IntStream.range(0, height).filter(l -> net.createkombinat.chemistry.DistillationProfile.outlet(l, tall) == number).findFirst().orElse(-1)
                             : net.createkombinat.chemistry.DistillationProfile.fractionLayer(slot, height, cuts);
-                        helper.assertTrue(layer >= 0 && blocks.get(origin.above(layer).north()).getString("Name").equals("create:smart_fluid_pipe"), "Each cut has a separate north pipe: " + id);
+                        helper.assertTrue(layer >= 0 && blocks.get(origin.above(layer).north()).getString("Name").equals("create_kombinat:stainless_steel_straight_pipe"), "Each cut has a separate north pipe: " + id);
                     }
                 }
             }

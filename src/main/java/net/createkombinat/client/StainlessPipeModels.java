@@ -64,7 +64,6 @@ public final class StainlessPipeModels {
         Map<BakedQuad, BakedQuad> cache = new ConcurrentHashMap<>();
         var casing = new EncasedCTBehaviour(AllSpriteShifts.COPPER_CASING);
         wrap(event, CETransport.STAINLESS_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
-        wrapAlloy(event, sprites, CETransport.NICKEL_ALLOY_PIPE.get(), "nickel");
         wrapAlloy(event, sprites, CETransport.GLASS_PIPE.get(), "glass");
         wrap(event, CETransport.STAINLESS_GLASS_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
         wrap(event, CETransport.STAINLESS_STRAIGHT_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));

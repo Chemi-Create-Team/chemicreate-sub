@@ -4125,9 +4125,9 @@
     "zh_cn": "不锈钢管适用于极低温至超高温、高压，耐酸和碱，但会被氯等卤素腐蚀。可用扳手加窗，也可加外壳。"
   },
   "guide.pipe_materials.step_4": {
-    "en_us": "Nickel alloy pipe holds acids, halogens (chlorine) and bases. It does not take hot acids.",
-    "ja_jp": "ニッケル合金管は酸・ハロゲン（塩素）・塩基に耐えます。熱い酸には使えません。",
-    "zh_cn": "镍合金管耐酸、卤素（氯）和碱，不能用于热酸。"
+    "en_us": "Use stainless steel for alkalis. Keep chlorine out of this line.",
+    "ja_jp": "アルカリにはステンレス管を使い、塩素は別の配管に通します。",
+    "zh_cn": "碱液使用不锈钢管，氯气另走管道。"
   },
   "guide.pipe_materials.step_6": {
     "en_us": "The ratings apply to gases as well as liquids. Hold Shift over the item to see its ranges and the corrosion it resists. A pipe carrying a fluid it is not rated for shows a red ⚠ warning through goggles, cracks and then bursts.",

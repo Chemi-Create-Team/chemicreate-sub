@@ -2352,8 +2352,7 @@
     "height": 3,
     "components": [
       "stainless_steel_pipe",
-      "glass_pipe",
-      "nickel_alloy_pipe"
+      "glass_pipe"
     ],
     "steps": [
       {
@@ -5305,7 +5304,6 @@
     "height": 9,
     "components": [
       "deepslate_pentlandite_ore",
-      "nickel_alloy_pipe",
       "nickel_ingot",
       "nickel_oxide",
       "nickel_sheet",

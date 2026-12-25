@@ -35,7 +35,7 @@ public class NarrowGameTests {
         var be = pipe(h,3,3);
         var chlorine = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(),32);
         for (int i=0; i<4; i++) {
-            var material = i == 3 ? NarrowMaterial.GLASS : NarrowMaterial.values()[i];
+            var material = i == 0 ? NarrowMaterial.STEEL : NarrowMaterial.GLASS;
             be.install(i,i,NS,false,material,null);
             var sample = i == 3 ? new FluidStack(net.createkombinat.registry.CEChlorAlkali.CAUSTIC_SODA.get(),32) : chlorine;
             h.assertTrue(be.tanks[i].fill(sample,EXECUTE)==32, "Every lane accepts the actual feed");

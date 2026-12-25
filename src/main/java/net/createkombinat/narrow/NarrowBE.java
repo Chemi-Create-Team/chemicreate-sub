@@ -440,7 +440,6 @@ public class NarrowBE extends KineticBlockEntity {
             lane.putInt("Corner", corners[i]);
             lane.putInt("AutoStraight", autoStraight[i]);
             lane.putBoolean("Pump", pumps[i]);
-            if (materials[i] == NarrowMaterial.NICKEL) lane.putBoolean("Nickel", true);
             if (materials[i] == NarrowMaterial.GLASS) lane.putBoolean("Glass", true);
             lane.putBoolean("Reversed", reversals[i]);
             lane.put("Tank", tanks[i].writeToNBT(lookup, new CompoundTag()));
@@ -466,7 +465,7 @@ public class NarrowBE extends KineticBlockEntity {
             corners[i] = lane.getInt("Corner") & 7;
             pumps[i] = lane.getBoolean("Pump");
             materials[i] = pumps[i] ? NarrowMaterial.STEEL : lane.getBoolean("Glass") ? NarrowMaterial.GLASS
-                : lane.getBoolean("Nickel") ? NarrowMaterial.NICKEL : NarrowMaterial.STEEL;
+                : NarrowMaterial.STEEL;
             int base = lane.contains("AutoStraight") ? lane.getInt("AutoStraight") : masks[i];
             autoStraight[i] = !pumps[i] && isStraight(base) ? base : 0;
             groups[i] = i;

@@ -14,7 +14,6 @@ A = ROOT / 'src/main/resources/assets/create_kombinat'
 TEXTURES = A / 'textures/block'
 # The pipe texture each pump takes its colours from.
 SOURCES = {
-    'nickel_alloy': 'transport/nickel_alloy_pipe',
     'stainless_steel': 'transport/stainless_steel_pipes',
 }
 

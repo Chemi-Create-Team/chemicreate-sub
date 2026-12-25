@@ -130,7 +130,7 @@ if __name__ == '__main__':
     for diameter in range(4, 33):
         assert f'open_tank_size_{diameter}' in {t['id'] for t in catalogue}
     for required in ('gas_holder', 'stirred_tank',
-                     'covered_stirred_tank', 'nickel_alloy_pipe',
+                     'covered_stirred_tank', 'glass_pipe',
                      'large_flywheel', 'tank_casing'):
         assert required in components, f'Critical equipment is missing Ponder coverage: {required}'
     print(f'Validated {len(catalogue)} additional Ponder scenes, {len(captions)} paired captions, '
@@ -168,6 +168,7 @@ if __name__ == '__main__':
             if process['kind']!='pressing':continue
             x,y,z=process['machine'];x+=process['offset']
             assert blocks[(x,y,z)]['Name']=='create:mechanical_press'
-            assert blocks[(x,y-2,z)]['Name']=='create:depot'
+            support = 'create:basin' if process['recipe'].endswith('compacting/lead_ingot_from_nuggets') else 'create:depot'
+            assert blocks[(x,y-2,z)]['Name']==support
             assert blocks[(x-1,y,z)]['Name']=='create:creative_motor'
     print('Validated',len(families),'manufacturing families and connected press/depot drives')
