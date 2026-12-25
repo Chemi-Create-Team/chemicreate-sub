@@ -77,15 +77,14 @@ public final class FacilityAchievements {
     }
     private static void checkInventory(ServerPlayer player) {
         if (!done(player, "challenges/kombinat_master")) {
-            int completed = 0;
+            boolean complete = true;
             for (var entry : player.server.getAdvancements().getAllAdvancements()) {
                 var id = entry.id();
                 if (!id.getNamespace().equals(CreateKombinat.MOD_ID) || !id.getPath().startsWith("fluids/")) continue;
                 if (id.getPath().equals("fluids/liquids") || id.getPath().equals("fluids/gases") || id.getPath().equals("fluids/mineral_slurry")) continue;
-                if (!player.getAdvancements().getOrStartProgress(entry).isDone()) break;
-                completed++;
+                if (!player.getAdvancements().getOrStartProgress(entry).isDone()) { complete = false; break; }
             }
-            if (completed == 91) award(player, "challenges/kombinat_master");
+            if (complete) award(player, "challenges/kombinat_master");
         }
         if (done(player, "challenges/heavy_pockets") && done(player, "challenges/stainless_buckets")) return;
         var buckets = new java.util.HashSet<net.minecraft.world.item.Item>();
@@ -103,6 +102,15 @@ public final class FacilityAchievements {
         }
         if (buckets.size() >= 27) award(player, "challenges/heavy_pockets");
         if (stainless.size() >= 5) award(player, "challenges/stainless_buckets");
+    }
+
+    public static void nearbyProcess(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, String name) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || server.players().isEmpty()) return;
+        var advancement = server.getServer().getAdvancements().get(CreateKombinat.location("guide/" + name));
+        if (advancement == null) return;
+        for (var player : server.players())
+            if (pos.closerToCenterThan(player.position(), 32) && !player.getAdvancements().getOrStartProgress(advancement).isDone())
+                player.getAdvancements().award(advancement, CRITERION);
     }
 
     private static AdvancementHolder holder(ServerPlayer player, String id) {

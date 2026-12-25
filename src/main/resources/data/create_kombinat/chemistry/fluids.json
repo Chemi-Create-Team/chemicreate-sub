@@ -108,6 +108,36 @@
     "formula": "C₂H₄ + C₃H₆",
     "hazards": []
   },
+  "cooled_titanium_chloride_stream": {
+    "formula": "TiCl₄ + CO₂ + …",
+    "hazards": [
+      "TOXIC"
+    ]
+  },
+  "crude_titanium_tetrachloride": {
+    "formula": "TiCl₄ + …",
+    "hazards": [
+      "TOXIC"
+    ]
+  },
+  "titanium_tetrachloride": {
+    "formula": "TiCl₄",
+    "hazards": [
+      "TOXIC"
+    ]
+  },
+  "titanium_chloride_residue": {
+    "formula": "TiCl₄ + …",
+    "hazards": [
+      "TOXIC"
+    ]
+  },
+  "chlorination_offgas": {
+    "formula": "CO₂ + Cl₂ + …",
+    "hazards": [
+      "TOXIC"
+    ]
+  },
   "copper_leach_slurry": {
     "formula": "H₂SO₄ + CuSO₄ + …",
     "hazards": [
@@ -670,5 +700,9 @@
     "formula": "C₂H₆O + H₂O",
     "hazards": [],
     "aqueous": true
+  },
+  "molten_titanium": {
+    "formula": "Ti",
+    "hazards": []
   }
 }

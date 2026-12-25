@@ -76,6 +76,7 @@ public class CreateKombinat {
         net.createkombinat.registry.CEFluidBottles.register(modEventBus);
         net.createkombinat.registry.CEAgriculture.register(modEventBus);
         net.createkombinat.registry.CEForcedDraftCooler.register(modEventBus);
+        net.createkombinat.registry.CEReduction.register(modEventBus);
         net.createkombinat.registry.CETurbomachine.register(modEventBus);
         net.createkombinat.registry.CEReciprocating.register(modEventBus);
         net.createkombinat.registry.CECarbonization.register(modEventBus);

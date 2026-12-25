@@ -54,13 +54,15 @@ public class ProcessRemovalGameTests {
             h.assertTrue(BuiltInRegistries.BLOCK.getOptional(id).isEmpty() && BuiltInRegistries.ITEM.getOptional(id).isEmpty()
                 && BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(id).isEmpty(), "Obsolete namespace still resolves: " + namespace);
         }
-        var names = new ArrayList<>(List.of("electric_heater", "tin_ingot", "titanium_sheet", "iron_pipe", "cement_powder"));
-        for (String ore : List.of("ilmenite", "zircon", "cassiterite")) {
+        var names = new ArrayList<>(List.of("electric_heater", "tin_ingot", "iron_pipe", "cement_powder",
+            "nickel_ingot", "nickel_sheet", "nickel_oxide", "raw_nickel", "nickel_alloy_pipe", "nickel_alloy_pump",
+            "nickel_narrow_pipe", "nickel_electrode_plate", "hastelloy_ingot", "hastelloy_sheet", "hastelloy_pipe", "hastelloy_pump"));
+        for (String ore : List.of("pentlandite", "zircon", "cassiterite")) {
             names.add(ore);
             names.add(ore + "_ore");
             names.add("deepslate_" + ore + "_ore");
         }
-        names.addAll(List.of("titanium_ingot", "zirconium_ingot", "zirconium_pipe", "zirconium_pump", "crushed_raw_tin",
+        names.addAll(List.of("zirconium_ingot", "zirconium_pipe", "zirconium_pump", "crushed_raw_tin",
             "electrolysis_furnace_shell", "electrolysis_furnace_anode", "electrolysis_furnace_busbar"));
         for (String name : List.of("resin_process_vapor", "synthesis_gas", "purified_syngas", "cold_synthesis_mixture",
                 "titanyl_sulfate_solution", "zirconium_sulfate_solution", "tin_leach_slurry", "tin_sulfate_solution")) {

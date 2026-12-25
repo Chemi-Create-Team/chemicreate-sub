@@ -35,8 +35,8 @@ public class NarrowItem extends BlockItem {
     @Override public String getDescriptionId() {
         return "item." + CreateKombinat.MOD_ID + (pump ? ".narrow_pump" : switch (material) {
             case STEEL -> ".narrow_pipe";
-            case NICKEL -> ".nickel_narrow_pipe";
-            case LINED -> ".glass_lined_narrow_pipe";
+            case TITANIUM -> ".titanium_narrow_pipe";
+            case GLASS -> ".glass_narrow_pipe";
         });
     }
 

@@ -14,7 +14,7 @@
       "tag": "c:plates/stainless_steel"
     },
     "B": {
-      "tag": "c:ingots/nickel"
+      "item": "create_kombinat:ferrochrome"
     }
   },
   "result": {

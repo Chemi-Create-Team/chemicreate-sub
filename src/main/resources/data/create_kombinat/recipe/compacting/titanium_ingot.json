@@ -1,0 +1,15 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 100,
+      "fluid": "create_kombinat:molten_titanium"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:titanium_ingot"
+    }
+  ]
+}

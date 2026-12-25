@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "TCT",
+    "PSP"
+  ],
+  "key": {
+    "P": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "S": {
+      "item": "create:brass_sheet"
+    },
+    "T": {
+      "item": "create_kombinat:stainless_steel_pipe"
+    },
+    "C": {
+      "item": "create_kombinat:stainless_steel_ingot"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:reduction_furnace",
+    "count": 1
+  }
+}

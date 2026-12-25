@@ -2,7 +2,10 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "item": "create_kombinat:salt"
+      "type": "neoforge:components",
+      "items": "create_kombinat:salt",
+      "components": {},
+      "strict": true
     }
   ],
   "results": [

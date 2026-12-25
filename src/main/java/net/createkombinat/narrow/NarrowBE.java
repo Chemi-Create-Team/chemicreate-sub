@@ -38,7 +38,7 @@ public class NarrowBE extends KineticBlockEntity {
             int slot = i;
             tanks[i] = new FluidTank(250) {
                 @Override public int fill(FluidStack resource, FluidAction action) {
-                    if (!loading && materials[slot] == NarrowMaterial.LINED && !NarrowMaterial.LINED.pipe.carries(resource)) return 0;
+                    if (!loading && materials[slot] == NarrowMaterial.GLASS && !NarrowMaterial.GLASS.pipe.carries(resource)) return 0;
                     int accepted = super.fill(resource, action);
                     if (accepted > 0 && action.execute() && !loading && level != null && !level.isClientSide) {
                         moving[slot] = getFluid().copyWithAmount(accepted);
@@ -407,8 +407,8 @@ public class NarrowBE extends KineticBlockEntity {
             lane.putInt("Corner", corners[i]);
             lane.putInt("AutoStraight", autoStraight[i]);
             lane.putBoolean("Pump", pumps[i]);
-            if (materials[i] == NarrowMaterial.NICKEL) lane.putBoolean("Nickel", true);
-            if (materials[i] == NarrowMaterial.LINED) lane.putBoolean("GlassLined", true);
+            if (materials[i] == NarrowMaterial.TITANIUM) lane.putBoolean("Titanium", true);
+            if (materials[i] == NarrowMaterial.GLASS) lane.putBoolean("Glass", true);
             lane.putBoolean("Reversed", reversals[i]);
             lane.put("Tank", tanks[i].writeToNBT(lookup, new CompoundTag()));
             if (packet && level != null) {
@@ -431,8 +431,8 @@ public class NarrowBE extends KineticBlockEntity {
             masks[i] = lane.getInt("Mask") & 63;
             corners[i] = lane.getInt("Corner") & 7;
             pumps[i] = lane.getBoolean("Pump");
-            materials[i] = pumps[i] ? NarrowMaterial.STEEL : lane.getBoolean("GlassLined") ? NarrowMaterial.LINED
-                : lane.getBoolean("Nickel") ? NarrowMaterial.NICKEL : NarrowMaterial.STEEL;
+            materials[i] = pumps[i] ? NarrowMaterial.STEEL : lane.getBoolean("Glass") ? NarrowMaterial.GLASS
+                : (lane.getBoolean("Titanium") || lane.getBoolean("Nickel")) ? NarrowMaterial.TITANIUM : NarrowMaterial.STEEL;
             int base = lane.contains("AutoStraight") ? lane.getInt("AutoStraight") : masks[i];
             autoStraight[i] = !pumps[i] && isStraight(base) ? base : 0;
             groups[i] = i;

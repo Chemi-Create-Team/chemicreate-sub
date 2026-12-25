@@ -1,0 +1,27 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "items": "create_kombinat:salt",
+      "components": {
+        "minecraft:custom_data": {
+          "create_kombinat:recovered_salt": true
+        }
+      },
+      "strict": false
+    }
+  ],
+  "results": [
+    {
+      "amount": 250,
+      "id": "create_kombinat:molten_salt",
+      "components": {
+        "minecraft:custom_data": {
+          "create_kombinat:recovered_salt": true
+        }
+      }
+    }
+  ],
+  "heat_requirement": "superheated"
+}

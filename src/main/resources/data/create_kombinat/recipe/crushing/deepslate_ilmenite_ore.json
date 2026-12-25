@@ -1,0 +1,14 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "create_kombinat:deepslate_ilmenite_ore"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:crushed_ilmenite"
+    }
+  ],
+  "processing_time": 250
+}

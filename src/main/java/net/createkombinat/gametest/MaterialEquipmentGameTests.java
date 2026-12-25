@@ -31,10 +31,10 @@ public class MaterialEquipmentGameTests {
         var chlorine = FluidHazards.of(new net.neoforged.neoforge.fluids.FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(), 1000));
         var caustic = FluidHazards.named("caustic_soda_solution");
         h.assertTrue(chlorine.gas() && chlorine.corrosion() == Corrosion.HALOGEN && PipeMaterial.STAINLESS.incompatibility(chlorine).equals("corrosion")
-            && PipeMaterial.NICKEL_ALLOY.incompatibility(chlorine).equals("safe"),
-            "Chlorine gas pits stainless steel but passes nickel alloy");
-        h.assertTrue(caustic.corrosion() == Corrosion.BASE && PipeMaterial.NICKEL_ALLOY.incompatibility(caustic).equals("safe")
-            && PipeMaterial.STAINLESS.incompatibility(caustic).equals("safe"), "Nickel alloy and stainless steel resist caustic soda");
+            && PipeMaterial.TITANIUM_ALLOY.incompatibility(chlorine).equals("safe"),
+            "Chlorine gas pits stainless steel but passes titanium alloy");
+        h.assertTrue(caustic.corrosion() == Corrosion.BASE && PipeMaterial.TITANIUM_ALLOY.incompatibility(caustic).equals("safe")
+            && PipeMaterial.STAINLESS.incompatibility(caustic).equals("safe"), "Titanium alloy and stainless steel resist caustic soda");
         h.succeed();
     }
 }

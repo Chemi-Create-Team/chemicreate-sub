@@ -78,37 +78,37 @@ public class CECreativeModeTabs {
 
     /** Material groups follow the equipment. */
     private static final List<List<String>> MATERIAL_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
-        List.of("pentlandite_ore", "deepslate_pentlandite_ore",
+        List.of("ilmenite_ore", "deepslate_ilmenite_ore",
             "chromite_ore", "deepslate_chromite_ore",
             "galena_ore", "deepslate_galena_ore",
             "halite_ore", "deepslate_halite_ore"),
-        List.of("raw_nickel", "chromite", "raw_lead", "borax", "gypsum",
+        List.of("ilmenite", "crushed_ilmenite", "sponge_titanium", "chromite", "raw_lead", "borax", "gypsum",
             "asbestos"),
         List.of("salt", "sulfur_dust",
-            "iron_sulfate_hydrate", "nickel_oxide", "chromium_oxide", "iron_oxide_red",
+            "iron_sulfate_hydrate", "rutile_powder", "chromium_oxide", "iron_oxide_red",
             "triiron_tetroxide_pile", "ammonium_nitrate", "quicklime",
             "sodium_bicarbonate", "sodium_carbonate", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
             "pvc_resin", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "charred_wood"),
-        List.of("carbon_powder", "ferrochrome", "lead_nugget", "lead_ingot", "sodium_lead_alloy", "nickel_ingot",
-            "stainless_steel_ingot", "nickel_sheet", "stainless_steel_sheet"),
+        List.of("carbon_powder", "ferrochrome", "lead_nugget", "lead_ingot", "sodium_lead_alloy", "titanium_nugget", "titanium_ingot", "titanium_block",
+            "stainless_steel_ingot", "titanium_sheet", "stainless_steel_sheet"),
         List.of("polyethylene", "polypropylene", "synthetic_rubber", "synthetic_rubber_sheet"),
         List.of("iron_catalyst", "oxidation_catalyst", "cracking_catalyst", "polymerization_catalyst", "hydrotreating_catalyst",
             "hydrocracking_catalyst", "shift_catalyst_core", "iron_ft_catalyst_core", "cobalt_ft_catalyst_core", "zsm5_catalyst_core",
             "cumene_catalyst_core", "platinum_zeolite_core", "water_filter_medium"),
-        List.of("nickel_electrode_plate", "asbestos_wrapped_electrode"),
+        List.of("stainless_electrode_plate", "asbestos_wrapped_electrode"),
         List.of("gas_mask", "gas_mask_filter")
     ));
 
     /** Equipment groups in display order. */
     private static final List<List<String>> EQUIPMENT_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
         // Pipework, then control and safety, storage, vessels and reactors, separation, heat transfer, machinery, electrochemistry and power.
-        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "narrow_pipe", "nickel_narrow_pipe", "glass_lined_pipe", "glass_lined_narrow_pipe", "narrow_pump", "nickel_alloy_pipe", "stainless_steel_pump", "nickel_alloy_pump"),
+        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "narrow_pipe", "titanium_narrow_pipe", "glass_pipe", "glass_narrow_pipe", "narrow_pump", "titanium_alloy_pipe", "stainless_steel_pump", "titanium_alloy_pump"),
         List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "instrument_link", "instrument_board", "smart_boiler_controller",
             "flare_tip"),
         List.of("tank_casing", "stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "iron_spout", "iron_item_drain", "gas_holder"),
         List.of("stirred_tank", "covered_stirred_tank",
-            "tubular_reactor", "reaction_tower", "steam_gasifier"),
+            "tubular_reactor", "reaction_tower", "reduction_furnace", "steam_gasifier"),
         List.of("fractionating_column", "large_absorption_tower", "industrial_ladder", "gas_liquid_separator",
             "clarifier_center_drive"),
         List.of("fluid_heat_exchanger", "closed_cooling_tower_layer", "open_cooling_tower_layer",

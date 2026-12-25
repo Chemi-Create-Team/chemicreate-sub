@@ -253,6 +253,8 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         if(owed>0)move(0,-owed);
         int total=0;
         for(int i=0;i<recipe.outputs().size();i++){int give=made(recipe.outputs().get(i).getAmount(),flow,f);if(give>0){move(i+1,give);total+=give;}}
+        if (total > 0 && recipe.input().is(net.createkombinat.registry.CEProcessFluids.CRUDE_TITANIUM_TETRACHLORIDE.get()))
+            net.createkombinat.event.FacilityAchievements.nearbyProcess(level, worldPosition, "pure_tetrachloride");
         ProductionMonitor.produced(this, total, 0, 0);
         moveOn(flow,f,recipe.ticks());
         return true;

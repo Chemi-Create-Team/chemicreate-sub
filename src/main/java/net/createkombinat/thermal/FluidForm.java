@@ -36,6 +36,7 @@ public enum FluidForm {
     PRESSURISED_NITROGEN("nitrogen_gas",293.15,8e5,Condition.PRESSURE),
     HOT_AMMONIA("ammonia_gas",573.15,8e5,Condition.HOT),
     HOT_NITRIC_OXIDE_MIXTURE("cold_nitric_oxide_mixture",573.15,101325,Condition.HOT),
+    HOT_TITANIUM_CHLORIDE_STREAM("cooled_titanium_chloride_stream",573.15,101325,Condition.HOT),
     HOT_OLEFINS("cooled_olefins",573.15,101325,Condition.HOT),
     HOT_HYDROTREATER_EFFLUENT("cooled_hydrotreater_effluent",573.15,8e5,Condition.HOT),
     HOT_HYDROCRACKER_EFFLUENT("cooled_hydrocracker_effluent",573.15,8e5,Condition.HOT),

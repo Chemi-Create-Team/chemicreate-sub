@@ -1,0 +1,10 @@
+{
+  "parent": "create_kombinat:item/narrow_pipe",
+  "textures": {
+    "particle": "create_kombinat:block/transport/stainless_steel_pipes_titanium",
+    "steel": "create_kombinat:block/transport/stainless_steel_pipes_titanium",
+    "dark": "create_kombinat:block/transport/stainless_steel_pipes_titanium",
+    "rim": "create_kombinat:block/transport/stainless_steel_pipes_titanium",
+    "body": "create_kombinat:block/transport/stainless_steel_pipes_titanium"
+  }
+}

@@ -22,12 +22,12 @@ import java.util.Map;
 final class MineralClientCheck {
     private static final List<String> ORES =
             List.of(
-                    "pentlandite",
+                    "ilmenite",
                     "chromite",
                     "halite");
     private static final List<String> ITEMS =
             List.of(
-                    "raw_nickel",
+                    "ilmenite",
                     "chromite",
                     "salt");
     private static int ticks;

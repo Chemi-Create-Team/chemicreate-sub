@@ -7,6 +7,7 @@ import net.createkombinat.registry.*;
 import net.createkombinat.registry.CESharedChemicals;
 import net.createkombinat.thermal.FluidForm;
 import net.createkombinat.thermal.FluidIdentity;
+import net.createkombinat.thermal.PhaseChange;
 import net.createkombinat.thermal.FluidRequirement;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.material.*;
@@ -23,6 +24,12 @@ public record ProcessRecipe(String id, ProcessModule module, int ticks,
     }
     public ProcessRecipe(String id,ProcessModule module,int ticks,List<FluidStack> inputs,List<FluidStack> outputs,Item catalyst,HeatCondition heat) {
         this(id,module,ticks,inputs,outputs,catalyst,heat,inputs.stream().map(f->FluidIdentity.requirement(f.getFluid())).toList());
+    }
+    /** Consumed through the tower's top item port, once per batch. */
+    public List<ItemStack> solids() {
+        return id.equals("chlorinate_rutile")
+            ? List.of(new ItemStack(CEMetals.RUTILE_POWDER.get()), new ItemStack(CEItems.CARBON_POWDER.get(), 2))
+            : List.of();
     }
     public boolean accepts(int index, FluidStack actual) {
         return index>=0 && index<inputs.size() && actual.is(inputs.get(index).getFluid()) && conditions.get(index).matches(actual);
@@ -53,7 +60,18 @@ public record ProcessRecipe(String id, ProcessModule module, int ticks,
             .flatMap(List::stream).toList();
 
         private static List<ProcessRecipe> legacy() {
+            int vapourRatio = PhaseChange.ratio(FluidForm.HOT_TITANIUM_CHLORIDE_STREAM.stack(1));
             return List.of(
+            r("chlorinate_rutile", REACTION_VESSEL, 120,
+                List.of(f(CEChlorAlkali.CHLORINE.get(), 500)),
+                List.of(f(FluidForm.HOT_TITANIUM_CHLORIDE_STREAM, 750 * vapourRatio))).heat(HeatCondition.SUPERHEATED),
+            r("separate_titanium_chloride", GAS_LIQUID_SEPARATOR, 60,
+                List.of(f(CEProcessFluids.COOLED_TITANIUM_CHLORIDE_STREAM.get(), 750)),
+                List.of(f(CEProcessFluids.CRUDE_TITANIUM_TETRACHLORIDE.get(), 500), f(CEProcessFluids.CHLORINATION_OFFGAS.get(), 250))),
+            r("distill_titanium_tetrachloride", FRACTION_SEPARATOR, 100,
+                List.of(f(CEProcessFluids.CRUDE_TITANIUM_TETRACHLORIDE.get(), 500)),
+                List.of(f(CEProcessFluids.TITANIUM_TETRACHLORIDE.get(), 250), f(CEProcessFluids.TITANIUM_CHLORIDE_RESIDUE.get(), 250))),
+            wash("wash_chlorination_offgas", CEProcessFluids.CHLORINATION_OFFGAS.get(), CEWaterTreatment.NEUTRALIZED_WASTEWATER.get()),
             r("synthesize_methanol",REACTION_VESSEL,120,List.of(f(CEProcessFluids.CARBON_MONOXIDE.get(),250),f(FluidForm.COMPRESSED_HYDROGEN,500)),
                 List.of(f(CEProcessFluids.METHANOL.get(),250))).catalyst(CEItems.HYDROTREATING_CATALYST.get()).heat(HeatCondition.HEATED).reaction(250,90600),
             r("oxidize_carbon_monoxide",REACTION_VESSEL,100,List.of(f(CEProcessFluids.CARBON_MONOXIDE.get(),1000),f(CEFluids.OXYGEN_GAS.get(),500)),List.of(f(CEProcessFluids.CARBON_DIOXIDE.get(),1000))).catalyst(CEItems.OXIDATION_CATALYST.get()).reaction(1000,283000),
@@ -77,10 +95,10 @@ public record ProcessRecipe(String id, ProcessModule module, int ticks,
             r("separate_olefins",FRACTION_SEPARATOR,60,List.of(f(CEProcessFluids.COOLED_OLEFINS.get(),200)),List.of(f(CEPetroFluids.ETHYLENE.get(),150),f(CEPetroFluids.PROPYLENE.get(),50))),
             r("polymerize_ethylene",REACTION_VESSEL,100,List.of(f(CEPetroFluids.ETHYLENE.get(),250)),List.of(f(CEProcessFluids.MOLTEN_POLYETHYLENE.get(),250))).catalyst(CEItems.POLYMERIZATION_CATALYST.get()).heat(HeatCondition.HEATED),
             r("polymerize_propylene",REACTION_VESSEL,100,List.of(f(CEPetroFluids.PROPYLENE.get(),250)),List.of(f(CEProcessFluids.MOLTEN_POLYPROPYLENE.get(),250))).catalyst(CEItems.POLYMERIZATION_CATALYST.get()).heat(HeatCondition.HEATED),
-            // Hydrodesulfurization over nickel: the sulfur leaves as hydrogen sulfide, one hydrogen taken for each.
+            // Hydrodesulfurization over chromium oxide: the sulfur leaves as hydrogen sulfide, one hydrogen taken for each.
             r("hydrotreat_diesel",REACTION_VESSEL,120,List.of(f(CEPetroFluids.DIESEL.get(),1000),f(FluidForm.COMPRESSED_HYDROGEN,600)),List.of(f(FluidForm.HOT_HYDROTREATER_EFFLUENT,1000))).catalyst(CEItems.HYDROTREATING_CATALYST.get()).heat(HeatCondition.HEATED),
             r("separate_hydrotreater_effluent",FRACTION_SEPARATOR,60,List.of(f(CEProcessFluids.COOLED_HYDROTREATER_EFFLUENT.get(),1000)),List.of(f(CEProcessFluids.LOW_SULFUR_DIESEL.get(),1000),f(CEProcessFluids.HYDROGEN_SULFIDE.get(),500),f(CEFluids.HYDROGEN_GAS.get(),100))),
-            // Mild hydrocracking over nickel on zeolite: the heavy oil breaks into lighter, sulfur-free cuts and swells in volume.
+            // Mild hydrocracking over chromium oxide on zeolite: the heavy oil breaks into lighter, sulfur-free cuts and swells in volume.
             r("hydrocrack_heavy_oil",REACTION_VESSEL,160,List.of(f(CEPetroFluids.HEAVY_OIL.get(),1000),f(FluidForm.COMPRESSED_HYDROGEN,1000)),List.of(f(FluidForm.HOT_HYDROCRACKER_EFFLUENT,1000))).catalyst(CEItems.HYDROCRACKING_CATALYST.get()).heat(HeatCondition.SUPERHEATED),
             r("separate_hydrocracker_effluent",FRACTION_SEPARATOR,80,List.of(f(CEProcessFluids.COOLED_HYDROCRACKER_EFFLUENT.get(),1000)),List.of(f(CEProcessFluids.LOW_SULFUR_DIESEL.get(),600),f(CEPetroFluids.NAPHTHA.get(),450),f(CEProcessFluids.HYDROGEN_SULFIDE.get(),250),f(CEFluids.HYDROGEN_GAS.get(),200))),
             r("oxidize_sulfur_dioxide",REACTION_VESSEL,100,List.of(f(CESharedChemicals.SULFUR_DIOXIDE.get(),100),f(CEFluids.OXYGEN_GAS.get(),50)),List.of(f(CESharedChemicals.SULFUR_TRIOXIDE.get(),100))).catalyst(CEItems.OXIDATION_CATALYST.get()).reaction(100,98900)

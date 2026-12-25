@@ -28,7 +28,7 @@ public final class FluidMaterials {
         entry("ethylene",28.054,169.4),entry("propylene",42.081,225.4),entry("liquid_propylene",42.081,225.4),// Process mixtures are pseudo-pure components from Kay's rule on their main constituents.
         entry("pressurised_carbon_monoxide",28.0101,81.638),
         entry("ft_offgas",31,185),entry("synthetic_naphtha",110,400),entry("molten_paraffin",350,690),
-        entry("synthetic_gasoline",100,400),entry("leaded_gasoline",105,400),entry("ethyl_chloride",64.51,285.4),entry("tetraethyl_lead",323.44,473),entry("molten_salt",58.44,1686),entry("molten_sodium",22.99,1156),entry("lead_exhaust",40,190),
+        entry("synthetic_gasoline",100,400),entry("leaded_gasoline",105,400),entry("ethyl_chloride",64.51,285.4),entry("tetraethyl_lead",323.44,473),entry("molten_salt",58.44,1686),entry("molten_titanium",47.867,3560),entry("molten_sodium",22.99,1156),entry("lead_exhaust",40,190),
         entry("benzene",78,353),entry("toluene",92,384),entry("xylene",106,413),entry("butadiene",54,269),entry("hexane",86,342),
         entry("hot_nitric_oxide_mixture",28.9,80),entry("cold_nitric_oxide_mixture",28.9,80),
         entry("naphtha",90,340),entry("kerosene",170,470),entry("hot_olefins",28.5,175),entry("cooled_olefins",63,300),
@@ -40,6 +40,11 @@ public final class FluidMaterials {
         entry("liquid_ammonia",17.031,239.82),
                 // Fictional coolant cuts below water in the column's game model.
         entry("hydrogen_sulfide",34.08,212.8),
+        entry("cooled_titanium_chloride_stream",155,410),
+        entry("crude_titanium_tetrachloride",188,415),
+        entry("titanium_tetrachloride",189.68,409.55),
+        entry("titanium_chloride_residue",220,550),
+        entry("chlorination_offgas",48,220),
         entry("chlorine",70.9,239.1),entry("liquid_chlorine",70.9,239.1),entry("hydrogen_chloride",36.46,188.1),
         entry("vinyl_chloride",62.5,259.8),entry("liquid_vinyl_chloride",62.5,259.8),entry("ethylene_dichloride",98.96,356.7),entry("sulfur_dioxide",64.066,263.13),entry("liquid_sulfur_dioxide",64.066,263.13),
         entry("heavy_oil",400,700),entry("lubricating_oil",450,650),

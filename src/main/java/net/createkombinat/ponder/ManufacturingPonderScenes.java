@@ -52,7 +52,7 @@ public final class ManufacturingPonderScenes {
             var process = step.process();
             record Frame(int x, int z, int width) {}
             var frame = switch (process.kind()) {
-                case "crafting", "heating", "crushing", "pressing", "milling" -> new Frame(3, 3, 5);
+                case "crafting", "heating", "crushing", "washing", "pressing", "milling" -> new Frame(3, 3, 5);
                 case "mixing" -> new Frame(2, 3, 5);
                 case "compressor" -> new Frame(2, 1, 5);
                 case "separator" -> new Frame(2, 0, 5);
@@ -73,7 +73,7 @@ public final class ManufacturingPonderScenes {
                     float scale = switch (process.kind()) {
                         case "column" -> tall ? .34f : .43f;
                         case "vessel", "absorber" -> .53f;
-                        case "mixing", "heating", "pressing", "milling", "crushing", "separator" -> .70f;
+                        case "mixing", "heating", "pressing", "milling", "crushing", "washing", "separator" -> .70f;
                         default -> frame.width() == 5 ? .88f : .65f;
                     };
                     s.builder().scaleSceneView(scale);
@@ -201,12 +201,16 @@ public final class ManufacturingPonderScenes {
                 heat(scene, at.below(), recipe);
             }
             case "pressing" -> {
-                if (recipe != null && process.recipe().contains(":compacting/")) {
+                if (recipe != null && (process.recipe().endsWith(":compacting/lead_ingot_from_nuggets")
+                    || process.recipe().endsWith(":compacting/titanium_ingot"))) {
                     scene.world().modifyBlockEntity(at.below(2), BasinBlockEntity.class, basin -> {
                         var input = basin.getInputInventory();
                         for (int slot = 0; slot < input.getSlots(); slot++) input.setStackInSlot(slot, ItemStack.EMPTY);
                         if (complete) insert(basin.getOutputInventory(), recipe.products());
                         else insert(input, recipe.items());
+                        var tank = basin.getTanks().getFirst().getCapability();
+                        clear(tank);
+                        if (!complete) for (var fluid : recipe.fluids()) tank.fill(fluid, EXECUTE);
                     });
                     if (!complete) scene.world().modifyBlockEntity(at, MechanicalPressBlockEntity.class, press -> press.getPressingBehaviour().start(PressingBehaviour.Mode.BASIN));
                 } else if (recipe != null) {
@@ -221,6 +225,10 @@ public final class ManufacturingPonderScenes {
                         tag -> tag.put("HeldItem", recipe.items().getLast().saveOptional(scene.world().getHolderLookupProvider())));
                     scene.world().moveDeployer(at, complete ? -1 : 1, 25);
                 }
+            }
+            case "washing" -> {
+                if (recipe != null) scene.world().modifyBlockEntity(absolute(process, process.output()), DepotBlockEntity.class,
+                    depot -> depot.setHeldItem((complete ? recipe.products() : recipe.items()).getFirst().copy()));
             }
             case "crushing", "milling", "crafting" -> {
                 if (recipe != null) scene.world().modifyBlockEntity(absolute(process, process.output()), DepotBlockEntity.class,

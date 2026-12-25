@@ -20,7 +20,8 @@ public final class FluidHazards {
     }
     public static final Properties ORDINARY = new Properties(293, FluidState.ATMOSPHERIC_PA, Corrosion.NONE, false);
     private static final Map<String, Corrosion> STRONG = Map.ofEntries(
-        // Chlorine and the chlorides that carry it pit stainless steel.
+        // Free chlorine and off-gas need glass or titanium. The sealed TiCl4 stream stays dry.
+        Map.entry("chlorination_offgas", Corrosion.HALOGEN),
         Map.entry("chlorine", Corrosion.HALOGEN), Map.entry("hydrogen_chloride", Corrosion.HALOGEN), Map.entry("hydrochloric_acid", Corrosion.HALOGEN),
         Map.entry("sodium_hypochlorite_solution", Corrosion.HALOGEN),
         Map.entry("saline_caustic_soda", Corrosion.BASE), Map.entry("caustic_soda_solution", Corrosion.BASE));
@@ -34,7 +35,12 @@ public final class FluidHazards {
         entry("carbon_monoxide",293,1,false,true), entry("carbon_dioxide",293,1,false,true),
         entry("nitric_oxide",293,1,false,true), entry("steam",373,1,false,true), entry("high_pressure_steam",557,70,false,true), entry("superheated_steam",923,70,false,true), entry("hot_reactor_coolant",523,70,false,false), entry("pressurised_water",473,70,false,false),
         entry("ethyl_chloride",293,1,false,true), entry("lead_exhaust",293,1,false,true),
-        entry("molten_salt",1123,1,false,false), entry("molten_sodium",393,1,false,false),
+        entry("cooled_titanium_chloride_stream",310,1,false,false),
+        entry("crude_titanium_tetrachloride",310,1,false,false),
+        entry("titanium_tetrachloride",293,1,false,false),
+        entry("titanium_chloride_residue",310,1,false,false),
+        entry("chlorination_offgas",310,1,true,true),
+        entry("molten_salt",1123,1,false,false), entry("molten_titanium",1950,1,false,false), entry("molten_sodium",393,1,false,false),
         entry("ethylene",293,1,false,true), entry("propylene",293,1,false,true),
         entry("pressurised_carbon_monoxide",293,12,false,true),
         entry("ft_offgas",293,1,false,true), entry("butadiene",293,1,false,true),

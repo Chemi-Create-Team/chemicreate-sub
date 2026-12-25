@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Uses for the plant's products made with the existing equipment: fertilisers, bleach, soap, road salt, pickling, alumina sandpaper,
-hydrogen fluoride from depleted uranium, the aluminium and nickel sheets, and the nickel electrode.
+hydrogen fluoride from depleted uranium, the aluminium and titanium sheets, and the stainless steel electrode.
 Run from the repository root."""
 import json, sys
 from PIL import Image, ImageDraw
@@ -12,12 +12,12 @@ from generate_uranium_assets import icon, shade, tag, item, fluid, fluid_out, PI
 
 T = A / 'textures/item'
 COLOURS = ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black')
-SHEETS = {'aluminum': 'aluminum_ingot', 'nickel': 'nickel_ingot'}
+SHEETS = {'aluminum': 'aluminum_ingot', 'titanium': 'titanium_ingot'}
 NAMES = {
     'item.create_kombinat.soap': ('Soap', '石けん', '肥皂'),
     'item.create_kombinat.aluminum_sheet': ('Aluminium Sheet', 'アルミニウム板', '铝板'),
-    'item.create_kombinat.nickel_sheet': ('Nickel Sheet', 'ニッケル板', '镍板'),
-    'item.create_kombinat.nickel_electrode_plate': ('Nickel Electrode Plate', 'ニッケル電極板', '镍电极板'),
+    'item.create_kombinat.titanium_sheet': ('Titanium Sheet', 'チタン板', '钛板'),
+    'item.create_kombinat.stainless_electrode_plate': ('Stainless Steel Electrode Plate', 'ステンレス鋼電極板', '不锈钢电极板'),
     'fluid.create_kombinat.sodium_hypochlorite_solution': ('Sodium Hypochlorite Solution', '次亜塩素酸ナトリウム溶液', '次氯酸钠溶液'),
 }
 # The deleted steam pipe left these keys behind.
@@ -58,10 +58,9 @@ def soap():
 
 
 def textures():
-    for metal, ingot in SHEETS.items(): recolour('stainless_steel_sheet', palette(ingot), f'{metal}_sheet')
-    recolour('asbestos_wrapped_electrode', palette('nickel_ingot'), 'nickel_electrode_plate')
+    recolour('stainless_steel_sheet', palette('aluminum_ingot'), 'aluminum_sheet')
     soap()
-    for name in ('soap', 'aluminum_sheet', 'nickel_sheet', 'nickel_electrode_plate'):
+    for name in ('soap', 'aluminum_sheet', 'titanium_sheet', 'stainless_electrode_plate'):
         write(A / 'models/item' / f'{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/' + name}})
 
 
@@ -98,9 +97,9 @@ def recipes():
         write(D / 'recipe/pressing' / f'{metal}_sheet.json', {'type': 'create:pressing', 'ingredients': [{'tag': f'c:ingots/{metal}'}], 'results': [item(U + f'{metal}_sheet')]})
         tag(f'c/tags/item/plates/{metal}.json', [U + f'{metal}_sheet'])
         tag('c/tags/item/plates.json', [f'#c:plates/{metal}'])
-    write(D / 'recipe/nickel_electrode_plate.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['NCN', 'NIN', 'NCN'],
-        'key': {'N': {'tag': 'c:plates/nickel'}, 'C': {'item': 'create:copper_sheet'}, 'I': {'item': 'create:iron_sheet'}},
-        'result': {'id': U + 'nickel_electrode_plate', 'count': 4}})
+    write(D / 'recipe/stainless_electrode_plate.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['NCN', 'NIN', 'NCN'],
+        'key': {'N': {'tag': 'c:plates/stainless_steel'}, 'C': {'item': 'create:copper_sheet'}, 'I': {'item': 'create:iron_sheet'}},
+        'result': {'id': U + 'stainless_electrode_plate', 'count': 4}})
 
 
 def translations():
@@ -113,4 +112,4 @@ def translations():
 
 if __name__ == '__main__':
     textures(); recipes(); translations()
-    print('Generated fertilisers, bleach, soap, pickling, alumina sandpaper, depleted-uranium fluoride recovery, metal sheets, grease and the nickel electrode')
+    print('Generated fertilisers, bleach, soap, pickling, alumina sandpaper, depleted-uranium fluoride recovery, metal sheets, grease and the stainless steel electrode')

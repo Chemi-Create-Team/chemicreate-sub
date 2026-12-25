@@ -61,6 +61,7 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             new Kind("reaction_vessel", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get()),
             new Kind("fractionating_column", "plant/fractionating_column", CEDistillation.COLUMN.get(), CEDistillation.COLUMN.get()),
             new Kind("cell_electrolysis", "plant/electrolysis_cell", CEElectrolysis.CELL.get(), CEElectrolysis.ELECTRODE_PLATE.get(), CEElectrolysis.HEAD.get()),
+            new Kind("reduction_furnace", "plant/reduction_furnace", CEReduction.FURNACE.get(), CEReduction.FURNACE.get()),
             new Kind("solar_salt", "plant/open_tank", CEBlocks.TANK_CASING.get(), CEBlocks.TANK_CASING.get()),
             new Kind("steam_generation", "plant/horizontal_tank", CETransport.STAINLESS_BOILER.get(), CETransport.STAINLESS_BOILER.get(), AllBlocks.FLUID_TANK.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("gas_compression", "chemistry/centrifugal_compressor", CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), net.createkombinat.registry.CEReciprocating.COMPRESSOR.get()),
@@ -180,7 +181,8 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
                     : module == ProcessModule.ABSORPTION_TRAYS ? note("absorption_tower", recipe.ticks()) : note("reactor", recipe.ticks());
                 if(recipe.requiredHeat()!=com.simibubi.create.content.processing.recipe.HeatCondition.NONE) conditions=conditions.copy().append(" · ").append(Component.translatable("create."+recipe.requiredHeat().getTranslationKey()));
                 if(inputs.stream().anyMatch(input->PlantProcess.acceptedFluids(input).size()>1))conditions=note("cooled_feed").copy().append(" ").append(conditions);
-                var entry = new PlantProcess(List.of(), inputs, recipe.catalyst() == Items.AIR ? List.of() : List.of(new ItemStack(recipe.catalyst())),
+                var solids = recipe.solids().stream().map(List::of).toList();
+                var entry = new PlantProcess(solids, inputs, recipe.catalyst() == Items.AIR ? List.of() : List.of(new ItemStack(recipe.catalyst())),
                     List.of(), fractionation ? DistillationProfile.fraction(recipe.id()).outputs() : recipe.outputs(), conditions)
                     .withFluidOptions(inputs.stream().map(PlantProcess::acceptedFluids).toList());
                 int levels = fractionation ? DistillationProfile.requiredHeight(recipe.id()) : module == ProcessModule.ABSORPTION_TRAYS
@@ -195,6 +197,10 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
         int ticks = 100;long energy = Math.round(ticks * ElectrolysisProcess.JOULES_PER_PLATE / 1000);
         int diaphragmTicks = 5000;long diaphragmEnergy = Math.round(diaphragmTicks * ElectrolysisProcess.JOULES_PER_PLATE / 1000);
         registration.addRecipes(type("cell_electrolysis"), List.of(
+            new PlantProcess(List.of(), List.of(f(CEProcessFluids.MOLTEN_SALT.get(), 2 * ticks)),
+                List.of(CEElectrolysis.STAINLESS_ELECTRODE_PLATE.toStack()), List.of(),
+                List.of(f(CEProcessFluids.MOLTEN_SODIUM.get(), ticks), f(CEChlorAlkali.CHLORINE.get(), ticks)),
+                note("electrolysis_molten_salt", ticks, Math.round(ticks * ElectrolysisProcess.STAINLESS_JOULES_PER_PLATE / 1000))),
             PlantProcess.fluids(List.of(f(Fluids.WATER, ElectrolysisProcess.WATER_PER_PLATE * ticks)), List.of(f(CEFluids.HYDROGEN_GAS.get(), 2 * ticks), f(CEFluids.OXYGEN_GAS.get(), ticks)), note("electrolysis", ticks, energy)),
             PlantProcess.fluids(List.of(f(CEChlorAlkali.BRINE.get(), ElectrolysisProcess.BRINE_PER_PLATE * ticks)), List.of(f(CEFluids.HYDROGEN_GAS.get(), ticks), f(CEChlorAlkali.CHLORINE.get(), ticks),
                 f(CEChlorAlkali.SALINE_SODA.get(), ElectrolysisProcess.SODA_PER_PLATE * ticks)), note("electrolysis_brine", ticks, energy)),
@@ -203,6 +209,11 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
                     f(CEChlorAlkali.SALINE_SODA.get(), ElectrolysisProcess.SODA_PER_PLATE * diaphragmTicks * 5 / 4)), note("electrolysis_brine_diaphragm", diaphragmTicks, diaphragmEnergy)),
             PlantProcess.fluids(List.of(f(CESharedChemicals.SULFUROUS_ACID.get(), ElectrolysisProcess.SULFUROUS_PER_PLATE * ticks)), List.of(f(CEFluids.HYDROGEN_GAS.get(), ticks), f(CESharedChemicals.SULFURIC_ACID.get(), ticks)),
                 note("electrolysis_sulfurous", ticks, Math.round(ticks * ElectrolysisProcess.SULFUROUS_JOULES_PER_PLATE / 1000)))));
+        registration.addRecipes(type("reduction_furnace"), List.of(new PlantProcess(List.of(),
+            List.of(f(CEProcessFluids.TITANIUM_TETRACHLORIDE.get(), 250), f(CEProcessFluids.MOLTEN_SODIUM.get(), 500)),
+            List.of(), List.of(CEMetals.SPONGE_TITANIUM.toStack(), net.createkombinat.block.entity.ReductionFurnaceBlockEntity.recoveredSalt()),
+            List.of(), note("reduction_furnace")).withConditions(net.createkombinat.block.entity.ReductionFurnaceBlockEntity.DURATION,
+                com.simibubi.create.content.processing.recipe.HeatCondition.HEATED, 1)));
         registration.addRecipes(type("solar_salt"), List.of(new PlantProcess(List.of(), List.of(f(Fluids.WATER, TankCasingBlockEntity.WATER_PER_SALT)), List.of(),
             List.of(new ItemStack(CEChlorAlkali.SALT.get())), List.of(), note("solar_salt", TankCasingBlockEntity.EVAPORATION_PER_CELL))));
         registration.addRecipes(type("gas_compression"), net.createkombinat.thermal.Compression.steps().stream().map(step -> {

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/create_kombinat'
 NS = 'create_kombinat:'
 
-ROWS = {1: 'create:fluid_pipe', 3: NS + 'stainless_steel_pipe', 4: NS + 'nickel_alloy_pipe', 5: NS + 'glass_lined_pipe'}
+ROWS = {1: 'create:fluid_pipe', 3: NS + 'stainless_steel_pipe', 4: NS + 'titanium_alloy_pipe', 5: NS + 'glass_pipe'}
 s = Structure(11, 3)
 for z, pipe in ROWS.items():
     for x in range(2, 9):
@@ -41,8 +41,8 @@ TEXTS = {
     'title': ('Choosing a pipe for the fluid', '流体に合う配管を選ぶ', '根据流体选择管道'),
     'step_1': ('Copper pipe: ambient to hot, atmospheric, no corrosive fluids.', '銅管：常温〜高温・常圧。腐食性の流体は不可。', '铜管：常温至高温、常压，不可用于腐蚀性流体。'),
     'step_3': ('Stainless steel pipe: cryogenic to very hot, high pressure, acids and alkalis.', 'ステンレスパイプ：極低温〜超高温・高圧、酸と塩基。', '不锈钢管：极低温至超高温、高压，耐酸和碱。'),
-    'step_4': ('Nickel alloy pipe: acids, fluorides, halogens and alkalis.', 'ニッケル合金管：酸・フッ化物・ハロゲン・塩基。', '镍合金管：耐酸、氟化物、卤素和碱。'),
-    'step_5': ('Teal glass-lined pipes resist chlorine and hydrochloric acid but not bases.', '青緑のグラスライニング管は塩素や塩酸に対応します。アルカリには使えません。', '青绿色搪玻璃管耐氯气和盐酸，不耐碱。'),
+    'step_4': ('Titanium alloy pipe carries acids, halogens and bases at up to 200 bar.', 'チタン合金管は200 barまでの酸・ハロゲン・塩基に耐えます。', '钛合金管可在最高200 bar下输送酸、卤素和碱。'),
+    'step_5': ('Teal glass pipes resist chlorine and hydrochloric acid but not bases.', '青緑のガラス管は塩素や塩酸に対応します。アルカリには使えません。', '青绿色玻璃管耐氯气和盐酸，不耐碱。'),
     'step_6': ('Ratings apply to liquids and gases alike.', '対応範囲は液体にも気体にも適用されます。', '额定范围同样适用于气体。'),
 }
 STEPS = [([5, 1, z], {'key': f'step_{z}'}) for z in (1, 3, 4, 5)] + [([5, 1, 3], {'key': 'step_6'})]
@@ -104,7 +104,7 @@ raw = path.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else 
 data = json.loads(raw)
 entries = [
     {'id': 'pipe_materials', 'size': 11, 'height': 3,
-     'components': ['stainless_steel_pipe', 'glass_lined_pipe', 'nickel_alloy_pipe'],
+     'components': ['stainless_steel_pipe', 'glass_pipe', 'titanium_alloy_pipe'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(STEPS)]},
     {'id': 'tank_materials', 'size': 11, 'height': 4, 'components': ['cryogenic_tank', 'gas_holder'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(TANK_STEPS)]},

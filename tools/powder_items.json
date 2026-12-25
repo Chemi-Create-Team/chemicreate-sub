@@ -58,7 +58,7 @@
       ],
       "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
     },
-    "nickel_oxide": {
+    "rutile_powder": {
       "colour": [
         104,
         134,
@@ -134,12 +134,15 @@
     "lead_ingot": "Metal ingot; retain its ingot sprite.",
     "magnesium_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
     "magnesium_sulfate": "Refined chemical or mineral product; retain its own sprite.",
-    "nickel_electrode_plate": "Manufactured component, machine, membrane, equipment or container.",
-    "nickel_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
-    "nickel_sheet": "Manufactured component, machine, membrane, equipment or container.",
+    "stainless_electrode_plate": "Manufactured component, machine, membrane, equipment or container.",
+    "sponge_titanium": "Porous metal for compaction.",
+    "titanium_nugget": "Metal nugget.",
+    "titanium_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
+    "titanium_sheet": "Manufactured component, machine, membrane, equipment or container.",
     "npk_fertilizer": "Refined chemical or mineral product; retain its own sprite.",
     "oxidation_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
-    "pentlandite": "Mined mineral lump/crystal, not a powder process product.",
+    "crushed_ilmenite": "Crushed mineral for washing.",
+    "ilmenite": "Mined mineral lump/crystal, not a powder process product.",
     "phosphate_fertilizer": "Refined chemical or mineral product; retain its own sprite.",
     "phosphate_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
     "pipe_configurator": "Manufactured component, machine, membrane, equipment or container.",

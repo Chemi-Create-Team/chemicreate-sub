@@ -43,7 +43,7 @@ public class NarrowGameTests {
             if (!be.install(i,i,NS,false,metals[i%metals.length],null)) throw new IllegalStateException("Cannot fill cell "+i);
         var chlorine = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(),32);
         var caustic = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CAUSTIC_SODA.get(),32);
-        var lined = be.tanks[NarrowMaterial.LINED.ordinal()];
+        var lined = be.tanks[NarrowMaterial.GLASS.ordinal()];
         if (lined.fill(caustic,EXECUTE)!=0 || lined.fill(chlorine,EXECUTE)!=32)
             throw new IllegalStateException("Lining compatibility");
         var saved = be.saveWithoutMetadata(lookup);

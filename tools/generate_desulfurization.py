@@ -48,7 +48,7 @@ NAMES = {
     'fluid.create_kombinat.cooled_hydrotreater_effluent': ('Cooled Hydrotreater Effluent', '冷却した脱硫反応液', '冷却的加氢脱硫产物'),
     'fluid.create_kombinat.low_sulfur_diesel': ('Low-Sulfur Diesel', '低硫黄軽油', '低硫柴油'),
     'fluid.create_kombinat.hydrogen_sulfide': ('Hydrogen Sulfide', '硫化水素', '硫化氢'),
-    'item.create_kombinat.hydrotreating_catalyst': ('Hydrotreating Catalyst', '水素化脱硫触媒', '加氢脱硫催化剂'),
+    'item.create_kombinat.hydrotreating_catalyst': ('Chromium Oxide Hydrotreating Catalyst', '酸化クロム水素化処理触媒', '氧化铬加氢处理催化剂'),
 }
 JAPANESE_ENGLISH = {
     'process.create_kombinat.recipe.hydrotreat_diesel': ('Catalytic hydrodesulfurization of diesel', '触媒による軽油の水素化脱硫'),

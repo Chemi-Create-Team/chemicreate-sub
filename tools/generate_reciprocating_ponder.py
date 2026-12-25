@@ -10,7 +10,7 @@ for x in (3, 7):
     scene.block(x, 3, 4, NS + 'reciprocating_cylinder', to_center=inward, rod='false')
     scene.block((x + 5) // 2, 3, 4, NS + 'reciprocating_cylinder', to_center=inward, rod='true')
     for y in (2, 4):
-        scene.block(x, y, 4, NS + 'nickel_alloy_pump', facing='down', waterlogged='false')
+        scene.block(x, y, 4, NS + 'titanium_alloy_pump', facing='down', waterlogged='false')
 scene.block(5, 3, 5, NS + 'reciprocating_drive_shaft', axis='z', waterlogged='false')
 scene.block(5, 3, 6, 'create:creative_motor', facing='north')
 

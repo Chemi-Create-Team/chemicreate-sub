@@ -45,6 +45,7 @@ public final class StainlessPipeModels {
     /** Create's glass pipe layer, casing join and fluid visual, registered for the stainless variants as Create registers its own. */
     @SuppressWarnings("deprecation")
     public static void setup() {
+        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(CETransport.GLASS_PIPE.get(), RenderType.translucent());
         net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(CETransport.STAINLESS_GLASS_PIPE.get(), RenderType.cutoutMipped());
         CreateClient.CASING_CONNECTIVITY.make(CETransport.STAINLESS_ENCASED_PIPE.get(), AllSpriteShifts.COPPER_CASING,
             (state, face) -> !state.getValue(EncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(face)));
@@ -63,8 +64,8 @@ public final class StainlessPipeModels {
         Map<BakedQuad, BakedQuad> cache = new ConcurrentHashMap<>();
         var casing = new EncasedCTBehaviour(AllSpriteShifts.COPPER_CASING);
         wrap(event, CETransport.STAINLESS_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
-        wrapAlloy(event, sprites, CETransport.NICKEL_ALLOY_PIPE.get(), "nickel");
-        wrapAlloy(event, sprites, CETransport.GLASS_LINED_PIPE.get(), "glass_lined");
+        wrapAlloy(event, sprites, CETransport.TITANIUM_ALLOY_PIPE.get(), "titanium");
+        wrapAlloy(event, sprites, CETransport.GLASS_PIPE.get(), "glass");
         wrap(event, CETransport.STAINLESS_GLASS_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
         wrap(event, CETransport.STAINLESS_STRAIGHT_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
         wrap(event, CETransport.STAINLESS_ENCASED_PIPE.get(),

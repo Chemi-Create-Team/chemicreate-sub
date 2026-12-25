@@ -12,6 +12,7 @@ public final class ThermalStreams {
         /** Each hot state of a process stream with the fluid it cools to. */
         static final java.util.Map<FluidForm,Fluid> COOLED=java.util.Map.of(
             FluidForm.HOT_NITRIC_OXIDE_MIXTURE,CEProcessFluids.COLD_NITRIC_OXIDE_MIXTURE.get(),
+            FluidForm.HOT_TITANIUM_CHLORIDE_STREAM,CEProcessFluids.COOLED_TITANIUM_CHLORIDE_STREAM.get(),
             FluidForm.HOT_OLEFINS,CEProcessFluids.COOLED_OLEFINS.get(),
             FluidForm.HOT_HYDROTREATER_EFFLUENT,CEProcessFluids.COOLED_HYDROTREATER_EFFLUENT.get(),
             FluidForm.HOT_HYDROCRACKER_EFFLUENT,CEProcessFluids.COOLED_HYDROCRACKER_EFFLUENT.get());
@@ -29,7 +30,12 @@ public final class ThermalStreams {
     }
     public static Conversion cooling(FluidStack stack){
         if(stack.isEmpty())return null;
-        for(var pair:Aliases.COOLED.entrySet())if(pair.getKey().matches(stack))return new Conversion(1,pair.getValue(),1);
+        for (var pair : Aliases.COOLED.entrySet()) {
+            if (!pair.getKey().matches(stack)) continue;
+            if (pair.getKey() == FluidForm.HOT_TITANIUM_CHLORIDE_STREAM)
+                return new Conversion(PhaseChange.ratio(stack), pair.getValue(), 1);
+            return new Conversion(1, pair.getValue(), 1);
+        }
         if(FluidForm.HOT_REACTOR_COOLANT.matches(stack))return new Conversion(1,FluidForm.WARM_WATER,1);
         if(FluidForm.PRESSURISED_WATER.matches(stack))return new Conversion(1,FluidForm.WARM_WATER,1);
         for(var coolant:Aliases.LIQUID_COOLANTS)if(coolant.warmed().matches(stack))return new Conversion(1,coolant.cooled(),1);

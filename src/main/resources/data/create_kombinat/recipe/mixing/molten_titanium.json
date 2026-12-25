@@ -1,0 +1,15 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_kombinat:sponge_titanium"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:molten_titanium",
+      "amount": 100
+    }
+  ],
+  "heat_requirement": "superheated"
+}

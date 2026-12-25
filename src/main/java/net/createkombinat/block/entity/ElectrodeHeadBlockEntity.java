@@ -35,7 +35,7 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
     public final ItemStackHandler electrodes = new ItemStackHandler(3) {
         @Override public int getSlotLimit(int slot) { return slot == 2 ? 64 : ElectrolysisProcess.PLATES_PER_HEAD; }
         @Override public boolean isItemValid(int slot, ItemStack stack) {
-            return stack.is((slot == 0 ? CEElectrolysis.ELECTRODE_PLATE : slot == 1 ? CEElectrolysis.NICKEL_ELECTRODE_PLATE : CEItems.ASBESTOS).get());
+            return stack.is((slot == 0 ? CEElectrolysis.ELECTRODE_PLATE : slot == 1 ? CEElectrolysis.STAINLESS_ELECTRODE_PLATE : CEItems.ASBESTOS).get());
         }
         @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             if (slot < 2 && plates() + stack.getCount() > ElectrolysisProcess.PLATES_PER_HEAD) {
@@ -58,7 +58,7 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }
 
     public int plates() { return electrodes.getStackInSlot(0).getCount() + electrodes.getStackInSlot(1).getCount(); }
-    public int nickel() { return electrodes.getStackInSlot(1).getCount(); }
+    public int stainless() { return electrodes.getStackInSlot(1).getCount(); }
     public boolean lowered() { return position >= 1; }
     public boolean raised() { return position <= 0; }
     /** On its way down after START. */
@@ -101,7 +101,7 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
     }
 
     public ItemInteractionResult use(ItemStack stack, Player player) {
-        int slot = stack.is(CEElectrolysis.ELECTRODE_PLATE.get()) ? 0 : stack.is(CEElectrolysis.NICKEL_ELECTRODE_PLATE.get()) ? 1 : stack.is(CEItems.ASBESTOS.get()) ? 2 : -1;
+        int slot = stack.is(CEElectrolysis.ELECTRODE_PLATE.get()) ? 0 : stack.is(CEElectrolysis.STAINLESS_ELECTRODE_PLATE.get()) ? 1 : stack.is(CEItems.ASBESTOS.get()) ? 2 : -1;
         if (slot < 0 && !stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (stack.isEmpty() && !player.isShiftKeyDown() && (lower || products.getStackInSlot(0).isEmpty())) {
             if (!level.isClientSide) {

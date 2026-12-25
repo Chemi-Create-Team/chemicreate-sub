@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:sponge_titanium"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.hunter"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.hunter.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/pure_tetrachloride",
+  "criteria": {
+    "sponge_titanium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:sponge_titanium"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sponge_titanium"
+    ]
+  ]
+}

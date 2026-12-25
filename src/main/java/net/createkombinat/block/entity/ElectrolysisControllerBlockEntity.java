@@ -36,7 +36,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     private CompoundTag lastClientState;
     private boolean electrodeInventoryDirty = true, cachedIntact;
     private long checkedAt = Long.MIN_VALUE;
-    private int limit = 100, running, plates, nickel;
+    private int limit = 100, running, plates, stainless;
     private int cathodeRate, anodeRate, sodaRate, metalRate, recoveredAcidRate;
     private double joules, watts, volts, amps, consumed;
     private int localRunning;
@@ -140,7 +140,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         if (electrodeInventoryDirty) {
             int before = plates;
             plates = heads.stream().mapToInt(ElectrodeHeadBlockEntity::plates).sum();
-            nickel = heads.stream().mapToInt(ElectrodeHeadBlockEntity::nickel).sum();
+            stainless = heads.stream().mapToInt(ElectrodeHeadBlockEntity::stainless).sum();
             electrodeInventoryDirty = false;
             if (plates != before) for (var at : structure.controls()) level.updateNeighbourForOutputSignal(at, getBlockState().getBlock());
         }
@@ -155,7 +155,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     }
 
     private double cycleWork(ElectrolysisProcess recipe, int cycles, ElectrodeHeadBlockEntity head) {
-        double base = ElectrolysisProcess.work(recipe, cycles, head.nickel());
+        double base = ElectrolysisProcess.work(recipe, cycles, head.stainless());
         if (recipe == null || !recipe.electrowinning() || cycles <= 0) return base;
         int remaining = cycles * recipe.input();long suspended = 0;
         for (var cell : cells) {
@@ -170,8 +170,13 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
 
     private int maximum(ElectrolysisProcess recipe, ElectrodeHeadBlockEntity head) {
         if (recipe == null) { status = "feed";return 0; }
-        int feed = cells.stream().mapToInt(cell -> cell.tanks.getFirst().getFluid().is(recipe.feed()) ? cell.tanks.getFirst().getFluidAmount() : 0).sum();
+        int feed = cells.stream().mapToInt(cell -> recipe.accepts(cell.tanks.getFirst().getFluid()) ? cell.tanks.getFirst().getFluidAmount() : 0).sum();
+        if (recipe.moltenSalt()) {
+            if (head.stainless() == 0) { status = "stainless";return 0; }
+            if (feed == 0) { status = "molten_heat";return 0; }
+        }
         int setpoint = (head.plates() * limit + 99) / 100;
+        if (recipe.moltenSalt()) setpoint = Math.min(setpoint, head.stainless());
         int cycles = Math.min(setpoint, feed / recipe.input());
         if (cycles == 0) { status = "feed";return 0; }
         int low = 0, high = cycles;
@@ -201,7 +206,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         var owner = master();
         if (owner == null || !owner.ready() || !(this instanceof ElectrodeHeadBlockEntity head) || !head.lowered() || head.plates() == 0) return 0;
         int cycles = owner.maximum(owner.process(), head);
-        double work = Math.min(ElectrolysisProcess.BUFFER_JOULES / 2, ElectrolysisProcess.work(Math.min(cycles, head.plates() * owner.limit / 100d), head.nickel()));
+        double work = Math.min(ElectrolysisProcess.BUFFER_JOULES / 2, ElectrolysisProcess.work(Math.min(cycles, head.plates() * owner.limit / 100d), head.stainless()));
         work = Math.min(work, ElectrolysisProcess.BUFFER_JOULES - joules);
         return work > 1e-9 ? 400 * 400 / (work * 20) : 0;
     }
@@ -279,7 +284,19 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         int input = cycles * recipe.input(), soda = cycles * recipe.soda();
         if (recipe.soda() > 0) soda += membrane(input, true, head);
         int left = input;
-        for (var cell : cells) if (cell.tanks.getFirst().getFluid().is(recipe.feed())) left -= cell.tanks.getFirst().drain(left, EXECUTE).getAmount();
+        for (var cell : cells) {
+            if (left <= 0) break;
+            var tank = cell.tanks.getFirst();
+            if (!recipe.accepts(tank.getFluid())) continue;
+            var drained = tank.drain(left, EXECUTE);
+            left -= drained.getAmount();
+            if (recipe.moltenSalt() && !drained.isEmpty()) {
+                net.createkombinat.event.FacilityAchievements.nearbyProcess(level, worldPosition, "sodium");
+                var data = drained.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                if (data != null && data.copyTag().getBoolean(ReductionFurnaceBlockEntity.RECOVERED_SALT))
+                    net.createkombinat.event.FacilityAchievements.nearbyProcess(level, worldPosition, "closed_loop");
+            }
+        }
         if (recipe.electrowinning()) {
             metalProducts(recipe, cycles, true, head);fill(3, new FluidStack(recipe.recovered(), cycles * recipe.recoveredAmount()), true);
         } else {
@@ -344,7 +361,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         tag.putBoolean("PositiveAtZero", positiveAtZero);
         tag.putBoolean("Enabled", enabled);tag.putInt("Limit", limit);tag.putDouble("HeadJoules", joules);tag.putDouble("Consumed", consumed);
         if (!clientPacket) return;
-        tag.putInt("LocalRunning", localRunning);tag.putString("Status", status);tag.putInt("Running", running);tag.putInt("Plates", plates);tag.putInt("Nickel", nickel);
+        tag.putInt("LocalRunning", localRunning);tag.putString("Status", status);tag.putInt("Running", running);tag.putInt("Plates", plates);tag.putInt("Stainless", stainless);
         tag.putDouble("Watts", watts);tag.putDouble("Volts", volts);tag.putDouble("Amps", amps);
         tag.putInt("CathodeRate", cathodeRate);tag.putInt("AnodeRate", anodeRate);tag.putInt("SodaRate", sodaRate);tag.putInt("MetalRate", metalRate);tag.putInt("RecoveredAcidRate", recoveredAcidRate);
         if (formed()) { tag.putInt("Length", structure.length());tag.putLong("Minimum", structure.minimum().asLong()); }
@@ -360,7 +377,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         joules = Double.isFinite(saved) ? Math.clamp(saved, 0, ElectrolysisProcess.BUFFER_JOULES) : 0;
         consumed = Double.isFinite(total) ? Math.max(0, total) : 0;
         if (!clientPacket) { structure = null;cells = List.of();heads = List.of();return; }
-        localRunning = tag.getInt("LocalRunning");status = tag.getString("Status");running = tag.getInt("Running");plates = tag.getInt("Plates");nickel = tag.getInt("Nickel");
+        localRunning = tag.getInt("LocalRunning");status = tag.getString("Status");running = tag.getInt("Running");plates = tag.getInt("Plates");stainless = tag.getInt("Stainless");
         watts = tag.getDouble("Watts");volts = tag.getDouble("Volts");amps = tag.getDouble("Amps");
         cathodeRate = tag.getInt("CathodeRate");anodeRate = tag.getInt("AnodeRate");sodaRate = tag.getInt("SodaRate");metalRate = tag.getInt("MetalRate");recoveredAcidRate = tag.getInt("RecoveredAcidRate");
         if (tag.contains("Length")) {
@@ -381,9 +398,9 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     public void ponderVisual(boolean complete) {
         validate();enabled = true;
         plates = heads.stream().mapToInt(ElectrodeHeadBlockEntity::plates).sum();
-        nickel = heads.stream().mapToInt(ElectrodeHeadBlockEntity::nickel).sum();
+        stainless = heads.stream().mapToInt(ElectrodeHeadBlockEntity::stainless).sum();
         var recipe = process();
-        running = complete ? 0 : (int) (plates * limit / 100d);watts = complete || recipe == null ? 0 : ElectrolysisProcess.work(plates * limit / 100d, nickel) * 20;volts = complete ? 0 : 400;amps = complete ? 0 : watts / 400;
+        running = complete ? 0 : (int) (plates * limit / 100d);watts = complete || recipe == null ? 0 : ElectrolysisProcess.work(plates * limit / 100d, stainless) * 20;volts = complete ? 0 : 400;amps = complete ? 0 : watts / 400;
         cathodeRate = recipe == null ? 0 : running * recipe.cathodeAmount();anodeRate = recipe != null && recipe.anodeGas() && !recipe.electrowinning() ? running : 0;sodaRate = recipe == null ? 0 : running * recipe.soda();metalRate = recipe == null ? 0 : running * recipe.metalAmount();recoveredAcidRate = recipe == null ? 0 : running * recipe.recoveredAmount();
         for (var head : heads) ((ElectrolysisControllerBlockEntity) head).localRunning = complete ? 0 : head.plates();
         status = complete ? "idle" : "running";

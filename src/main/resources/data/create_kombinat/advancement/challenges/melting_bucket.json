@@ -24,6 +24,7 @@
           {
             "items": [
               "create_kombinat:molten_sodium_bucket",
+              "create_kombinat:molten_titanium_bucket",
               "create_kombinat:molten_salt_bucket"
             ]
           }

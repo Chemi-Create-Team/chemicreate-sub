@@ -23,14 +23,14 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
             this(part(prefix+"core"),part(prefix+"collar"),part(prefix+"arm"),part(prefix+"flange"),part(prefix+"link"));
         }
     }
-    private static final Parts STEEL = new Parts(""), NICKEL = new Parts("nickel_"), LINED = new Parts("glass_lined_");
+    private static final Parts STEEL = new Parts(""), TITANIUM = new Parts("titanium_"), GLASS = new Parts("glass_");
     private static final PartialModel PUMP = part("pump");
 
     private static Parts parts(NarrowBE be, int i) {
         return switch (be.material(i)) {
             case STEEL -> STEEL;
-            case NICKEL -> NICKEL;
-            case LINED -> LINED;
+            case TITANIUM -> TITANIUM;
+            case GLASS -> GLASS;
         };
     }
 
@@ -111,9 +111,9 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
 
     @Override protected void renderSafe(NarrowBE be, float partial, PoseStack ms, MultiBufferSource buffers, int light, int overlay) {
         NarrowBeltRenderer.render(be, ms, buffers, light, overlay);
-        var vc = buffers.getBuffer(RenderType.solid());
         for (int i=0;i < NarrowBE.CELLS;i++) {
             if (!be.occupied(i)) continue;
+            var vc = buffers.getBuffer(be.material(i)==NarrowMaterial.GLASS ? RenderType.translucent() : RenderType.solid());
             if (be.group(i)!=i) bridge(be,i,ms,vc,light);
             int c = be.corner(i);
             boolean pump = be.pump(i);

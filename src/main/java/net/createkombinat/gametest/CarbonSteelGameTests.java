@@ -29,17 +29,14 @@ public class CarbonSteelGameTests {
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 60)
-    public static void pentlanditeAndChromiteBecomeStainlessSteelInTheBasinAlone(GameTestHelper h) {
+    public static void ironAndChromiteBecomeStainlessSteelInTheBasinAlone(GameTestHelper h) {
         var pos = new BlockPos(4, 2, 4);h.setBlock(pos, AllBlocks.BASIN.get());h.setBlock(pos.above(2), AllBlocks.MECHANICAL_MIXER.get());
         h.runAfterDelay(5, () -> {
             var basin = (BasinBlockEntity) h.getBlockEntity(pos);
             // Each step: the recipe, its burner heat, its charge and the one product it must pay.
             record Step(String recipe, BlazeBurnerBlock.HeatLevel heat, ItemStack[] charge, Item product, int count) { }
-            Item iron = Items.IRON_INGOT, carbon = CEItems.CARBON_POWDER.get(), crushedNickel = com.simibubi.create.AllItems.CRUSHED_NICKEL.get(), oxide = item("nickel_oxide"),
-                nickel = item("nickel_ingot"), chromite = item("chromite"), ferrochrome = item("ferrochrome"), stainless = CEItems.STAINLESS_STEEL_INGOT.get();
+            Item iron = Items.IRON_INGOT, carbon = CEItems.CARBON_POWDER.get(), chromite = item("chromite"), ferrochrome = item("ferrochrome"), stainless = CEItems.STAINLESS_STEEL_INGOT.get();
             var steps = new Step[]{
-                new Step("mixing/nickel_oxide_roasted_in_air", BlazeBurnerBlock.HeatLevel.KINDLED, new ItemStack[]{new ItemStack(crushedNickel)}, oxide, 1),
-                new Step("mixing/nickel_ingot_reduced_with_carbon", BlazeBurnerBlock.HeatLevel.SEETHING, new ItemStack[]{new ItemStack(oxide), new ItemStack(carbon)}, nickel, 1),
                 new Step("mixing/ferrochrome", BlazeBurnerBlock.HeatLevel.SEETHING, new ItemStack[]{new ItemStack(chromite, 2), new ItemStack(carbon, 2)}, ferrochrome, 2)};
             for (var step : steps) {
                 h.setBlock(pos.below(), AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, step.heat()));basin.tick();
@@ -50,24 +47,18 @@ public class CarbonSteelGameTests {
                 var recipe = (MixingRecipe) h.getLevel().getRecipeManager().byKey(CreateKombinat.location(step.recipe())).orElseThrow().value();
                 h.assertTrue(BasinRecipe.apply(basin, recipe), "The basin runs " + step.recipe());
                 int made = 0;for (int slot = 0; slot < output.getSlots(); slot++) if (output.getStackInSlot(slot).is(step.product())) made += output.getStackInSlot(slot).getCount();
-                if (step.product() == oxide) {
-                    int nuggets = 0;
-                    for (int slot = 0; slot < output.getSlots(); slot++)
-                        if (output.getStackInSlot(slot).is(Items.IRON_NUGGET)) nuggets += output.getStackInSlot(slot).getCount();
-                    h.assertTrue(nuggets == 1, "Roasting crushed nickel also yields one iron nugget");
-                }
                 boolean spent = true;for (int slot = 0; slot < input.getSlots(); slot++) spent &= input.getStackInSlot(slot).isEmpty();
                 h.assertTrue(made == step.count() && spent, step.recipe() + " spends its whole charge for " + step.count() + " " + step.product());
             }
             var input = basin.getInputInventory();
             for (int slot = 0; slot < input.getSlots(); slot++) input.extractItem(slot, 64, false);
-            ItemStack[] charge = {new ItemStack(iron, 6), new ItemStack(ferrochrome, 2), new ItemStack(nickel)};
+            ItemStack[] charge = {new ItemStack(iron, 6), new ItemStack(ferrochrome, 2)};
             for (int slot = 0; slot < charge.length; slot++) input.insertItem(slot, charge[slot], false);
             var alloy = (MixingRecipe) h.getLevel().getRecipeManager().byKey(CreateKombinat.location("mixing/stainless_steel_from_ferrochrome")).orElseThrow().value();
             h.assertTrue(BasinRecipe.apply(basin, alloy), "The basin melts stainless steel");
             var output = basin.getOutputInventory();int made = 0;
             for (int slot = 0; slot < output.getSlots(); slot++) if (output.getStackInSlot(slot).is(stainless)) made += output.getStackInSlot(slot).getCount();
-            h.assertTrue(made == 6, "Nine ingots of charge make six stainless steel ingots: " + made);
+            h.assertTrue(made == 6, "Eight ingots of charge make six stainless steel ingots: " + made);
             h.succeed();
         });
     }

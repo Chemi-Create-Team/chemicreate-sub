@@ -50,6 +50,11 @@ public final class CEProcessFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LEADED_GASOLINE = stream("leaded_gasoline", 0xFFF0A59A);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ETHYL_CHLORIDE = stream("ethyl_chloride", 0xAAE6EEF0);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> TETRAETHYL_LEAD = stream("tetraethyl_lead", 0xFFE8DE8A, 1650);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COOLED_TITANIUM_CHLORIDE_STREAM = stream("cooled_titanium_chloride_stream", 0xFFD9AD66, 1290);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CRUDE_TITANIUM_TETRACHLORIDE = stream("crude_titanium_tetrachloride", 0xFFBE8637, 1680);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> TITANIUM_TETRACHLORIDE = stream("titanium_tetrachloride", 0xFFF1E9CB, 1730);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> TITANIUM_CHLORIDE_RESIDUE = stream("titanium_chloride_residue", 0xFF70503D, 1800);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CHLORINATION_OFFGAS = stream("chlorination_offgas", 0xCCA1A76B, 1000);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> MOLTEN_SALT = stream("molten_salt", 0xFFF4E6C8, 1550);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> MOLTEN_SODIUM = stream("molten_sodium", 0xFFC9CED6, 930);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LEAD_EXHAUST = stream("lead_exhaust", 0xCC7A7D80);
@@ -61,6 +66,7 @@ public final class CEProcessFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> REGENERATION_EXTRACT = stream("regeneration_extract", 0xFFCD5CAB);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> STRENGTH_EXTRACT = stream("strength_extract", 0xFF932423);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> WATER_BREATHING_EXTRACT = stream("water_breathing_extract", 0xFF2E5299);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> MOLTEN_TITANIUM = stream("molten_titanium", 0xFFFFAE65, 4110);
     private CEProcessFluids() { }
     public static void register(IEventBus bus) { TYPES.register(bus); FLUIDS.register(bus); }
     private static DeferredHolder<Fluid, BaseFlowingFluid.Source> stream(String name) {

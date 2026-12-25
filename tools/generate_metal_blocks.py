@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Stainless steel and titanium blocks: textures, models, loot, recipes, tags, their Sable mass and translations. Run from the repository root.
 
-Stainless steel is a bright, brushed plate in a darker frame with four bolts; titanium a grid of four darker blue-grey plates
-welded edge to edge. In Create: Deep Seas both are pressure hulls (compat/deepseas);
-in Sable the titanium block weighs what titanium does, about 57% of iron, and the stainless one as much as iron."""
+Titanium reuses the iron block sprite. The Sable mass follows the density of titanium."""
 import json, sys
 from PIL import Image
 sys.path.insert(0, 'tools')
@@ -30,18 +28,8 @@ def stainless(x, y):
     return shade((196, 203, 210), (6 if y % 3 == 0 else -4 if y % 5 == 0 else 0) + grain('stainless_block', x, y, 1))
 
 
-def titanium(x, y):
-    edge = x in (0, 15) or y in (0, 15)
-    seam = x in (7, 8) or y in (7, 8)
-    if edge: return shade((70, 76, 88), -6 if x == 15 or y == 15 else 0)
-    if seam: return shade((92, 98, 110) if x in (7, 8) and y in (7, 8) or (x + y) % 2 else (84, 90, 102))
-    lx, ly = x % 8, y % 8
-    light = 14 if lx == 1 or ly == 1 else -12 if lx == 6 or ly == 6 else 0
-    return shade((132, 140, 154), light + grain('titanium_block', x, y, 2))
-
-
 def textures(selected=None):
-    for name, pixel in (('stainless_steel_block', stainless), ('titanium_block', titanium)):
+    for name, pixel in (('stainless_steel_block', stainless),):
         if selected and name not in selected: continue
         im = Image.new('RGBA', (16, 16)); p = im.load()
         for y in range(16):
@@ -58,7 +46,8 @@ def tag(path, values):
 def data(selected=None):
     for name, (metal, ingot, mass, _) in BLOCKS.items():
         if selected and name not in selected: continue
-        write(A / f'models/block/{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + f'block/{name}'}})
+        texture = 'minecraft:block/iron_block' if name == 'titanium_block' else NS + f'block/{name}'
+        write(A / f'models/block/{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': texture}})
         write(A / f'blockstates/{name}.json', {'variants': {'': {'model': NS + f'block/{name}'}}})
         write(A / f'models/item/{name}.json', {'parent': NS + f'block/{name}'})
         write(D / f'loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + name}],
