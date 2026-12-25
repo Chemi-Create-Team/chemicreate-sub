@@ -6323,7 +6323,7 @@
           3
         ],
         "key": "step_3",
-        "use": "create_kombinat:empty_lead_acid_battery"
+        "use": "create_kombinat:lead_acid_battery"
       },
       {
         "target": [

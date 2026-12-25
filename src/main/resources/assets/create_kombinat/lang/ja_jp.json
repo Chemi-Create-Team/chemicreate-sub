@@ -2007,7 +2007,7 @@
   "block.create_kombinat.lead_acid_battery": "鉛蓄電池",
   "item.create_kombinat.empty_lead_acid_battery": "未完成の鉛蓄電池",
   "create_kombinat.ponder.shared.guide.battery_bank.title": "鉛蓄電池を作る",
-  "create_kombinat.ponder.shared.guide.battery_bank.step_1": "未完成の鉛蓄電池をクラフトします。容量は1台800 kJです。",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_1": "未完成の鉛蓄電池に鉄の注液器で希硫酸を500 mB注ぐと、設置できるようになります。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2": "台座のどの辺をクリックするかで1台目の向きが決まります。赤が正極、黒が負極です。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_3": "2台目を持ち、同じ台座の上面が見えている部分を右クリックします。クリック位置で2台目の配置と極性が決まります。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_4": "鉄のタンクからステンレス製のポンプと配管で希硫酸を送ります。1台に500 mB、2台で合計1,000 mB必要です。",
@@ -3416,7 +3416,7 @@
   "create_kombinat.ponder.shared.guide.pipe_materials.step_6.lesson_pages.0": "対応範囲は液体にも気体にも適用されます。アイテムにカーソルを合わせてShiftを押すと、範囲と耐食性が見られます。",
   "create_kombinat.ponder.shared.guide.pipe_materials.step_6.lesson_pages.1": "合わない流体を流すとゴーグルに赤い⚠の警告が出て、配管にひびが入り、やがて壊れます。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_1.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.battery_bank.step_1.lesson_pages.0": "未完成の鉛蓄電池をクラフトします。容量は1台800 kJです。",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_1.lesson_pages.0": "未完成の鉛蓄電池に鉄の注液器で希硫酸を500 mB注ぐと、設置できるようになります。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2.lesson_pages.count": "1",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2.lesson_pages.0": "台座のどの辺をクリックするかで1台目の向きが決まります。赤が正極、黒が負極です。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_3.lesson_pages.count": "1",
@@ -4343,5 +4343,6 @@
   "create_kombinat.ponder.shared.guide.manufacturing_sulfuric_acid.step_10.action.lesson_pages.1": "亜硫酸を電気分解します。陰極側の上の細管から水素、鉢の下半分から硫酸を回収します。",
   "create_kombinat.ponder.shared.transfer.product.lesson_pages.0": "取り出すもの：%s",
   "create_kombinat.ponder.shared.transfer.product.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.manufacturing_hydrogen.step_1.lesson_pages.1": "各鉢に電極ヘッドを載せて極板を入れます。各電極ヘッド上面の2端子に配線します。"
+  "create_kombinat.ponder.shared.guide.manufacturing_hydrogen.step_1.lesson_pages.1": "各鉢に電極ヘッドを載せて極板を入れます。各電極ヘッド上面の2端子に配線します。",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_5.lesson_pages.1": "手で注ぐ場合は空の1台に希硫酸の瓶を2本、空の2台にはバケツ1杯を使います。クラフト直後なら鉄の注液器でも充填できます。"
 }

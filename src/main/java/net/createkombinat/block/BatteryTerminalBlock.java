@@ -133,7 +133,7 @@ public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDev
                 continue;
             }
             for (int i = 0; i < bank.cellCount(); i++) {
-                ItemStack cell = new ItemStack(bank.electrolyte(i).isEmpty() ? CEBattery.EMPTY_LEAD_ACID_BATTERY.get() : CEBattery.LEAD_ACID_TERMINAL.get().asItem(), drop.getCount());
+                ItemStack cell = drop.copy();
                 BlockItem.setBlockEntityData(cell, bank.getType(), bank.saveCell(i));
                 result.add(cell);
             }

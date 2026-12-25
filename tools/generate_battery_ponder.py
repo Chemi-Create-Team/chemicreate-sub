@@ -22,7 +22,7 @@ s.save(ID)
 
 TEXTS = {
     'title': ('Lead-acid battery banks', '鉛蓄電池を作る', '搭建铅酸蓄电池组'),
-    'step_1': ('Craft an unfinished lead-acid battery. Each battery stores 800 kJ.', '未完成の鉛蓄電池をクラフトします。容量は1台800 kJです。', '合成未完成的铅酸蓄电池。每台可储存800 kJ。'),
+    'step_1': ('Fill an unfinished lead-acid battery with 500 mB of dilute sulfuric acid using an iron spout before placement.', '未完成の鉛蓄電池に鉄の注液器で希硫酸を500 mB注ぐと、設置できるようになります。', '用铁制注液器向未完成的铅酸蓄电池注入500 mB稀硫酸后即可放置。'),
     'step_2': ('Click near an edge of the support to orient the first battery. Red marks positive and black marks negative.',
         '台座のどの辺をクリックするかで1台目の向きが決まります。赤が正極、黒が負極です。',
         '点击底座不同的边来确定第一个蓄电池的方向。红色是正极，黑色是负极。'),
@@ -32,9 +32,7 @@ TEXTS = {
     'step_4': ('Pump dilute sulfuric acid from the iron tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.',
         '鉄のタンクからステンレス製のポンプと配管で希硫酸を送ります。1台に500 mB、2台で合計1,000 mB必要です。',
         '用不锈钢泵和管道从铁罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。'),
-    'step_5': ('Use two 250 mB bottles of dilute sulfuric acid on one empty battery or a full bucket on two. A Create spout can fill a freshly crafted battery before placement.',
-        '手で注ぐ場合は空の1台に希硫酸の瓶を2本、空の2台にはバケツ1杯を使います。クラフト直後なら注液機でも充填できます。',
-        '一个空电池可用两瓶稀硫酸，两个空电池可用一整桶。刚合成的电池还可用注液器注液。'),
+    'step_5': ('Use two 250 mB bottles of dilute sulfuric acid on one empty battery or a full bucket on two. An iron spout can fill a freshly crafted battery before placement.', '手で注ぐ場合は空の1台に希硫酸の瓶を2本、空の2台にはバケツ1杯を使います。クラフト直後なら鉄の注液器でも充填できます。', '一个空电池可用两瓶稀硫酸，两个空电池可用一整桶。刚合成的电池还可用铁制注液器注液。'),
     'step_6': ('For series wiring, connect the black post of one battery to the red post of the other with a CEE wire. Use the remaining posts for the circuit.',
         '直列接続では、片方の黒い端子ともう片方の赤い端子をCEEの電線でつなぎます。残る2本を外部回路につなぎます。',
         '串联时，用CEE电线将一个蓄电池的黑色端子连接到另一个的红色端子。其余两个端子接外部电路。'),
@@ -46,7 +44,7 @@ TEXTS = {
 STEPS = [
     ([2, 1, 3], {'item': NS + 'empty_lead_acid_battery'}),
     ([2, 1, 3], {'reveal': [2, 1, 3, 2, 1, 3]}),
-    ([2, 1, 3], {'use': NS + 'empty_lead_acid_battery'}),
+    ([2, 1, 3], {'use': NS + 'lead_acid_battery'}),
     ([4, 1, 3], {'reveal': [3, 1, 2, 5, 1, 3]}),
     ([2, 1, 3], {'item': NS + 'dilute_sulfuric_acid_bucket'}),
     ([2, 1, 3], {'use': 'electroenergetics:copper_wire_spool'}),

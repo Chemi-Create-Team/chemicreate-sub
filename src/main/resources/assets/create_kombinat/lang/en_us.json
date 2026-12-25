@@ -2007,7 +2007,7 @@
   "block.create_kombinat.lead_acid_battery": "Lead-Acid Battery",
   "item.create_kombinat.empty_lead_acid_battery": "Unfinished Lead-Acid Battery",
   "create_kombinat.ponder.shared.guide.battery_bank.title": "Lead-acid battery banks",
-  "create_kombinat.ponder.shared.guide.battery_bank.step_1": "Craft an unfinished lead-acid battery. Each battery stores 800 kJ.",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_1": "Fill an unfinished lead-acid battery with 500 mB of dilute sulfuric acid using an iron spout before placement.",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2": "Click near an edge of the support to orient the first battery. Red marks positive and black marks negative.",
   "create_kombinat.ponder.shared.guide.battery_bank.step_3": "Right-click the exposed top of the same support with a second battery. The click position sets its side and polarity.",
   "create_kombinat.ponder.shared.guide.battery_bank.step_4": "Pump dilute sulfuric acid from the iron tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.",
@@ -3581,7 +3581,7 @@
   "create_kombinat.ponder.shared.guide.pipe_materials.step_6.lesson_pages.1": "Hold Shift over the item to see its ranges and the corrosion it resists.",
   "create_kombinat.ponder.shared.guide.pipe_materials.step_6.lesson_pages.2": "A pipe carrying a fluid it is not rated for shows a red ⚠ warning through goggles, cracks and then bursts.",
   "create_kombinat.ponder.shared.guide.battery_bank.step_1.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.battery_bank.step_1.lesson_pages.0": "Craft an unfinished lead-acid battery. Each battery stores 800 kJ.",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_1.lesson_pages.0": "Fill an unfinished lead-acid battery with 500 mB of dilute sulfuric acid using an iron spout before placement.",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2.lesson_pages.count": "2",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2.lesson_pages.0": "Click near an edge of the support to orient the first battery.",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2.lesson_pages.1": "Red marks positive and black marks negative.",
@@ -3591,8 +3591,8 @@
   "create_kombinat.ponder.shared.guide.battery_bank.step_4.lesson_pages.count": "2",
   "create_kombinat.ponder.shared.guide.battery_bank.step_4.lesson_pages.0": "Pump dilute sulfuric acid from the iron tank through stainless steel pipes.",
   "create_kombinat.ponder.shared.guide.battery_bank.step_4.lesson_pages.1": "Supply 500 mB per battery, or 1,000 mB for two.",
-  "create_kombinat.ponder.shared.guide.battery_bank.step_5.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.battery_bank.step_5.lesson_pages.0": "Use two 250 mB bottles of dilute sulfuric acid on one empty battery or a full bucket on two. An iron spout can fill a freshly crafted battery before placement.",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_5.lesson_pages.count": "2",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_5.lesson_pages.0": "Use two 250 mB bottles of dilute sulfuric acid on one empty battery or a full bucket on two.",
   "create_kombinat.ponder.shared.forced_draft_cooler.slice.lesson_pages.count": "2",
   "create_kombinat.ponder.shared.forced_draft_cooler.slice.lesson_pages.0": "Clear three blocks across and four high for each section.",
   "create_kombinat.ponder.shared.forced_draft_cooler.slice.lesson_pages.1": "Place its kit at the bottom centre.",
@@ -4340,5 +4340,6 @@
   "create_kombinat.ponder.shared.guide.manufacturing_sulfuric_acid.step_10.action.lesson_pages.1": "Collect hydrogen through the upper cathode pipe and sulfuric acid below.",
   "create_kombinat.ponder.shared.transfer.product.lesson_pages.0": "Collect %s",
   "create_kombinat.ponder.shared.transfer.product.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.manufacturing_hydrogen.step_1.lesson_pages.1": "Wire both terminals on each electrode head."
+  "create_kombinat.ponder.shared.guide.manufacturing_hydrogen.step_1.lesson_pages.1": "Wire both terminals on each electrode head.",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_5.lesson_pages.1": "An iron spout can fill a freshly crafted battery before placement."
 }

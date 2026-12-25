@@ -2006,7 +2006,7 @@
   "block.create_kombinat.lead_acid_battery": "铅酸蓄电池",
   "item.create_kombinat.empty_lead_acid_battery": "未完成的铅酸蓄电池",
   "create_kombinat.ponder.shared.guide.battery_bank.title": "搭建铅酸蓄电池组",
-  "create_kombinat.ponder.shared.guide.battery_bank.step_1": "合成未完成的铅酸蓄电池。每台可储存800 kJ。",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_1": "用铁制注液器向未完成的铅酸蓄电池注入500 mB稀硫酸后即可放置。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2": "点击底座不同的边来确定第一个蓄电池的方向。红色是正极，黑色是负极。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_3": "手持第二个蓄电池，右击同一底座露出的顶面。点击位置决定第二个蓄电池的位置和极性。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_4": "用不锈钢泵和管道从铁罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。",
@@ -3390,7 +3390,7 @@
   "create_kombinat.ponder.shared.guide.pipe_materials.step_6.lesson_pages.0": "额定范围同样适用于气体。在物品上按住 Shift 可查看额定范围与耐腐蚀性。",
   "create_kombinat.ponder.shared.guide.pipe_materials.step_6.lesson_pages.1": "输送不符合额定的流体时，护目镜会显示红色⚠警告，管道会开裂并最终破裂。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_1.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.battery_bank.step_1.lesson_pages.0": "合成未完成的铅酸蓄电池。每台可储存800 kJ。",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_1.lesson_pages.0": "用铁制注液器向未完成的铅酸蓄电池注入500 mB稀硫酸后即可放置。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2.lesson_pages.count": "1",
   "create_kombinat.ponder.shared.guide.battery_bank.step_2.lesson_pages.0": "点击底座不同的边来确定第一个蓄电池的方向。红色是正极，黑色是负极。",
   "create_kombinat.ponder.shared.guide.battery_bank.step_3.lesson_pages.count": "1",
@@ -4337,5 +4337,6 @@
   "create_kombinat.ponder.shared.guide.manufacturing_hydrogen.step_2.action.lesson_pages.1": "从盆的任意面注水，空手右击电极头。将两个端子接到电源上。",
   "create_kombinat.ponder.shared.transfer.product.lesson_pages.0": "取出：%s",
   "create_kombinat.ponder.shared.transfer.product.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.manufacturing_hydrogen.step_1.lesson_pages.1": "每个盆上放吊架并装入极板，再给每个电极吊架顶部两端子接线。"
+  "create_kombinat.ponder.shared.guide.manufacturing_hydrogen.step_1.lesson_pages.1": "每个盆上放吊架并装入极板，再给每个电极吊架顶部两端子接线。",
+  "create_kombinat.ponder.shared.guide.battery_bank.step_5.lesson_pages.1": "一个空电池可用两瓶稀硫酸，两个空电池可用一整桶。刚合成的电池还可用铁制注液器注液。"
 }

@@ -3,7 +3,6 @@ package net.createkombinat.item;
 import com.george_vi.electroenergetics.content.accumulator.AccumulatorBlock;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
-import java.util.Map;
 import net.createkombinat.block.BatteryChemistry;
 import net.createkombinat.block.BatteryTerminalBlock;
 import net.createkombinat.block.entity.BatteryTerminalBlockEntity;
@@ -16,7 +15,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -29,25 +27,14 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public class BatteryBlockItem extends BlockItem {
-    private final boolean filled;
-
-    public BatteryBlockItem(BatteryTerminalBlock block, Properties properties, boolean filled) {
+    public BatteryBlockItem(BatteryTerminalBlock block, Properties properties) {
         super(block, properties);
-        this.filled = filled;
-    }
-
-    @Override public void registerBlocks(Map<Block, Item> map, Item item) {
-        if (filled) super.registerBlocks(map, item);
-    }
-
-    @Override public String getDescriptionId() {
-        return filled ? super.getDescriptionId() : "item.create_kombinat.empty_lead_acid_battery";
     }
 
     private void load(BatteryTerminalBlockEntity bank, int index, ItemStack stack) {
         var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         bank.loadCell(index, data == null ? new CompoundTag() : data.copyTag());
-        if (data == null && filled) {
+        if (data == null) {
             var chemistry = ((BatteryTerminalBlock) getBlock()).chemistry();
             bank.electrolyte(index).fill(new FluidStack(chemistry.electrolyte(), BatteryChemistry.ELECTROLYTE_PER_BANK), FluidAction.EXECUTE);
         }
