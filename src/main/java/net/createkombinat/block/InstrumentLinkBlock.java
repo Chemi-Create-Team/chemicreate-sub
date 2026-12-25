@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -37,7 +38,11 @@ public class InstrumentLinkBlock extends WrenchableDirectionalBlock implements I
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { super.createBlockStateDefinition(builder.add(LINKED)); }
-    private static final VoxelShape CASE = Block.box(1,1,11,15,15,16);
+    private static final VoxelShape CASE = Shapes.or(
+        Block.box(2,2,15,14,14,16),
+        Block.box(1,1,12,15,15,15),
+        Block.box(5,8,10,11,12,12),
+        Block.box(3,12,10.75,13,22,11.25));
     private static final net.createmod.catnip.math.VoxelShaper SHAPE =
         net.createmod.catnip.math.VoxelShaper.forDirectional(CASE, Direction.NORTH);
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {

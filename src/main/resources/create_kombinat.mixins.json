@@ -46,6 +46,7 @@
     "CreativeTankMixtureMixin"
   ],
   "client": [
+    "ColumnPlacementHitMixin",
     "CoolingTowerRainMixin",
     "IronSpoutRendererMixin",
     "TankLayerRendererMixin",

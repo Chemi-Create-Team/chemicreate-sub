@@ -112,6 +112,42 @@ public class ProtrudingShapePlacementGameTests {
     }
 
     @GameTest(template = "test_fractionation")
+    public static void columnShellPlacementSurvivesRebuild(GameTestHelper h) {
+        var column = CEDistillation.COLUMN.get();
+        h.setBlock(BASE, column);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var stack = new ItemStack(column, 5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        var item = (net.createkombinat.item.ColumnStoreyItem)stack.getItem();
+        var pos = h.absolutePos(BASE);
+        for (var face : Direction.Plane.HORIZONTAL) {
+            var shell = new BlockHitResult(Vec3.atCenterOf(pos).relative(face, 1.25), face, pos, false);
+            var hit = item.placementHit(h.getLevel(), shell);
+            h.assertTrue(hit.getLocation().distanceTo(Vec3.atCenterOf(pos)) <= 1 && hit.getDirection() == face,
+                "Shell click fits server packet bounds");
+            h.assertTrue(item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit)).consumesAction(), "Stack on shell");
+        }
+        h.runAfterDelay(60, () -> {
+            for (int i = 0; i < 5; i++) h.assertTrue(h.getBlockState(BASE.above(i)).is(column), "Missing storey " + i);
+            h.assertTrue(stack.getCount() == 1, "Consume one item per placement");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void wallLinkFollowsModel(GameTestHelper h) {
+        h.setBlock(BASE, Blocks.STONE);
+        for (var side : Direction.Plane.HORIZONTAL) {
+            var state = CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(net.createkombinat.block.InstrumentLinkBlock.FACING, side);
+            var shape = state.getShape(h.getLevel(), h.absolutePos(BASE.relative(side)));
+            var axis = side.getAxis();
+            double depth = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? shape.max(axis) : 1 - shape.min(axis);
+            h.assertTrue(depth == 6 / 16d && shape.max(Direction.Axis.Y) == 22 / 16d, "Socket and aerial face " + side);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
     public static void linkTracksSeparatorShell(GameTestHelper h) {
         h.setBlock(BASE, net.createkombinat.registry.CETransport.AMMONIA_SEPARATOR.get());
         var stack = new ItemStack(net.createkombinat.registry.CEHeating.INSTRUMENT_LINK.get());

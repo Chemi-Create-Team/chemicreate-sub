@@ -8,11 +8,24 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** A click on a column or its ring adds one storey above the stack. */
 public class ColumnStoreyItem extends BlockItem {
     public ColumnStoreyItem(Block block, Properties properties) { super(block, properties); }
+
+    public BlockHitResult placementHit(BlockGetter level, BlockHitResult hit) {
+        var pos = hit.getBlockPos();
+        if (!level.getBlockState(pos).is(getBlock())) return hit;
+        var center = Vec3.atCenterOf(pos);
+        var delta = hit.getLocation().subtract(center);
+        // The shell reaches 20 px from center. ServerGamePacketListenerImpl accepts only 16 px per axis.
+        if (Math.abs(delta.x) <= 1 && Math.abs(delta.z) <= 1) return hit;
+        return new BlockHitResult(center.relative(hit.getDirection(), .5), hit.getDirection(), pos, hit.isInside());
+    }
 
     @Override public InteractionResult place(BlockPlaceContext context) {
         // Resolve the tower before BlockItem checks the (possibly occupied) adjacent cell.
