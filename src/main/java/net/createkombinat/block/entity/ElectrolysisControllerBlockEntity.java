@@ -20,7 +20,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
@@ -74,7 +73,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     public int sodaRate() { return sodaRate; }
     public int metalRate() { return metalRate; }
     public int recoveredAcidRate() { return recoveredAcidRate; }
-    public int metalStored() { return heads.stream().mapToInt(head -> head.products.getStackInSlot(0).getCount()).sum(); }
+    public int metalStored() { return heads.stream().mapToInt(ElectrodeHeadBlockEntity::metalStored).sum(); }
     public double watts() { return watts; }
     public double volts() { return volts; }
     public double amps() { return amps; }
@@ -155,7 +154,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     }
 
     private double cycleWork(ElectrolysisProcess recipe, int cycles, ElectrodeHeadBlockEntity head) {
-        double base = ElectrolysisProcess.work(recipe, cycles, head.stainlessSteel());
+        double base = ElectrolysisProcess.work(recipe, cycles, recipe != null && recipe.electrowinning() ? head.cleanSteel() : head.stainlessSteel());
         if (recipe == null || !recipe.electrowinning() || cycles <= 0) return base;
         int remaining = cycles * recipe.input();long suspended = 0;
         for (var cell : cells) {
@@ -171,7 +170,8 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     private int maximum(ElectrolysisProcess recipe, ElectrodeHeadBlockEntity head) {
         if (recipe == null) { status = "feed";return 0; }
         int feed = cells.stream().mapToInt(cell -> cell.tanks.getFirst().getFluid().is(recipe.feed()) ? cell.tanks.getFirst().getFluidAmount() : 0).sum();
-        int setpoint = (head.plates() * limit + 99) / 100;
+        int setpoint = (head.activePlates(recipe) * limit + 99) / 100;
+        if (setpoint == 0) { status = "output";return 0; }
         int cycles = Math.min(setpoint, feed / recipe.input());
         if (cycles == 0) { status = "feed";return 0; }
         int low = 0, high = cycles;
@@ -194,14 +194,16 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
                 < cycles * recipe.soda() + membrane(cycles * recipe.input(), false, head));
     }
     private boolean metalProducts(ElectrolysisProcess recipe, int cycles, boolean execute, ElectrodeHeadBlockEntity head) {
-        return head.products.insertItem(0, new ItemStack(recipe.metal(), recipe.metalAmount() * cycles), !execute).isEmpty();
+        return head.deposit(recipe, cycles, execute);
     }
 
     public double resistance() {
         var owner = master();
         if (owner == null || !owner.ready() || !(this instanceof ElectrodeHeadBlockEntity head) || !head.lowered() || head.plates() == 0) return 0;
-        int cycles = owner.maximum(owner.process(), head);
-        double work = Math.min(ElectrolysisProcess.BUFFER_JOULES / 2, ElectrolysisProcess.work(Math.min(cycles, head.plates() * owner.limit / 100d), head.stainlessSteel()));
+        var recipe = owner.process();
+        int cycles = owner.maximum(recipe, head);
+        if (cycles == 0) return 0;
+        double work = Math.min(ElectrolysisProcess.BUFFER_JOULES / 2, ElectrolysisProcess.work(Math.min(cycles, head.activePlates(recipe) * owner.limit / 100d), recipe.electrowinning() ? head.cleanSteel() : head.stainlessSteel()));
         work = Math.min(work, ElectrolysisProcess.BUFFER_JOULES - joules);
         return work > 1e-9 ? 400 * 400 / (work * 20) : 0;
     }

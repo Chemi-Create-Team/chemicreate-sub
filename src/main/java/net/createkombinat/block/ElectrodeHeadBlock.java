@@ -55,6 +55,20 @@ public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockE
         FRAME, box(6, 16, 2, 10, 18, 6), box(6, 16, 10, 10, 18, 14));
 
     @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+        boolean x = state.getValue(AXIS) == Direction.Axis.X;
+        var shape = x ? X_SHAPE : Z_SHAPE;
+        if (level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head) {
+            double top = 6 - 6 * head.position(1);
+            if (top > 0) for (int i = 0; i < head.plates(); i++) {
+                double start = 2.25 + 1.5 * i;
+                shape = net.minecraft.world.phys.shapes.Shapes.or(shape, x
+                    ? box(start, 0, 3, start + 1, top, 13) : box(3, 0, start, 13, top, start + 1));
+            }
+        }
+        return shape;
+    }
+
+    @Override protected net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
         return state.getValue(AXIS) == Direction.Axis.X ? X_SHAPE : Z_SHAPE;
     }
 
@@ -142,7 +156,7 @@ public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockE
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
         if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head) {
             head.invalidateMachine();
-            ItemHelper.dropContents(level, pos, head.electrodes);ItemHelper.dropContents(level, pos, head.products);
+            ItemHelper.dropContents(level, pos, head.electrodes);ItemHelper.dropContents(level, pos, head.deposits);ItemHelper.dropContents(level, pos, head.legacy);
         }
         super.onRemove(state, level, pos, next, moving);
         IBE.onRemove(state, level, pos, next);

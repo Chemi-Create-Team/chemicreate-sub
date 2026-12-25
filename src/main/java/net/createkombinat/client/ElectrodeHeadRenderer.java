@@ -18,8 +18,8 @@ import net.minecraft.world.phys.AABB;
  * The crosshead with the rack of plates at the height the head has reached: in the head when raised, in the cell when lowered.
  */
 public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHeadBlockEntity> {
-    private static final java.util.List<PartialModel> PLATES = java.util.stream.IntStream.rangeClosed(1, 16)
-        .mapToObj(count -> PartialModel.of(CreateKombinat.location("block/electrolysis_cell/plates_" + count))).toList();
+    private static final PartialModel PLATE = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/plate"));
+    private static final PartialModel RAILS = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/rails"));
     private static final PartialModel CROSSHEAD = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/crosshead"));
     /** The crosshead model is aligned to the electrode lugs. */
     private static final float CROSSHEAD_RISE = .5f;
@@ -36,10 +36,25 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
         int plates = be.plates();
         if (plates > 0) {
             // Keep the lugs at the crosshead and the rack inside the 12 px opening above the stepped floor.
-            pose.translate(0, .25, .125);
-            pose.scale(1, .75f, .75f);
-            CachedBuffers.partial(PLATES.get(Math.min(16, plates) - 1), state).light(light).renderInto(pose, solid);
+            pose.translate(0, .25, 0);
+            pose.scale(1, .75f, 1);
+            CachedBuffers.partial(RAILS, state).light(light).renderInto(pose, solid);
+            int index = 0;
+            for (int i = 0; i < be.deposits.getSlots(); i++) {
+                var metal = net.createkombinat.registry.CEElectrolysis.Deposit.of(be.deposits.getStackInSlot(i));
+                if (metal != null) renderPlate(state, pose, solid, light, index++, metal.color);
+            }
+            while (index < plates) renderPlate(state, pose, solid, light, index++, 0xffffff);
         }
+        pose.popPose();
+    }
+
+    private static void renderPlate(net.minecraft.world.level.block.state.BlockState state, PoseStack pose,
+        com.mojang.blaze3d.vertex.VertexConsumer solid, int light, int index, int color) {
+        pose.pushPose();
+        pose.translate(0, 0, (2.25 + 1.5 * index) / 16);
+        if (index % 2 != 0) { pose.translate(1, 0, 1 / 16f);pose.mulPose(Axis.YP.rotationDegrees(180)); }
+        CachedBuffers.partial(PLATE, state).color(color).light(light).renderInto(pose, solid);
         pose.popPose();
     }
 

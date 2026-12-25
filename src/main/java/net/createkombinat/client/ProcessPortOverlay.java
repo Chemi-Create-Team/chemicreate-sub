@@ -151,6 +151,7 @@ public final class ProcessPortOverlay {
             var kind = be == null ? null : ProcessPorts.at(be, hit.getDirection());
             if (kind == Kind.HATCH) {
                 if (be instanceof ElectrodeHeadBlockEntity head) return Component.translatable(key + (!head.raised() ? "electrodes_raised"
+                    : !head.firstDeposit().isEmpty() ? "electrodes_deposit"
                     : ProcessPorts.shownItem(be, hit.getDirection()).isEmpty() ? "electrodes_insert" : "electrodes_take"));
                 if (HATCH_WITHOUT_PROMPT.stream().anyMatch(type -> type.isInstance(be))) return null;
                 if (be instanceof ReactionTowerBlockEntity part) {

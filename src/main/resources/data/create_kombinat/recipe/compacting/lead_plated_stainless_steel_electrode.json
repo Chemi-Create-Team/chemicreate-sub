@@ -1,0 +1,17 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_kombinat:lead_plated_stainless_steel_electrode"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:stainless_steel_electrode_plate"
+    },
+    {
+      "id": "create_kombinat:lead_nugget",
+      "count": 27
+    }
+  ]
+}

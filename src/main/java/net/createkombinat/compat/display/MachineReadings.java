@@ -195,7 +195,7 @@ public final class MachineReadings {
             case "electrolysis_plates" -> new Reading(control.totalPlates(), control.plateCapacity());
             case "electrolysis_limit" -> new Reading(control.limit(), 100);
             case "electrolysis_metal" -> new Reading(control.metalRate(), 0);
-            case "electrolysis_metal_storage" -> new Reading(control.metalStored(), control.cells().size() * 64);
+            case "electrolysis_metal_storage" -> new Reading(control.metalStored(), 0);
             case "electrolysis_recovered_acid" -> new Reading(control.recoveredAcidRate(), 0);
             case "electrolysis_cathode" -> new Reading(control.cathodeRate(), 256);
             case "electrolysis_anode" -> new Reading(control.anodeRate(), 128);

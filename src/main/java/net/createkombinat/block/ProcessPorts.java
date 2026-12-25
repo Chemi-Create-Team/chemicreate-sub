@@ -126,7 +126,7 @@ public final class ProcessPorts {
     public static ItemStack shownItem(BlockEntity be, Direction face) {
         if (be instanceof ReactionTowerBlockEntity part && part.hasServiceHatch()) return part.owner().topCatalyst();
         if (be instanceof ElectrodeHeadBlockEntity head && face == Direction.UP)
-            return head.electrodes.getStackInSlot(head.electrodes.getStackInSlot(0).isEmpty() ? 1 : 0);
+            return !head.firstDeposit().isEmpty() ? head.firstDeposit() : head.electrodes.getStackInSlot(head.electrodes.getStackInSlot(0).isEmpty() ? 1 : 0);
         var handler = items(be, face);
         if (handler != null) for (int slot = 0; slot < handler.getSlots(); slot++) {
             var stack = handler.getStackInSlot(slot);

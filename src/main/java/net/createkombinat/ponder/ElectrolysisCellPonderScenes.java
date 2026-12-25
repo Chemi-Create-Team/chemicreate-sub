@@ -61,7 +61,7 @@ public final class ElectrolysisCellPonderScenes {
         if (!compact) scene.overlay().showControls(util.vector().topOf(HEAD), Pointing.DOWN, 55)
             .rightClick().withItem(CEElectrolysis.ELECTRODE_PLATE.toStack());
         scene.world().modifyBlockEntity(HEAD, ElectrodeHeadBlockEntity.class,
-            be -> be.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(4), false));
+            be -> be.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(copper ? 1 : 4), false));
         if (!compact) caption(scene, HEAD, "plates");
         scene.world().showSection(util.select().position(TANK), Direction.DOWN);
         var feed = copper ? net.createkombinat.registry.CEMetals.COPPER_SULFATE_SOLUTION.get() : CEChlorAlkali.BRINE.get();

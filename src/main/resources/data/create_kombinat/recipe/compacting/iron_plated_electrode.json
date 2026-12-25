@@ -1,0 +1,17 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_kombinat:iron_plated_electrode"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:asbestos_wrapped_electrode"
+    },
+    {
+      "id": "minecraft:iron_nugget",
+      "count": 27
+    }
+  ]
+}

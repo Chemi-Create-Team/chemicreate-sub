@@ -56,10 +56,10 @@ public class OreLeachingGameTests {
         h.succeed();
     }
     @GameTest(template = "test_wet_processing")
-    public static void ironCopperAndZincYieldIngotsAfterLeachingAndClarification(GameTestHelper h) {
+    public static void ironCopperAndZincPlateElectrodesAfterLeachingAndClarification(GameTestHelper h) {
         var level = h.getLevel();
         var electro = ElectrolysisCellGameTests.assemble(level, h.absolutePos(new BlockPos(24, 2, 4)), 1, Direction.NORTH);
-        ElectrolysisCellGameTests.load(electro, 1);electro.setRunning(true);ElectrolysisCellGameTests.lower(electro);
+        ElectrolysisCellGameTests.load(electro, 3);electro.setRunning(true);ElectrolysisCellGameTests.lower(electro);
         var leach = ReactorGameTests.assemble(level, h.absolutePos(new BlockPos(4,2,4)), ReactorModule.STIRRED, 2);
         var clarifier = WetProcessingGameTests.assemble(h, new BlockPos(15, 4, 12), 7, 4, Direction.SOUTH);
         ReactorGameTests.speed(leach,64);ReactorGameTests.heat(leach,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);clarifier.setSpeed(2);
@@ -83,8 +83,11 @@ public class OreLeachingGameTests {
             clarifier.itemPort(net.createkombinat.block.WetProcessStructure.Role.UNDERFLOW).extractItem(1, 64, false);
             h.assertTrue(ElectrolysisCellGameTests.feed(electro, solution) == 3000, "Clear overflow goes to electrolysis");
             electro.dropCharge();double before = electro.consumed();ElectrolysisCellGameTests.run(electro, 1600, 400);
-            h.assertTrue(electro.metalStored() == 9 && electro.stored(0) == 0 && electro.stored(3) == 750 && Math.abs(electro.consumed() - before - 60000) < .001, metal + " three ores yield nine ingots, recycle 750 mB acid and use 60 kJ");
-            for (var head : electro.heads()) head.products.setStackInSlot(0, ItemStack.EMPTY);
+            h.assertTrue(electro.metalStored() == 9 && electro.stored(0) == 0 && electro.stored(3) == 750 && Math.abs(electro.consumed() - before - 60000) < .001, metal + " three ores deposit nine ingots worth of metal, recycle 750 mB acid and use 60 kJ");
+            electro.setRunning(false);ElectrolysisCellGameTests.lower(electro);
+            var head = electro.heads().getFirst();
+            for (int i = 0; i < 3; i++) h.assertTrue(!head.takeDeposit(false).isEmpty(), "Each batch coats a separate plate");
+            ElectrolysisCellGameTests.load(electro, 3);electro.setRunning(true);ElectrolysisCellGameTests.lower(electro);
             for (var cell : electro.cells()) cell.tanks.get(3).drain(8000, EXECUTE);
         }
         h.succeed();
@@ -95,34 +98,43 @@ public class OreLeachingGameTests {
         var owner = ElectrolysisCellGameTests.one(h);var top = owner.heads().getFirst();
         top.electrodes.setStackInSlot(0, ItemStack.EMPTY);top.electrodes.setStackInSlot(1, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack());
         ElectrolysisCellGameTests.feed(owner, new FluidStack(fluid("copper_sulfate_solution"), 1000));
-        for (var head : owner.heads()) head.products.setStackInSlot(0, new ItemStack(Items.COBBLESTONE, 64));ElectrolysisCellGameTests.run(owner, 400, 400);
+        top.deposit(owner.process(), 1, true);ElectrolysisCellGameTests.run(owner, 400, 400);
         h.assertTrue(owner.stored(0) == 1000 && owner.consumed() == 0, "No feed or electricity accepted with all metal outlets blocked");
-        for (var head : owner.heads()) head.products.setStackInSlot(0, ItemStack.EMPTY);
+        top.deposits.setStackInSlot(0, ItemStack.EMPTY);top.electrodes.setStackInSlot(1, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack());
         for (var cell : owner.cells()) cell.tanks.get(3).fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), ElectrolysisCellBlockEntity.CAPACITY), EXECUTE);
         ElectrolysisCellGameTests.run(owner, 400, 400);h.assertTrue(owner.stored(0) == 1000 && owner.consumed() == 0, "Full regenerated acid bank blocks the batch");
         for (var cell : owner.cells()) cell.tanks.get(3).drain(ElectrolysisCellBlockEntity.CAPACITY, EXECUTE);
         ElectrolysisCellGameTests.run(owner, 400, 400);
-        h.assertTrue(owner.metalStored() == 3 && owner.stored(3) == 250 && Math.abs(owner.consumed() - 14000) < .001, "Copper electrowinning with stainless steel plates recovers exactly three ingots and acid for 14 kJ");
+        h.assertTrue(owner.metalStored() == 3 && owner.stored(3) == 250 && Math.abs(owner.consumed() - 14000) < .001, "Copper electrowinning with stainless steel plates deposits exactly three ingots worth of copper and recovers acid for 14 kJ");
         var port = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, top.getBlockPos(), Direction.UP);
-        h.assertTrue(port != null && port.extractItem(3, 64, false).isEmpty() && owner.metalStored() == 3, "The metal stays on the plates while they are down");
+        h.assertTrue(port != null && top.takeDeposit(false).isEmpty() && owner.metalStored() == 3, "The metal stays on the plates while they are down");
         owner.setRunning(false);ElectrolysisCellGameTests.lower(owner);
-        h.assertTrue(port.extractItem(3, 64, true).getCount() == 3 && owner.metalStored() == 3 && port.extractItem(3, 64, false).getCount() == 3 && owner.metalStored() == 0, "Raised plates give up their metal: preview first, then extraction");h.succeed();
+        var type = com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType.getPrimaryType(h.getLevel(), top.getBlockPos(), top.getBlockState());
+        var point = type.createPoint(h.getLevel(), top.getBlockPos(), top.getBlockState());
+        var plated = CEElectrolysis.Deposit.COPPER.plate(true);
+        h.assertTrue(point.extract(null, 0, true).is(plated.getItem()) && owner.metalStored() == 3, "Arm simulation leaves the deposit installed");
+        h.assertTrue(point.extract(null, 0, false).is(plated.getItem()) && point.extract(null, 0, false).isEmpty()
+            && owner.metalStored() == 0 && top.plates() == 0, "Arm removes the stainless electrode exactly once");
+        h.assertTrue(port.insertItem(1, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack(), false).isEmpty() && top.plates() == 1, "Clean electrode fits again");
+        h.succeed();
     }
 
     @GameTest(template = "test_petrochemical", timeoutTicks = 120)
-    public static void aRealFunnelTakesTheMetalFromTheRaisedHeadAndTheHeadKeepsIt(GameTestHelper h) {
+    public static void aRealFunnelCannotTakePlatedElectrodes(GameTestHelper h) {
         var owner = ElectrolysisCellGameTests.one(h);ElectrolysisCellGameTests.feed(owner, new FluidStack(fluid("iron_sulfate_solution"), 1000));ElectrolysisCellGameTests.run(owner, 400, 400);
         var head = owner.heads().getFirst();var lookup = h.getLevel().registryAccess();
         head.loadWithComponents(head.saveWithoutMetadata(lookup), lookup);owner.validate();
-        h.assertTrue(owner.metalStored() == 3 && owner.stored(3) == 250, "Reloading the head keeps its three ingots and the acid once");
+        h.assertTrue(owner.metalStored() == 3 && owner.stored(3) == 250, "Reloading the head keeps the plated electrode and acid once");
         owner.setRunning(false);ElectrolysisCellGameTests.lower(owner);
         var funnel = head.getBlockPos().above();
         h.getLevel().setBlock(funnel, AllBlocks.ANDESITE_FUNNEL.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.UP)
             .setValue(com.simibubi.create.content.logistics.funnel.FunnelBlock.EXTRACTING, true).setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
-        h.succeedWhen(() -> {
-            int count = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(funnel).inflate(4))
-                .stream().filter(item -> item.getItem().is(Items.IRON_INGOT)).mapToInt(item -> item.getItem().getCount()).sum();
-            h.assertTrue(count == 3 && owner.metalStored() == 0 && head.plates() == 1, "A funnel on the raised head takes the three iron ingots and leaves the plate: " + count + ", owner " + owner.metalStored());h.succeed();
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(owner.metalStored() == 3 && head.plates() == 1 && head.cleanPlates() == 0, "The funnel cannot remove a plated electrode");
+            var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            head.use(ItemStack.EMPTY, player);
+            h.assertTrue(player.getInventory().countItem(CEElectrolysis.Deposit.IRON.plate(false).getItem()) == 1 && head.plates() == 0, "Hand removal returns the plated electrode");
+            h.succeed();
         });
     }
 

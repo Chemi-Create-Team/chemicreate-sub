@@ -87,4 +87,37 @@ public class ProductUseGameTests {
         var dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(2));
         h.assertTrue(dropped.stream().anyMatch(item -> item.getItem().is(CEElectrolysis.ELECTRODE_PLATE.get())), "A broken head drops the plate it still carried");h.succeed();
     }
+
+    @GameTest(template = "test_empty")
+    public static void pressingDepositsReturnsTheOriginalPlateAndNuggets(GameTestHelper h) {
+        var pos = new BlockPos(3, 1, 3);
+        h.setBlock(pos, com.simibubi.create.AllBlocks.BASIN.get());
+        h.setBlock(pos.above(2), com.simibubi.create.AllBlocks.MECHANICAL_PRESS.get());
+        var basin = (BasinBlockEntity) h.getBlockEntity(pos);
+        var output = basin.getOutputInventory();
+        for (var deposit : CEElectrolysis.Deposit.values()) for (boolean steel : new boolean[]{false, true}) {
+            var plate = deposit.plate(steel);
+            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(plate.getItem());
+            var recipe = h.getLevel().getRecipeManager().byKey(CreateKombinat.location("compacting/" + id.getPath())).orElseThrow().value();
+            h.assertTrue(recipe instanceof com.simibubi.create.content.kinetics.mixer.CompactingRecipe, "The mechanical press accepts " + id);
+            basin.getInputInventory().insertItem(0, plate, false);
+            h.assertTrue(com.simibubi.create.content.processing.basin.BasinRecipe.apply(basin, recipe), "The basin separates " + id);
+            var clean = steel ? CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE : CEElectrolysis.ELECTRODE_PLATE;
+            var nuggets = switch (deposit) {
+                case IRON -> net.minecraft.world.item.Items.IRON_NUGGET;
+                case COPPER, RICH_COPPER -> com.simibubi.create.AllItems.COPPER_NUGGET.get();
+                case ZINC -> com.simibubi.create.AllItems.ZINC_NUGGET.get();
+                case LEAD -> net.createkombinat.registry.CEMetals.LEAD_NUGGET.get();
+            };
+            int plates = 0, count = 0;
+            for (int slot = 0; slot < output.getSlots(); slot++) {
+                var stack = output.extractItem(slot, 64, false);
+                if (stack.is(clean.get())) plates += stack.getCount();
+                if (stack.is(nuggets)) count += stack.getCount();
+            }
+            h.assertTrue(plates == 1 && count == (deposit == CEElectrolysis.Deposit.RICH_COPPER ? 36 : 27), "Exact yield for " + id);
+            h.assertTrue(!com.simibubi.create.content.processing.basin.BasinRecipe.apply(basin, recipe), "No second payout");
+        }
+        h.succeed();
+    }
 }

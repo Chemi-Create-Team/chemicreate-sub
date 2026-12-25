@@ -1,0 +1,6 @@
+{
+  "parent": "create_kombinat:item/asbestos_wrapped_electrode",
+  "textures": {
+    "layer1": "create:item/zinc_nugget"
+  }
+}

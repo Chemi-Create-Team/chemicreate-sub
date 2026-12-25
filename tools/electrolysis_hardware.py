@@ -160,13 +160,13 @@ def generate(assets, write):
                 'model': f'{MOD}:block/stainless_basin/{part}', 'y': rotation}
     write(assets/'blockstates/electrolysis_cell.json', {'variants': variants})
     write(assets/'models/item/electrolysis_cell.json', {'parent': f'{MOD}:block/stainless_basin/single'})
-    # Up to sixteen plates a head, one pixel apart, anodes and cathodes alternating with their lugs on opposite sides.
-    for count in range(1,17):
-        e=[]
-        for i in range(count):
-            z=.25+i;cube(e,[3,1,z],[13,15,z+.5],'plate');cube(e,[3 if i%2 else 11,15,z],[5 if i%2 else 13,16,z+.5],'brass')
-        for x in (2,13):cube(e,[x,1,0],[x+1,3,16],'brass')
-        model('plates_'+str(count),e)
+    e=[]
+    cube(e,[3,1,0],[13,15,1],'plate')
+    cube(e,[11,15,0],[13,16,1],'brass')
+    model('plate',e)
+    e=[]
+    for x in (2,13):cube(e,[x,1,2],[x+1,3,14],'brass')
+    model('rails',e)
     for stale in ('hatch','hatch_north','hatch_south','hatch_both'):(assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
     # Open stainless frame with a recessed, riveted drive band.
     basin = assets / 'textures/block/stainless_basin'

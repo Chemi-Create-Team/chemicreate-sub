@@ -59,7 +59,7 @@ public class ElectrolysisCellBlock extends Block implements IBE<ElectrolysisCell
         }
     }
 
-    private static VoxelShape section(boolean x, int a, int b, int c, int d, int e, int f) {
+    private static VoxelShape section(boolean x, double a, double b, double c, double d, double e, double f) {
         return x ? box(a, b, c, d, e, f) : box(c, b, a, f, e, d);
     }
 
@@ -106,7 +106,22 @@ public class ElectrolysisCellBlock extends Block implements IBE<ElectrolysisCell
         return updated;
     }
 
-    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shapes.get(state); }
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        var shape = shapes.get(state);
+        if (level.getBlockEntity(pos.above()) instanceof net.createkombinat.block.entity.ElectrodeHeadBlockEntity head) {
+            double bottom = 10.75 - 6 * head.position(1);
+            double top = Math.min(16, bottom + 10.5);
+            for (int i = 0; i < head.plates(); i++) {
+                double start = 2.25 + 1.5 * i;
+                shape = Shapes.or(shape, section(state.getValue(AXIS) == Direction.Axis.X, 3, bottom, start, 13, top, start + 1));
+            }
+        }
+        return shape;
+    }
+
+    @Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shapes.get(state);
+    }
 
     @Override public boolean skipRendering(BlockState state, BlockState next, Direction side) {
         return joins(state, next, side) || super.skipRendering(state, next, side);

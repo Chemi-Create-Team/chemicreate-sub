@@ -57,7 +57,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
     private float fanRpm;
     private int sprayWater,lastSyncedWater,coolingCredit;
     private double evaporationCarry;
-    private boolean spraying;
+    private boolean spraying, evaporating;
     private static final int PROCESS_INTERVAL = 5;
     private static java.util.function.Consumer<RadiatorBlockEntity> openSprayClientTick;
 
@@ -92,7 +92,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         g.output.setFluid(FluidStack.EMPTY);
         g.sprayWater=0;
         evaporationCarry=0;
-        spraying=false;
+        spraying=false;evaporating=false;
         return parts;
     }
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }
@@ -181,7 +181,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         savedClaim=false;
         flow=0;
         fanRpm=0;
-        spraying=false;
+        spraying=false;evaporating=false;
         portEpoch++;
         for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=0;y<3;y++) {
             var pos=worldPosition.offset(x,y,z);
@@ -358,12 +358,20 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
     @Override public void tick() {
         super.tick();
         if (level.isClientSide) {
+            if (evaporating && flow>0 && formed && worldPosition.equals(controller)
+                && (level.getGameTime()+worldPosition.hashCode())%4==0) {
+                var random=level.random;
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD,
+                    worldPosition.getX()+random.nextDouble(),worldPosition.getY()+4.05,
+                    worldPosition.getZ()+random.nextDouble(),0,.09+random.nextDouble()*.05,0);
+            }
             if (flow > 0 && openSprayClientTick != null && openSprayFlowMbPerTick() > 0) openSprayClientTick.accept(this);
             return;
         }
         if (++clock % PROCESS_INTERVAL != 0 || owner() != this || !chunksLoaded(worldPosition)) return;
         var g=leader();if (g!=this) flushTo(g);
-        int previousFlow=flow;float previousRpm=fanRpm;boolean wasSpraying=spraying;
+        int previousFlow=flow;float previousRpm=fanRpm;boolean wasSpraying=spraying, wasEvaporating=evaporating;
+        evaporating=false;
         fanRpm=0;flow=0;
         if (level.getBlockEntity(worldPosition.above(3)) instanceof CoolingFanBlockEntity fan) fanRpm=Math.abs(fan.getSpeed());
         boolean open=isOpen();
@@ -400,6 +408,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
             flow=change.consumed()*batches;
             g.input.drain(flow,IFluidHandler.FluidAction.EXECUTE);
             evaporationCarry+=batches*perBatch;
+            evaporating=perBatch>0;
             if(open) {
                 int evaporated=Math.min(g.input.getFluidAmount(),(int)(evaporationCarry/Concentration.JOULES_PER_MB));
                 g.input.drain(evaporated,IFluidHandler.FluidAction.EXECUTE);
@@ -414,7 +423,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
             coolingCredit-=flow;
             g.setChanged();setChanged();
         }finally{
-            if(previousRpm!=fanRpm || (previousFlow==0)!=(flow==0) || wasSpraying!=spraying || (g.sprayWater==0)!=(lastSyncedWater==0)
+            if(previousRpm!=fanRpm || (previousFlow==0)!=(flow==0) || wasSpraying!=spraying || wasEvaporating!=evaporating || (g.sprayWater==0)!=(lastSyncedWater==0)
                 || clock%20==0 && (flow>0 || g.sprayWater!=lastSyncedWater)) {
                 lastSyncedWater=g.sprayWater;sendData();if (g!=this) g.sendData();
             }
@@ -491,7 +500,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         tag.put("In",input.writeToNBT(lookup,new CompoundTag()));tag.put("Out",output.writeToNBT(lookup,new CompoundTag()));
         tag.putInt("FanCells",!packet && savedClaim ? 1 : fanCount());tag.putInt("Flow",flow);
         tag.putInt("SprayWater",sprayWater);
-        if(packet) {tag.putFloat("FanRpm",fanRpm);tag.putBoolean("Spraying",spraying);}
+        if(packet) {tag.putFloat("FanRpm",fanRpm);tag.putBoolean("Spraying",spraying);tag.putBoolean("Evaporating",evaporating);}
         else tag.putDouble("EvaporationCarry",evaporationCarry);
     }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
@@ -508,6 +517,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         flow=tag.getInt("Flow");
         input.readFromNBT(lookup,tag.getCompound("In"));output.readFromNBT(lookup,tag.getCompound("Out"));
         sprayWater=Math.clamp(tag.getInt("SprayWater"),0,SUMP_CAPACITY*64);spraying=packet && tag.getBoolean("Spraying");
+        evaporating=packet && tag.getBoolean("Evaporating");
         if(!packet) {
             double carry=tag.getDouble("EvaporationCarry");
             evaporationCarry=sprayWater>0 && Double.isFinite(carry) ? Math.clamp(carry,0,Math.nextDown(Concentration.JOULES_PER_MB)) : 0;

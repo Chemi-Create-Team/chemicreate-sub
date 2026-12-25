@@ -57,7 +57,7 @@ public class ElectrolysisClient {
         if (Boolean.getBoolean("kombinat.steamLoopPlaytest")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.SteamLoopPlaytestWorld::tick);
         if (Boolean.getBoolean("kombinat.kombinatPlaytest")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.KombinatPlaytestWorld::tick);
         if (Boolean.getBoolean("kombinat.turbomachineShowcase")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.TurbomachineShowcaseWorld::tick);
-        NeoForge.EVENT_BUS.addListener(net.createkombinat.client.GasCloudRenderer::renderGroundMist);
+        NeoForge.EVENT_BUS.addListener(net.createkombinat.client.GasCloudRenderer::tickParticles);
         NeoForge.EVENT_BUS.addListener(net.createkombinat.client.GasCloudRenderer::fogColor);
         NeoForge.EVENT_BUS.addListener(net.createkombinat.client.GasCloudRenderer::fogDistance);
         NeoForge.EVENT_BUS.addListener(net.createkombinat.client.StructureGuideRenderer::tick);

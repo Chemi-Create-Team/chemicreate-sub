@@ -50,15 +50,72 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
             var owner = controller();if (slot < 2 && owner != null) owner.electrodeInventoryChanged();
         }
     };
-    public final ItemStackHandler products = new ItemStackHandler(1) {
-        @Override protected void onContentsChanged(int slot) { changed(); }
-    };
+    public final ItemStackHandler deposits = new ItemStackHandler(ElectrolysisProcess.PLATES_PER_HEAD);
+    public final ItemStackHandler legacy = new ItemStackHandler(3);
+
+    public int activePlates(ElectrolysisProcess recipe) { return recipe.electrowinning() ? cleanPlates() : plates(); }
+    public int cleanPlates() { return electrodes.getStackInSlot(0).getCount() + cleanSteel(); }
+    public int cleanSteel() { return electrodes.getStackInSlot(1).getCount(); }
+    public ItemStack firstDeposit() {
+        for (int i = 0; i < deposits.getSlots(); i++) if (!deposits.getStackInSlot(i).isEmpty()) return deposits.getStackInSlot(i);
+        return ItemStack.EMPTY;
+    }
+    public int deposited() {
+        int count = 0;
+        for (int i = 0; i < deposits.getSlots(); i++) if (!deposits.getStackInSlot(i).isEmpty()) count++;
+        return count;
+    }
+    public int metalStored() {
+        int count = 0;
+        for (int i = 0; i < deposits.getSlots(); i++) {
+            var deposit = CEElectrolysis.Deposit.of(deposits.getStackInSlot(i));
+            if (deposit != null) count += deposit.amount;
+        }
+        return count;
+    }
+
+    public boolean deposit(ElectrolysisProcess recipe, int cycles, boolean execute) {
+        var metal = CEElectrolysis.Deposit.of(recipe);
+        if (metal == null || cycles <= 0 || cycles > cleanPlates() || plates() > ElectrolysisProcess.PLATES_PER_HEAD) return false;
+        if (!execute) return true;
+        for (int i = 0; i < deposits.getSlots() && cycles > 0; i++) {
+            if (!deposits.getStackInSlot(i).isEmpty()) continue;
+            int slot = cleanSteel() > 0 ? 1 : 0;
+            deposits.setStackInSlot(i, metal.plate(slot == 1));
+            electrodes.extractItem(slot, 1, false);
+            cycles--;
+        }
+        return true;
+    }
+
+    public ItemStack takeDeposit(boolean simulate) {
+        if (!raised() || lower || level == null || level.isClientSide || level.getBlockEntity(worldPosition) != this) return ItemStack.EMPTY;
+        for (int i = 0; i < deposits.getSlots(); i++) {
+            var stack = deposits.extractItem(i, 1, simulate);
+            if (stack.isEmpty()) continue;
+            if (!simulate) {
+                changed();
+                var owner = controller();
+                if (owner != null) owner.electrodeInventoryChanged();
+            }
+            return stack;
+        }
+        return ItemStack.EMPTY;
+    }
 
     public ElectrodeHeadBlockEntity(BlockPos pos, BlockState state) { super(pos, state); }
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }
 
-    public int plates() { return electrodes.getStackInSlot(0).getCount() + electrodes.getStackInSlot(1).getCount(); }
-    public int stainlessSteel() { return electrodes.getStackInSlot(1).getCount(); }
+    public int plates() { return cleanPlates() + deposited(); }
+    public int stainlessSteel() {
+        int count = cleanSteel();
+        for (int i = 0; i < deposits.getSlots(); i++) {
+            var stack = deposits.getStackInSlot(i);
+            var deposit = CEElectrolysis.Deposit.of(stack);
+            if (deposit != null && deposit.stainless(stack)) count++;
+        }
+        return count;
+    }
     public boolean lowered() { return position >= 1; }
     public boolean raised() { return position <= 0; }
     /** On its way down after START. */
@@ -86,7 +143,17 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
             server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
     }
 
-    @Override public void tick() { super.tick();move(); }
+    @Override public void tick() {
+        super.tick();
+        move();
+        if (!level.isClientSide) for (int i = 0; i < legacy.getSlots(); i++) {
+            var stack = legacy.extractItem(i, 64, false);
+            if (!stack.isEmpty()) {
+                net.minecraft.world.level.block.Block.popResource(level, worldPosition, stack);
+                setChanged();
+            }
+        }
+    }
 
     /** One tick of travel towards the asked-for end of the stroke. */
     public void move() {
@@ -103,7 +170,7 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
     public ItemInteractionResult use(ItemStack stack, Player player) {
         int slot = stack.is(CEElectrolysis.ELECTRODE_PLATE.get()) ? 0 : stack.is(CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.get()) ? 1 : stack.is(CEItems.ASBESTOS.get()) ? 2 : -1;
         if (slot < 0 && !stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (stack.isEmpty() && !player.isShiftKeyDown() && (lower || products.getStackInSlot(0).isEmpty())) {
+        if (stack.isEmpty() && !player.isShiftKeyDown() && (lower || deposited() == 0)) {
             if (!level.isClientSide) {
                 if (controller() == null) validate();
                 var owner = controller();
@@ -121,7 +188,7 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         if (!level.isClientSide) {
-            var taken = player.isShiftKeyDown() ? ItemStack.EMPTY : products.extractItem(0, 64, false);
+            var taken = takeDeposit(false);
             for (int index = 2; taken.isEmpty() && index >= 0; index--) if (player.isShiftKeyDown()) taken = electrodes.extractItem(index, 1, false);
             if (taken.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             player.getInventory().placeItemBackInInventory(taken);
@@ -129,14 +196,14 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Funnels fit plates and diaphragms and take the won metal, only while the rack is raised; the plates stay until taken by hand. */
+    /** Funnels fit clean plates and diaphragms only while the rack is raised. */
     public IItemHandler rack() {
         return LiveMachinePorts.items(this, new IItemHandler() {
-            @Override public int getSlots() { return 4; }
-            @Override public ItemStack getStackInSlot(int slot) { return slot < 3 ? electrodes.getStackInSlot(slot) : products.getStackInSlot(0); }
+            @Override public int getSlots() { return 3; }
+            @Override public ItemStack getStackInSlot(int slot) { return electrodes.getStackInSlot(slot); }
             @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return slot < 3 && raised() ? electrodes.insertItem(slot, stack, simulate) : stack; }
-            @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return slot == 3 && raised() ? products.extractItem(0, amount, simulate) : ItemStack.EMPTY; }
-            @Override public int getSlotLimit(int slot) { return slot < 3 ? electrodes.getSlotLimit(slot) : 64; }
+            @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+            @Override public int getSlotLimit(int slot) { return electrodes.getSlotLimit(slot); }
             @Override public boolean isItemValid(int slot, ItemStack stack) { return slot < 3 && electrodes.isItemValid(slot, stack); }
         });
     }
@@ -148,7 +215,7 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
     public Component outletTooltip(Direction side) {
         if (side == null || side == Direction.DOWN) return null;
         var owner = controller();
-        var stored = products.getStackInSlot(0);
+        var stored = firstDeposit();
         var recipe = owner == null ? null : owner.process();
         if (stored.isEmpty() && (recipe == null || !recipe.electrowinning())) return null;
         var product = stored.isEmpty() ? recipe.metal().getDescription() : stored.getHoverName();
@@ -157,18 +224,28 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
 
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
         super.write(tag, lookup, clientPacket);
-        tag.put("Electrodes", electrodes.serializeNBT(lookup));tag.put("Products", products.serializeNBT(lookup));
+        tag.put("Electrodes", electrodes.serializeNBT(lookup));tag.put("Deposits", deposits.serializeNBT(lookup));tag.put("Legacy", legacy.serializeNBT(lookup));
         tag.putBoolean("Lower", lower);tag.putFloat("Position", position);
     }
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
         super.read(tag, lookup, clientPacket);
-        electrodes.deserializeNBT(lookup, tag.getCompound("Electrodes"));products.deserializeNBT(lookup, tag.getCompound("Products"));
-        int room = ElectrolysisProcess.PLATES_PER_HEAD;
+        electrodes.deserializeNBT(lookup, tag.getCompound("Electrodes"));
+        deposits.deserializeNBT(lookup, tag.getCompound("Deposits"));
+        legacy.deserializeNBT(lookup, tag.getCompound("Legacy"));
+        // Old heads held loose metal and up to sixteen plates. Return excess once on the next server tick.
+        if (tag.contains("Products")) {
+            var old = new ItemStackHandler(1);
+            old.deserializeNBT(lookup, tag.getCompound("Products"));
+            legacy.setStackInSlot(2, old.getStackInSlot(0));
+        }
+        int room = ElectrolysisProcess.PLATES_PER_HEAD - deposited();
         for (int slot = 0; slot < 2; slot++) {
             var stack = electrodes.getStackInSlot(slot);
-            if (stack.isEmpty()) continue;
-            if (!electrodes.isItemValid(slot, stack)) { electrodes.setStackInSlot(slot, ItemStack.EMPTY);continue; }
-            electrodes.setStackInSlot(slot, stack.copyWithCount(Math.min(stack.getCount(), room)));room -= electrodes.getStackInSlot(slot).getCount();
+            if (stack.getCount() > room) {
+                legacy.setStackInSlot(slot, stack.copyWithCount(stack.getCount() - room));
+                electrodes.setStackInSlot(slot, stack.copyWithCount(room));
+            }
+            room -= electrodes.getStackInSlot(slot).getCount();
         }
         lower = tag.getBoolean("Lower");
         float saved = tag.getFloat("Position");position = Float.isFinite(saved) ? Math.clamp(saved, 0, 1) : 0;

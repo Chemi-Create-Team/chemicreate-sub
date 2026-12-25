@@ -1,0 +1,17 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_kombinat:lead_plated_electrode"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:asbestos_wrapped_electrode"
+    },
+    {
+      "id": "create_kombinat:lead_nugget",
+      "count": 27
+    }
+  ]
+}

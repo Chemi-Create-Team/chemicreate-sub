@@ -1,0 +1,17 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_kombinat:zinc_plated_stainless_steel_electrode"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:stainless_steel_electrode_plate"
+    },
+    {
+      "id": "create:zinc_nugget",
+      "count": 27
+    }
+  ]
+}

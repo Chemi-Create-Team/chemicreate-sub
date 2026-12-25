@@ -21,8 +21,8 @@ public final class MetalRecoveryPonderScenes {
         var scene = ElectrolysisCellPonderScenes.setup(builder, util, true, true);
         var panel = new BlockPos(3, 2, 2);
         text(scene, util, panel, "electrowinning", "power", 180);
-        scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.heads().getFirst().products.setStackInSlot(0, net.minecraft.world.item.Items.COPPER_INGOT.getDefaultInstance().copyWithCount(3));be.cells().getFirst().tanks.get(3).fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 250), EXECUTE);be.setRunning(false);be.ponderVisual(true); });
-        scene.overlay().showControls(util.vector().topOf(panel), Pointing.DOWN, 90).withItem(net.minecraft.world.item.Items.COPPER_INGOT.getDefaultInstance());
+        scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.heads().getFirst().deposit(be.process(), 1, true);be.cells().getFirst().tanks.get(3).fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 250), EXECUTE);be.setRunning(false);be.ponderVisual(true); });
+        scene.overlay().showControls(util.vector().topOf(panel), Pointing.DOWN, 90).withItem(net.createkombinat.registry.CEElectrolysis.Deposit.COPPER.plate(false));
         text(scene, util, panel, "electrowinning", "metal", 170);
         var outlet = panel.below().north();
         ElectrolysisCellPonderScenes.pipes(scene, util, outlet, 0);

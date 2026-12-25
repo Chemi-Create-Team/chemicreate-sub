@@ -1,0 +1,6 @@
+{
+  "parent": "create_kombinat:item/stainless_steel_electrode_plate",
+  "textures": {
+    "layer1": "create:item/zinc_nugget"
+  }
+}

@@ -407,7 +407,7 @@ public final class FertilizerPlaytestWorld {
         CELLS.add(new BlockPos[] {cell, brush});
     }
 
-    /** Fits each cell's sixteen electrode plates, wires its alternator to the panel and presses START, as a player would. */
+    /** Fits each cell's eight electrode plates, wires its alternator to the panel and presses START, as a player would. */
     private static void startCells(ServerLevel level) {
         var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
         var wiring = InfrastructureSavedData.load(level);
@@ -416,7 +416,7 @@ public final class FertilizerPlaytestWorld {
         for (BlockPos[] pair : CELLS) {
             BlockPos cell = pair[0], brush = pair[1], panel = cell.above();
             var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, cell.above(), Direction.UP);
-            PlaytestPlant.require(rack != null && rack.insertItem(1, new ItemStack(CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.get(), 16), false).isEmpty(), "Sixteen stainlessSteel plates fill the head");
+            PlaytestPlant.require(rack != null && rack.insertItem(1, new ItemStack(CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.get(), 8), false).isEmpty(), "Eight stainless steel plates fill the head");
             var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(cell.above());
             PlaytestPlant.require(controller.validate(), "The electrolysis cell forms: " + controller.status());
             for (int terminal = 0; terminal < 2; terminal++) wiring.connect(new InWorldNode(terminal, brush), new InWorldNode(terminal, panel), copper);

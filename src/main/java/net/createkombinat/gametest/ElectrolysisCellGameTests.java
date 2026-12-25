@@ -51,7 +51,7 @@ public class ElectrolysisCellGameTests {
     static void lower(ElectrolysisControllerBlockEntity owner) { for (var head : owner.heads()) turn(head, 17); }
     static void turn(ElectrodeHeadBlockEntity head, int ticks) { for (int n = 0; n < ticks; n++) head.move(); }
     static void load(ElectrolysisControllerBlockEntity owner, int plates) {
-        for (var head : owner.heads()) { int amount = Math.min(16, plates);head.electrodes.insertItem(0, new ItemStack(CEElectrolysis.ELECTRODE_PLATE.get(), amount), false);plates -= amount; }
+        for (var head : owner.heads()) { int amount = Math.min(8, plates);head.electrodes.insertItem(0, new ItemStack(CEElectrolysis.ELECTRODE_PLATE.get(), amount), false);plates -= amount; }
     }
 
     public static int feed(ElectrolysisControllerBlockEntity owner, FluidStack fluid) { return owner.cells().getFirst().port(Direction.DOWN).fill(fluid, EXECUTE); }
@@ -161,8 +161,8 @@ public class ElectrolysisCellGameTests {
         last.tanks.get(3).setFluid(stored);
         outlet(h, last.outletTooltip(Direction.EAST, 0), "liquid", stored.getHoverName());
         var head = owner.heads().getFirst();
-        var metal = new ItemStack(net.minecraft.world.item.Items.IRON_INGOT);
-        head.products.setStackInSlot(0, metal);
+        var metal = CEElectrolysis.Deposit.IRON.plate(false);
+        head.deposits.setStackInSlot(0, metal);
         outlet(h, head.outletTooltip(Direction.UP), "metal", metal.getHoverName());
         head.lower(true);turn(head, 17);
         outlet(h, head.outletTooltip(Direction.NORTH), "metal_locked", metal.getHoverName());
@@ -332,8 +332,8 @@ public class ElectrolysisCellGameTests {
         var owner = one(h);owner.step();
         BlockPos panel = owner.structure().terminal();
         var state = h.getLevel().getBlockState(panel);
-        h.assertTrue(state.hasAnalogOutputSignal() && state.getAnalogOutputSignal(h.getLevel(), panel) == 1, "One plate of sixteen reads 1 of 15: " + state.getAnalogOutputSignal(h.getLevel(), panel));
-        owner.setRunning(false);for (var head : owner.heads()) turn(head, 17);load(owner, 16);
+        h.assertTrue(state.hasAnalogOutputSignal() && state.getAnalogOutputSignal(h.getLevel(), panel) == 2, "One plate of eight reads 2 of 15: " + state.getAnalogOutputSignal(h.getLevel(), panel));
+        owner.setRunning(false);for (var head : owner.heads()) turn(head, 17);load(owner, 8);
         owner.electrodeInventoryChanged();owner.step();
         h.assertTrue(owner.totalPlates() == owner.plateCapacity() && state.getAnalogOutputSignal(h.getLevel(), panel) == 15, "Full racks read 15: " + owner.totalPlates() + "/" + owner.plateCapacity());
         for (var head : owner.heads()) head.electrodes.extractItem(0, 64, false);
@@ -377,5 +377,54 @@ public class ElectrolysisCellGameTests {
             h.assertTrue(west.drain(1, SIMULATE).is(CEFluids.OXYGEN_GAS.get()), "The positive electrode releases oxygen");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "test_petrochemical")
+    public static void mixedPlatesShareEightSpacesAndBreakDropsEachOnce(GameTestHelper h) {
+        var owner = one(h);
+        var head = owner.heads().getFirst();
+        owner.setRunning(false);lower(owner);
+        var rack = head.rack();
+        h.assertTrue(rack.insertItem(1, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack(8), false).getCount() == 1, "Both materials share eight spaces");
+        feed(owner, new FluidStack(net.createkombinat.registry.CEMetals.COPPER_SULFATE_SOLUTION.get(), 1000));
+        owner.setRunning(true);lower(owner);run(owner, 400, 400);
+        owner.setRunning(false);lower(owner);
+        h.assertTrue(head.plates() == 8 && head.cleanSteel() == 6 && head.deposited() == 1 && head.stainlessSteel() == 7, "One stainless plate carries the copper");
+        h.assertTrue(!rack.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(), false).isEmpty(), "The deposit occupies a rack space");
+        for (int slot = 0; slot < rack.getSlots(); slot++) h.assertTrue(rack.extractItem(slot, 64, false).isEmpty(), "No automated extraction");
+        var pos = head.getBlockPos();
+        h.getLevel().destroyBlock(pos, true);
+        var drops = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(2));
+        int clean = 0, plated = 0;
+        for (var entity : drops) {
+            var stack = entity.getItem();
+            if (stack.is(CEElectrolysis.ELECTRODE_PLATE.get()) || stack.is(CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.get())) clean += stack.getCount();
+            if (stack.is(CEElectrolysis.Deposit.COPPER.plate(true).getItem())) plated += stack.getCount();
+        }
+        h.assertTrue(clean == 7 && plated == 1, "Breaking the head returns seven clean plates and one plated electrode");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_petrochemical")
+    public static void oldHeadsReturnOverflowAndLooseMetalOnce(GameTestHelper h) {
+        var head = one(h).heads().getFirst();
+        var lookup = h.getLevel().registryAccess();
+        var tag = head.saveWithoutMetadata(lookup);
+        var old = new net.neoforged.neoforge.items.ItemStackHandler(3);
+        old.setStackInSlot(0, CEElectrolysis.ELECTRODE_PLATE.toStack(10));
+        old.setStackInSlot(1, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack(6));
+        tag.put("Electrodes", old.serializeNBT(lookup));
+        old = new net.neoforged.neoforge.items.ItemStackHandler(1);
+        old.setStackInSlot(0, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 3));
+        tag.put("Products", old.serializeNBT(lookup));
+        tag.remove("Deposits");tag.remove("Legacy");
+        head.loadWithComponents(tag, lookup);
+        head.loadWithComponents(head.saveWithoutMetadata(lookup), lookup);
+        h.assertTrue(head.plates() == 8 && head.legacy.getStackInSlot(0).getCount() == 2 && head.legacy.getStackInSlot(1).getCount() == 6
+            && head.legacy.getStackInSlot(2).getCount() == 3, "Overflow survives a save before the first tick");
+        head.tick();head.tick();
+        var drops = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(head.getBlockPos()).inflate(2));
+        h.assertTrue(drops.stream().mapToInt(entity -> entity.getItem().getCount()).sum() == 11, "Overflow is returned only once");
+        h.succeed();
     }
 }

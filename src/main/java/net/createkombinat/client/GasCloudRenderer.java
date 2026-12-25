@@ -1,9 +1,14 @@
 package net.createkombinat.client;
 
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -28,7 +33,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Vector3f;
 
@@ -36,20 +40,15 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
     private static final ResourceLocation PLUME_TEXTURE = CreateKombinat.location("textures/entity/gas_plume.png");
     private static final RenderType PLUME_LAYER = RenderType.entityTranslucentEmissive(PLUME_TEXTURE, false);
     private static final RenderType MIST_LAYER = RenderType.entityTranslucentEmissive(CreateKombinat.location("textures/entity/gas_mist.png"), false);
-    // The shared entity buffer can defer draws under shader packs, after this render stage has passed.
-    private static final MultiBufferSource.BufferSource GROUND_BUFFER = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
     private static final WeakHashMap<GasCloud, Mist> MISTS = new WeakHashMap<>();
     private static final WeakHashMap<ClientLevel, Map<UUID, GroundDraw>> GROUND = new WeakHashMap<>();
 
     private static final class GroundDraw {
         final GroundGasField field;
-        final FallingGasMist mist;
         final int color;
-        int lastTick = Integer.MIN_VALUE;
 
         GroundDraw(GasCloud source, int color) {
             field = new GroundGasField(source.volume().origin(), source.level().getGameTime());
-            mist = new FallingGasMist(field);
             this.color = color;
         }
     }
@@ -91,21 +90,14 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
     }
 
     @Override public boolean shouldRender(GasCloud cloud, Frustum frustum, double x, double y, double z) {
-        var style = cloud.style();
-        if (style == null || !style.ceiling() || style.color() == null) return false;
-        if (super.shouldRender(cloud, frustum, x, y, z)) return true;
-        return cloud.shouldRender(x, y, z)
-            && frustum.isVisible(cloud.getBoundingBoxForCulling().inflate(RisingGasMist.SKY_SPREAD, 0, RisingGasMist.SKY_SPREAD)
-                .expandTowards(0, RisingGasMist.SKY_RISE, 0));
+        return cloud.level() instanceof PonderLevel;
     }
 
+    // Ponder draws into its own buffers without the world's particle engine.
     @Override public void render(GasCloud cloud, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        boolean preview = cloud.level() instanceof PonderLevel;
-        double distance = preview ? 0 : cloud.distanceToSqr(entityRenderDispatcher.camera.getPosition());
+        if (!(cloud.level() instanceof PonderLevel)) return;
         var style = cloud.style();
-        if (style == null || style.color() == null || !preview && !style.ceiling()) return;
-        float distanceFade = (float) Mth.clamp((48 - Math.sqrt(distance)) / 16, 0, 1);
-        if (distanceFade == 0) return;
+        if (style == null || style.color() == null) return;
         var mist = MISTS.computeIfAbsent(cloud, Mist::new);
         float time = cloud.tickCount + partialTick;
         float charge = mist.charge((float) cloud.charge(), time);
@@ -115,61 +107,101 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
         var layer = style.ceiling() ? PLUME_LAYER : MIST_LAYER;
         var buffer = buffers.getBuffer(layer);
         var matrix = pose.last();
-        var billboard = GasBillboard.facing(matrix, entityRenderDispatcher.cameraOrientation(), preview);
+        var billboard = GasBillboard.facing(matrix, entityRenderDispatcher.cameraOrientation(), true);
         if (style.ceiling()) {
             if (mist.volume != volume) {
                 mist.volume = volume;
                 mist.plume = new RisingGasMist(volume);
             }
-            mist.plume.render(cloud.level(), preview, buffer, matrix, billboard, time, charge, distanceFade, color);
+            mist.plume.render(cloud.level(), true, buffer, matrix, billboard, time, charge, 1, color);
         } else {
             var view = new Vector3f(billboard.right()).cross(billboard.up());
             mist.preview(cloud, (PonderLevel) cloud.level()).render(buffer, matrix, null, null, view, time, charge, color,
                 (cloud.level().getGameTime() % 24000 + partialTick) / 24000);
         }
-        if (preview && buffers instanceof SuperRenderTypeBuffer ponderBuffers) ponderBuffers.draw(layer);
+        if (buffers instanceof SuperRenderTypeBuffer ponderBuffers) ponderBuffers.draw(layer);
     }
 
-    public static void renderGroundMist(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+    private static final int MAX_PARTICLES = 12;
+    private static final WeakHashMap<CloudVolume, List<BlockPos>> POSITIONS = new WeakHashMap<>();
+
+    public static void tickParticles(ClientTickEvent.Post event) {
         var minecraft = Minecraft.getInstance();
         var level = minecraft.level;
-        if (level == null) return;
-        var camera = event.getCamera().getPosition();
-        var frustum = event.getFrustum();
-        var pose = event.getPoseStack();
+        if (level == null || minecraft.isPaused()) return;
+        var camera = minecraft.gameRenderer.getMainCamera().getPosition();
         var ground = GROUND.computeIfAbsent(level, ignored -> new HashMap<>());
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        long gameTime = level.getGameTime();
-        VertexConsumer buffer = null;
-        // Entity rendering checks whether the source's chunk section was drawn. A mist can be far outside that section.
+        long time = level.getGameTime();
+        int budget = MAX_PARTICLES;
+        var rising = new ArrayList<GasCloud>();
         for (var entity : level.entitiesForRendering()) {
-            if (!(entity instanceof GasCloud cloud) || cloud.volume().size() == 0 || cloud.charge() <= 0) continue;
+            if (!(entity instanceof GasCloud cloud) || cloud.charge() <= 0) continue;
             var style = cloud.style();
-            if (style == null || style.ceiling() || style.color() == null) continue;
-            ground.computeIfAbsent(cloud.getUUID(), ignored -> new GroundDraw(cloud, style.color())).field.observeRelease(level, cloud);
+            if (style == null || style.color() == null) continue;
+            if (!style.ceiling()) {
+                ground.computeIfAbsent(cloud.getUUID(), ignored -> new GroundDraw(cloud, style.color())).field.observeRelease(level, cloud);
+                continue;
+            }
+            if (cloud.volume().bounds().distanceToSqr(camera) <= 32 * 32) rising.add(cloud);
         }
+        // Rotate priority so continuous releases cannot starve other visible leaks.
+        for (int i = 0; i < rising.size() && budget > MAX_PARTICLES / 2; i++) {
+            var cloud = rising.get(Math.floorMod(time + i, rising.size()));
+            var style = cloud.style();
+            var cells = POSITIONS.computeIfAbsent(cloud.volume(), CloudVolume::positions);
+            if (cells.isEmpty()) continue;
+            int count = Math.min(budget - MAX_PARTICLES / 2, Math.min(3, 1 + cells.size() / 12));
+            for (int sample = 0; sample < count; sample++) {
+                var pos = cells.get(level.random.nextInt(cells.size()));
+                if (emit(level, camera, pos, .5, .025, style.color(), (float) cloud.charge())) budget--;
+            }
+        }
+        var pooled = new ArrayList<GroundDraw>();
         var iterator = ground.values().iterator();
         while (iterator.hasNext()) {
             var draw = iterator.next();
-            int tick = draw.field.time(gameTime);
-            if (draw.lastTick != tick) {
-                draw.lastTick = tick;
-                draw.field.spread(level, tick, 160);
-            }
+            int tick = draw.field.time(time);
+            draw.field.spread(level, tick, 160);
             if (draw.field.isEmpty()) {
                 iterator.remove();
                 continue;
             }
-            if (draw.field.sections().isEmpty()) continue;
-            if (buffer == null) buffer = GROUND_BUFFER.getBuffer(MIST_LAYER);
-            var anchor = Vec3.atCenterOf(draw.field.origin());
-            pose.pushPose();
-            pose.translate(anchor.x - camera.x, anchor.y - camera.y, anchor.z - camera.z);
-            draw.mist.render(buffer, pose.last(), camera, frustum, null, tick + partial, 0, draw.color, (gameTime % 24000 + partial) / 24000);
-            pose.popPose();
+            pooled.add(draw);
         }
-        if (buffer != null) GROUND_BUFFER.endBatch(MIST_LAYER);
+        for (int i = 0; i < pooled.size() && budget > 0; i++) {
+            var draw = pooled.get(Math.floorMod(time + i, pooled.size()));
+            int tick = draw.field.time(time);
+            int remaining = Math.min(3, budget);
+            for (var section : draw.field.sections()) {
+                if (section.bounds().distanceToSqr(camera) > 32 * 32) continue;
+                int stride = Math.max(1, section.cells().size() / remaining);
+                int skip = level.random.nextInt(stride);
+                for (var cell : section.cells()) {
+                    if (skip-- > 0) continue;
+                    skip = stride - 1;
+                    float opacity = cell.opacity(tick);
+                    if (opacity <= 0) continue;
+                    double height = (cell.floor() + cell.ceiling(opacity)) / 32d;
+                    if (emit(level, camera, cell.pos(), height, cell.inFreeFall() ? -.08 : -.01, draw.color, opacity)) {
+                        budget--;
+                        if (--remaining == 0) break;
+                    }
+                }
+                if (remaining == 0) break;
+            }
+        }
+    }
+
+    private static boolean emit(ClientLevel level, Vec3 camera, BlockPos pos, double height, double speed, int color, float opacity) {
+        double distance = pos.distToCenterSqr(camera);
+        if (distance > 32 * 32 || level.random.nextFloat() > Math.max(.15f, opacity) * (distance > 16 * 16 ? .25 : 1)) return false;
+        var option = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, color | 0xff000000);
+        var particle = Minecraft.getInstance().particleEngine.createParticle(option,
+            pos.getX() + level.random.nextDouble(), pos.getY() + height, pos.getZ() + level.random.nextDouble(), 0, 0, 0);
+        if (particle == null) return false;
+        particle.setParticleSpeed(0, speed, 0);
+        particle.setLifetime(18);
+        return true;
     }
 
     static void vertex(VertexConsumer buffer, PoseStack.Pose matrix, float x, float y, float z, float u, float v, int color, int alpha) {

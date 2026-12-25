@@ -158,7 +158,7 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             }).toList());
         registration.addRecipes(type("clarifying"), ordinaryRoutesFirst(wetReactions(CERecipeTypes.CLARIFYING)));
         if (Minecraft.getInstance().level != null) {
-            registration.addRecipes(type("cell_electrolysis"), ElectrolysisProcess.all().stream().filter(ElectrolysisProcess::electrowinning).map(recipe -> new PlantProcess(List.of(), List.of(f(recipe.feed(), recipe.input())), List.of(), List.of(new ItemStack(recipe.metal(), recipe.metalAmount())), List.of(f(recipe.recovered(), recipe.recoveredAmount())), note(recipe.metalAmount() == 4 ? "electrowinning_sx" : "electrowinning", Math.round(recipe.cycleWork() / 1000)))).toList());
+            registration.addRecipes(type("cell_electrolysis"), ElectrolysisProcess.all().stream().filter(recipe -> recipe.electrowinning() && CEElectrolysis.Deposit.of(recipe) != null).map(recipe -> new PlantProcess(List.of(List.of(CEElectrolysis.ELECTRODE_PLATE.toStack())), List.of(f(recipe.feed(), recipe.input())), List.of(), List.of(CEElectrolysis.Deposit.of(recipe).plate(false)), List.of(f(recipe.recovered(), recipe.recoveredAmount())), note(recipe.metalAmount() == 4 ? "electrowinning_sx" : "electrowinning", Math.round(recipe.cycleWork() / 1000)))).toList());
         }
         registration.addRecipes(type("stirred_reactor"), reactions());
         var sprayerItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(CreateKombinat.location("chemical_sprayer"));
