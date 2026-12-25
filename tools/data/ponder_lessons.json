@@ -4500,31 +4500,26 @@
     "zh_cn": "铁罐的温度和压力额定值与铜罐相同，耐腐蚀性与不锈钢罐相同。相邻放置可扩容。"
   },
   "guide.manufacturing_nickel.title": {
-    "en_us": "From raw nickel to nickel",
-    "ja_jp": "ニッケルの原石からニッケルを作る",
-    "zh_cn": "从粗镍制取镍"
+    "en_us": "Nickel from tailings",
+    "ja_jp": "尾鉱泥からニッケルを作る",
+    "zh_cn": "从尾矿泥制取镍"
   },
   "guide.manufacturing_nickel.step_1": {
-    "en_us": "Crush raw nickel or nickel ore in Create Crushing Wheels to obtain crushed raw nickel.\n%s → %s",
-    "ja_jp": "Createの粉砕ホイールでニッケルの原石または鉱石を粉砕します。\n%s → %s",
-    "zh_cn": "用机械动力粉碎轮将粗镍或镍矿石粉碎成粉碎镍矿。\n%s → %s"
+    "en_us": "Wash tailings mud for crushed nickel. Roast one portion in a heated basin to obtain one nickel oxide and one iron nugget.\n%s → %s",
+    "ja_jp": "尾鉱泥の水洗いで得た砕かれたニッケルの原石1個を加熱した鉢で焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。\n%s → %s",
+    "zh_cn": "水洗尾矿泥获得粉碎镍矿。在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。\n%s → %s"
   },
   "guide.manufacturing_nickel.step_2": {
-    "en_us": "Roast one crushed raw nickel in a heated basin to obtain one nickel oxide and one iron nugget.\n%s → %s",
-    "ja_jp": "加熱した鉢で砕かれたニッケルの原石1個を焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。\n%s → %s",
-    "zh_cn": "在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。\n%s → %s"
-  },
-  "guide.manufacturing_nickel.step_3": {
     "en_us": "Superheat the nickel oxide with carbon powder in the basin to reduce it to nickel.\n%s → %s",
     "ja_jp": "超加熱した鉢で、酸化ニッケルを炭素粉と混ぜてニッケルに還元します。\n%s → %s",
     "zh_cn": "在超级加热的工作盆中把氧化镍与碳粉混合，还原成镍。\n%s → %s"
   },
-  "guide.manufacturing_nickel.step_4": {
+  "guide.manufacturing_nickel.step_3": {
     "en_us": "Reducing with hydrogen needs no carbon and gives back water.\n%s → %s",
     "ja_jp": "水素で還元すると炭素が要らず、水も回収できます。\n%s → %s",
     "zh_cn": "用氢还原无需碳，还能回收水。\n%s → %s"
   },
-  "guide.manufacturing_nickel.step_5": {
+  "guide.manufacturing_nickel.step_4": {
     "en_us": "Press the nickel into sheets for electrodes, alloys and fluid equipment.\n%s → %s",
     "ja_jp": "ニッケルを板にプレスし、電極・合金・流体設備へ使います。\n%s → %s",
     "zh_cn": "将镍压成板，供电极、合金与流体设备使用。\n%s → %s"

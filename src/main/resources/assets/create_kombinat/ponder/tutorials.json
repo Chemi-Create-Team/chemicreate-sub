@@ -5303,46 +5303,13 @@
     "size": 11,
     "height": 9,
     "components": [
-      "deepslate_pentlandite_ore",
       "nickel_ingot",
       "nickel_oxide",
-      "nickel_sheet",
-      "raw_nickel",
-      "pentlandite_ore"
+      "nickel_sheet"
     ],
     "steps": [
       {
         "key": "step_1",
-        "target": [
-          4,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "crushing",
-          "recipe": "create:crushing/raw_nickel",
-          "offset": 0,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            4,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            4,
-            5
-          ],
-          "output": [
-            5,
-            1,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_2",
         "target": [
           5,
           2,
@@ -5372,7 +5339,7 @@
         }
       },
       {
-        "key": "step_3",
+        "key": "step_2",
         "target": [
           5,
           2,
@@ -5402,7 +5369,7 @@
         }
       },
       {
-        "key": "step_4",
+        "key": "step_3",
         "target": [
           4,
           2,
@@ -5432,7 +5399,7 @@
         }
       },
       {
-        "key": "step_5",
+        "key": "step_4",
         "target": [
           5,
           3,

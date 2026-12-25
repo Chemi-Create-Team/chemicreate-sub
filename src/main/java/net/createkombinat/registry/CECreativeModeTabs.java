@@ -78,11 +78,10 @@ public class CECreativeModeTabs {
 
     /** Material groups follow the equipment. */
     private static final List<List<String>> MATERIAL_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
-        List.of("pentlandite_ore", "deepslate_pentlandite_ore",
-            "chromite_ore", "deepslate_chromite_ore",
+        List.of("chromite_ore", "deepslate_chromite_ore",
             "galena_ore", "deepslate_galena_ore",
             "halite_ore", "deepslate_halite_ore"),
-        List.of("raw_nickel", "chromite", "raw_lead", "borax", "gypsum",
+        List.of("chromite", "raw_lead", "borax", "gypsum",
             "asbestos"),
         List.of("salt", "sulfur_dust",
             "iron_sulfate_hydrate", "nickel_oxide", "chromium_oxide", "iron_oxide_red",

@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "create_kombinat:deepslate_pentlandite_ore",
     "create_kombinat:deepslate_chromite_ore",
     "create_kombinat:deepslate_halite_ore",
     "create_kombinat:deepslate_galena_ore"

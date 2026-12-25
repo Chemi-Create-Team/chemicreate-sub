@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Nickel, ferrochrome and stainless steel in Create's open basin, before any stainless machine exists.
 
-Pentlandite is roasted in the air over a heated basin; its sulfur leaves as gas. Nickel oxide and chromite are reduced with carbon
+Crushed nickel is roasted in the air over a heated basin; its sulfur leaves as gas. Nickel oxide and chromite are reduced with carbon
 powder over a superheated basin. Carbon cannot strip chromite's iron, so it gives ferrochrome, the iron-chromium alloy real stainless
 steel is made from; its iron counts towards the steel. Run from the repository root.
 """

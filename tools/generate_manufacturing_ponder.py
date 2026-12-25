@@ -483,10 +483,9 @@ route('refrigeration', ('Coolants — refrigeration and ice', '冷媒の製造�
     step('vessel', 'pressure_reaction/freeze_water', 'Cool a water-filled stirred vessel with a cooling source to make ice.', '水入りの撹拌槽を、冷熱源で冷やして氷を作ります。', '用冷源冷却盛水搅拌槽以制冰。'),
 ], family='coolants')
 
-route('nickel', ('From raw nickel to nickel', 'ニッケルの原石からニッケルを作る', '从粗镍制取镍'),
-    ['pentlandite_ore', 'deepslate_pentlandite_ore', 'raw_nickel', 'nickel_oxide', 'nickel_ingot', 'nickel_sheet'], [
-    step('crushing', 'create:crushing/raw_nickel', 'Crush raw nickel or nickel ore in Create Crushing Wheels to obtain crushed raw nickel.', 'Createの粉砕ホイールでニッケルの原石または鉱石を粉砕します。', '用机械动力粉碎轮将粗镍或镍矿石粉碎成粉碎镍矿。'),
-    step('mixing', 'mixing/nickel_oxide_roasted_in_air', 'Roast one crushed raw nickel in a heated basin to obtain one nickel oxide and one iron nugget.', '加熱した鉢で砕かれたニッケルの原石1個を焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。', '在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。'),
+route('nickel', ('Nickel from tailings', '尾鉱泥からニッケルを作る', '从尾矿泥制取镍'),
+    ['nickel_oxide', 'nickel_ingot', 'nickel_sheet'], [
+    step('mixing', 'mixing/nickel_oxide_roasted_in_air', 'Wash tailings mud for crushed nickel. Roast one portion in a heated basin to obtain one nickel oxide and one iron nugget.', '尾鉱泥の水洗いで得た砕かれたニッケルの原石1個を加熱した鉢で焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。', '水洗尾矿泥获得粉碎镍矿。在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。'),
     step('mixing', 'mixing/nickel_ingot_reduced_with_carbon', 'Superheat the nickel oxide with carbon powder in the basin to reduce it to nickel.', '超加熱した鉢で、酸化ニッケルを炭素粉と混ぜてニッケルに還元します。', '在超级加热的工作盆中把氧化镍与碳粉混合，还原成镍。'),
     step('vessel', 'pressure_reaction/nickel_ingot', 'Reducing with hydrogen needs no carbon and gives back water.', '水素で還元すると炭素が要らず、水も回収できます。', '用氢还原无需碳，还能回收水。'),
     step('pressing', 'pressing/nickel_sheet', 'Press the nickel into sheets for electrodes, alloys and fluid equipment.', 'ニッケルを板にプレスし、電極・合金・流体設備へ使います。', '将镍压成板，供电极、合金与流体设备使用。'),

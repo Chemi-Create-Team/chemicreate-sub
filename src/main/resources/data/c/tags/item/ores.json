@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "#c:ores/pentlandite",
     "#c:ores/chromite",
     "#c:ores/salt",
     "#c:ores/galena"

@@ -29,7 +29,7 @@ public class CarbonSteelGameTests {
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 60)
-    public static void pentlanditeAndChromiteBecomeStainlessSteelInTheBasinAlone(GameTestHelper h) {
+    public static void crushedNickelAndChromiteBecomeStainlessSteelInTheBasinAlone(GameTestHelper h) {
         var pos = new BlockPos(4, 2, 4);h.setBlock(pos, AllBlocks.BASIN.get());h.setBlock(pos.above(2), AllBlocks.MECHANICAL_MIXER.get());
         h.runAfterDelay(5, () -> {
             var basin = (BasinBlockEntity) h.getBlockEntity(pos);

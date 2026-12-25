@@ -10,7 +10,6 @@ from generate_uranium_assets import full_cube, tag, item, fluid, fluid_out, deep
 # Ore: (worldgen size, count, lowest y, highest y, names en/ja/zh of ore and mineral).
 ORES = {
     'bauxite': (12, 4, 32, 112, ('Bauxite Ore', 'ボーキサイト鉱石', '铝土矿石'), ('Bauxite', 'ボーキサイト', '铝土矿')),
-    'pentlandite': (6, 3, -56, 16, ('Pentlandite Ore', 'ペントランド鉱石', '镍黄铁矿石'), ('Raw Nickel', 'ニッケルの原石', '粗镍')),
     'chromite': (7, 3, -48, 32, ('Chromite Ore', 'クロム鉄鉱石', '铬铁矿石'), ('Chromite', 'クロム鉄鉱', '铬铁矿')),
 }
 OXIDES = {
@@ -40,7 +39,7 @@ def blocks():
     silk = {'condition': 'minecraft:match_tool', 'predicate': {'predicates': {'minecraft:enchantments': [{'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}}
     stone_ids, deep_ids = [], []
     for ore, (*_, size, count, low, high, _, _) in ORES.items():
-        metal = {'pentlandite': 'nickel', 'galena': 'lead'}.get(ore)
+        metal = {'galena': 'lead'}.get(ore)
         raw = 'raw_' + metal if metal else ore
         if metal:
             tag(f'c/tags/item/raw_materials/{metal}.json', [NS + raw])
@@ -107,7 +106,7 @@ def translations():
         for ore, (*_, ore_names, mineral) in ORES.items():
             data[f'block.create_kombinat.{ore}_ore'] = ore_names[index]
             data[f'block.create_kombinat.deepslate_{ore}_ore'] = ('Deepslate ', '深層', '深板岩')[index] + ore_names[index]
-            data[f"item.create_kombinat.{dict(pentlandite='raw_nickel', galena='raw_lead').get(ore, ore)}"] = mineral[index]
+            data[f"item.create_kombinat.{dict(galena='raw_lead').get(ore, ore)}"] = mineral[index]
         for oxide, (_, names) in OXIDES.items(): data[f'item.create_kombinat.{oxide}'] = names[index]
         for id, names in FLUIDS.items(): data[f'fluid.create_kombinat.{id}'] = names[index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))

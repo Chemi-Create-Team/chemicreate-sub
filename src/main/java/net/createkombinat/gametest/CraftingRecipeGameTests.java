@@ -263,16 +263,13 @@ public class CraftingRecipeGameTests {
         var manager = h.getLevel().getRecipeManager();
         var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
         var access = h.getLevel().registryAccess();
-        for (String metal : List.of("lead", "nickel")) {
-            String mineral = metal.equals("lead") ? "galena" : "pentlandite";
-            var crushed = items.get(net.minecraft.resources.ResourceLocation.parse("create:crushed_raw_" + metal));
-            for (String source : List.of("raw_" + metal, mineral + "_ore", "deepslate_" + mineral + "_ore")) {
-                var raw = items.get(CreateKombinat.location(source)).getDefaultInstance();
-                String path = source.equals("raw_" + metal) ? "raw_" + metal : metal + "_ore";
-                var recipe = manager.byKey(net.minecraft.resources.ResourceLocation.parse("create:crushing/" + path)).orElseThrow().value();
-                h.assertTrue(!raw.isEmpty() && recipe.getIngredients().getFirst().test(raw)
-                    && recipe.getResultItem(access).is(crushed), "Create crushes " + source + " into " + metal);
-            }
+        var crushed = com.simibubi.create.AllItems.CRUSHED_LEAD.get();
+        for (String source : List.of("raw_lead", "galena_ore", "deepslate_galena_ore")) {
+            var raw = items.get(CreateKombinat.location(source)).getDefaultInstance();
+            String path = source.equals("raw_lead") ? "raw_lead" : "lead_ore";
+            var recipe = manager.byKey(net.minecraft.resources.ResourceLocation.parse("create:crushing/" + path)).orElseThrow().value();
+            h.assertTrue(!raw.isEmpty() && recipe.getIngredients().getFirst().test(raw)
+                && recipe.getResultItem(access).is(crushed), "Create crushes " + source + " into lead");
         }
         var reaction = manager.byKey(CreateKombinat.location("pressure_reaction/galena_direct_smelting")).orElseThrow().value();
         var nuggets = reaction.getResultItem(access);
