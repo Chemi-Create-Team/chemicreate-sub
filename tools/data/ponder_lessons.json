@@ -989,31 +989,6 @@
     "ja_jp": "両方の戻り水を回収します。加圧給水を作る加熱レシピを通して原子炉へ戻します。",
     "zh_cn": "回收两路回水。通过加热配方制成加压给水，再送回反应堆。"
   },
-  "quarry_frame.title": {
-    "en_us": "Set a quarry range on its drive",
-    "ja_jp": "本体で範囲を決めるクァーリー",
-    "zh_cn": "在驱动端设置采石范围"
-  },
-  "quarry_frame.supply": {
-    "en_us": "Stock the chest above the chute to feed the drive. Funnels and other standard item transport also work.",
-    "ja_jp": "シュートの上のチェストへ不足品を入れると、駆動部へ補給できます。ファンネルなど通常のアイテム搬送も使えます。",
-    "zh_cn": "把缺少的材料放入溜槽上方的箱子即可补给驱动端，也可使用漏斗等标准物品运输。"
-  },
-  "quarry_frame.build": {
-    "en_us": "Metal girders build four legs reaching down to the ground, then two rails. If building pauses, check the missing counts and the indicated obstruction.",
-    "ja_jp": "補給したメタルガーダーで、地面まで届く4本の脚と2列のレールを建てます。止まったら不足数と障害物の位置を確認します。",
-    "zh_cn": "用补给的金属梁搭建直达地面的四根支腿和两条轨道，停工时查看缺额与障碍物位置。"
-  },
-  "quarry_frame.outlet": {
-    "en_us": "Collect ore thrown from the belt end beside the drive. A blocked route fills the head bin and stops drilling without losing its contents.",
-    "ja_jp": "駆動部の横のベルト終端から出る鉱石を回収します。搬出が詰まってヘッドの箱が満杯になると、内容物を保ったまま採掘が止まります。",
-    "zh_cn": "回收驱动端旁传送带末端抛出的矿石，运输堵塞且钻头料箱装满时会保留物品并停止采掘。"
-  },
-  "quarry_frame.dig": {
-    "en_us": "The bridge and drill move across the area, then work down layer by layer. Higher shaft RPM increases their speed.",
-    "ja_jp": "橋とドリルが範囲内を移動し、一層ずつ下へ掘ります。入力回転数を上げると速くなります。",
-    "zh_cn": "桥架与钻头在范围内移动，逐层向下采掘，提高输入转速可加快作业。"
-  },
   "ammonia_separator.relief": {
     "en_us": "Keep both product outlets clear. A full outlet stops separation without consuming feed.",
     "ja_jp": "液体・気体の両出口を搬出します。満杯になると原料を消費せずに停止します。",
@@ -3099,56 +3074,6 @@
     "ja_jp": "ANFO・紙・レッドストーンを組み合わせ、既存の発破薬アイテムを製作します。\n%s → %s",
     "zh_cn": "将ANFO、纸与红石组合为已有采矿炸药物品。\n%s → %s"
   },
-  "quarry_frame.belt": {
-    "en_us": "Long routes use several ordinary Create belts, each within the configured limit. Supply belt connectors, shafts and encased chain drives for the connected drive line.",
-    "ja_jp": "長い搬出路は、通常のCreateベルト数本につないで作ります。ベルトコネクター・シャフト・ケース入りチェーンドライブも補給します。",
-    "zh_cn": "长距离输出由多条不超过配置上限的普通传送带连接，需补给传送带连接器、传动杆和封装链传动箱。"
-  },
-  "quarry_frame.belt_repair": {
-    "en_us": "Reversed horizontal sections matching the output route are repaired automatically. Cargo stays on the belt as digging resumes.",
-    "ja_jp": "搬出路の寸法に合う水平ベルトが逆向きなら、自動で向きを直します。搬送品を保ったまま採掘を再開します。",
-    "zh_cn": "与输出路线尺寸相符的反向水平传送带会自动修复，保留货物并恢复采掘。"
-  },
-  "quarry_frame.flow": {
-    "en_us": "The bellows chute lifts ore onto the moving bridge belt, which feeds the side belt. Stopping rotation stops both transport and the bridge belt.",
-    "ja_jp": "蛇腹シュートで上げた鉱石を、動く橋のベルトから側面のベルトへ渡します。回転を止めると搬送と橋のベルトも止まります。",
-    "zh_cn": "伸缩溜槽将矿石提升至运动的桥架传送带，再交给侧面传送带。停止旋转动力时，运输和桥架传送带都会停止。"
-  },
-  "quarry_frame.size": {
-    "en_us": "With redstone off, use the wrench value settings on the two outward faces. Each value is the digging distance in the opposite direction from that face.",
-    "ja_jp": "信号を切り、外側の2面へレンチを合わせて長さ・幅を設定します。それぞれ、その面の反対方向に掘るマス数です。",
-    "zh_cn": "关闭红石，在外侧两个面用扳手设置长度和宽度，每个数值表示向该面反方向采掘的距离。"
-  },
-  "quarry_frame.missing": {
-    "en_us": "Read all missing parts on the drive with goggles. Placed parts and stored supplies are already deducted.",
-    "ja_jp": "ゴーグルで駆動部を見ると、建設と搬出に必要な不足品が分かります。設置済み部材と在庫は差し引かれます。",
-    "zh_cn": "戴护目镜查看驱动端可见建造与运输所缺部件，已安装部件及库存会自动扣除。"
-  },
-  "quarry_frame.power": {
-    "en_us": "Supply rotation from inside the pit and switch on redstone. The drive builds the frame and fits its stored drill.",
-    "ja_jp": "採掘場の内側から回転を入れ、レバーをオンにします。枠の建設と在庫のドリル装着は自動です。",
-    "zh_cn": "从矿坑内侧输入旋转动力并打开拉杆，驱动端自动建造框架和安装库存钻头。"
-  },
-  "quarry_frame.stop": {
-    "en_us": "Switch off redstone to pause digging; cutting rotation stops transport too. Restore the signal and rotation to resume.",
-    "ja_jp": "レッドストーンを切ると採掘を一時停止します。回転も止めると搬送も止まり、信号と回転を戻すと再開します。",
-    "zh_cn": "断开红石可暂停采掘，停止旋转还会暂停运输，恢复信号与旋转即可继续。"
-  },
-  "quarry_frame.place": {
-    "en_us": "Place the drive at a corner of the pit. Use a wrench on its top to turn the quarry direction.",
-    "ja_jp": "駆動部を採掘範囲の角へ置きます。上面へのレンチ操作で、掘る向きを回せます。",
-    "zh_cn": "把驱动端放在矿坑一角，用扳手操作顶面可转动采掘方向。"
-  },
-  "quarry_frame.drive_line": {
-    "en_us": "The outside chain drives distribute rotation to every belt section. Keep this row and the transfer points clear.",
-    "ja_jp": "外側のチェーンドライブ列で、各ベルト区画へ回転を渡します。この列と受け渡し部分を空けておきます。",
-    "zh_cn": "外侧链传动箱把旋转动力传给每一段传送带，保持该排及交接点畅通。"
-  },
-  "quarry_frame.obstruction": {
-    "en_us": "A red outline marks the block that stops construction of the frame or side belt. Remove it to resume building.",
-    "ja_jp": "枠や側面ベルトの建設を止めているブロックが赤い枠で表示されます。取り除くと建設が再開します。",
-    "zh_cn": "红色轮廓标出阻挡框架或侧面传送带施工的方块。移除它即可继续建造。"
-  },
   "horizontal_tank.heating": {
     "en_us": "The gauge shows stored steam. Goggles show Create’s boiler panel and the current steam flow in mB/s.",
     "ja_jp": "計器の針は蒸気の充填率を示します。ゴーグルはCreate標準のボイラー表示に蒸気流量（mB/s）を加えます。",
@@ -3603,16 +3528,6 @@
     "en_us": "Electrolyze sulfurous acid. Collect hydrogen through the upper cathode pipe and sulfuric acid below.\n%s → %s",
     "ja_jp": "亜硫酸を電気分解します。陰極側の上の細管から水素、鉢の下半分から硫酸を回収します。\n%s → %s",
     "zh_cn": "电解亚硫酸。从阴极侧上方的细管收集氢气，从盆的下半部回收硫酸。\n%s → %s"
-  },
-  "quarry_frame.pumping": {
-    "en_us": "The quarry clears water and lava from each row before digging it.",
-    "ja_jp": "クァーリーは各列を掘る前に、水と溶岩を自動で抜きます。",
-    "zh_cn": "采掘机在开挖每一列前会自动清除水和熔岩。"
-  },
-  "quarry_frame.work_time": {
-    "en_us": "The active quarry keeps its work area loaded until the output belt is empty. Look at the drive with goggles to see the estimated digging time left.",
-    "ja_jp": "稼働を始めると、搬出が終わるまで作業範囲を読み込み続けます。ゴーグルで駆動部を見ると採掘の残り時間が分かります。",
-    "zh_cn": "采掘机启动后会保持作业区域加载，直到传送带上的物品运完。戴护目镜查看驱动端可见预计剩余采掘时间。"
   },
   "wet_processing.title": {
     "en_us": "Wet leaching and slow clarification",

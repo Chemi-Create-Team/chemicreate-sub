@@ -102,17 +102,16 @@ public class CECreativeModeTabs {
 
     /** Equipment groups in display order. */
     private static final List<List<String>> EQUIPMENT_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
-        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "glass_pipe", "stainless_steel_pump",
-            "narrow_pipe", "glass_narrow_pipe", "narrow_pump", "pressure_reducing_valve", "smart_control_pipe"),
-        List.of("instrument_link", "instrument_panel", "instrument_board",
-            "iron_tank", "tank_casing", "gas_holder", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3"),
-        List.of("stirred_tank", "covered_stirred_tank", "tubular_reactor", "reaction_tower", "steam_gasifier",
-            "fractionating_column", "large_absorption_tower", "gas_liquid_separator", "clarifier_center_drive"),
-        List.of("stainless_boiler", "boiler_safety_valve", "flare_tip", "fluid_heat_exchanger",
-            "closed_cooling_tower_layer", "open_cooling_tower_layer", "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),
-        List.of("reciprocating_compressor", "centrifugal_compressor", "large_flywheel", "iron_spout", "iron_item_drain",
-            "stainless_steel_basin", "electrolysis_electrode_head", "empty_lead_acid_battery", "lead_acid_battery"),
-        List.of("facility_constructor", "industrial_ladder", "vault_hatch", "quarry_drive", "agricultural_sprayer")
+        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "glass_pipe", "stainless_steel_pump", "narrow_pipe", "glass_narrow_pipe", "narrow_pump", "pressure_reducing_valve", "smart_control_pipe"),
+        List.of("iron_tank", "tank_casing", "gas_holder", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3"),
+        List.of("iron_spout", "iron_item_drain", "agricultural_sprayer"),
+        List.of("reciprocating_compressor", "centrifugal_compressor", "large_flywheel"),
+        List.of("stainless_boiler", "boiler_safety_valve", "flare_tip", "fluid_heat_exchanger", "closed_cooling_tower_layer", "open_cooling_tower_layer", "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),
+        List.of("fractionating_column", "large_absorption_tower", "gas_liquid_separator", "clarifier_center_drive"),
+        List.of("stirred_tank", "covered_stirred_tank", "tubular_reactor", "reaction_tower", "steam_gasifier"),
+        List.of("stainless_steel_basin", "electrolysis_electrode_head", "empty_lead_acid_battery", "lead_acid_battery"),
+        List.of("instrument_link", "instrument_panel", "instrument_board"),
+        List.of("facility_constructor", "industrial_ladder", "vault_hatch")
     ));
 
     private static void display(CreativeModeTab.Output output) {

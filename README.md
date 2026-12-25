@@ -27,7 +27,7 @@ Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（mod ID 
 - **熱・冷却・配管**：[流体の状態](docs/fluid-states.md)、[熱交換器](docs/thermal-equipment.md)、[押込通風式空冷式熱交換器](docs/forced-draft-cooler.md)、[冷却・液化](docs/refrigeration.md)、[ステンレスボイラー](docs/horizontal-tank-boiler.md)、[配管とタンク](docs/pipes-and-tanks.md)、[気液二相流](docs/two-phase-flow.md)、[材質ポンプ](docs/material-pumps.md)。
 - **計装・制御（DCS）**：計器盤・計器リンク・DCS端末・スマート制御弁、[機械の状態表示](docs/machine-displays.md)、[エンジニアゴーグル](docs/goggle-tooltip.md)。
 - **電力**：[電力（CEE接続）](docs/electric-power.md)、[電池](docs/batteries.md)、[燃料電池](docs/fuel-cell.md)、[送電鉄塔](docs/transmission-tower.md)、[発電所補機](docs/power-plant-expansion.md)、[CDG統合](docs/diesel-generators-integration.md)。
-- **建設・保管**：[施設建設機](docs/facility-constructor.md)、[保管庫ハッチ](docs/vault-hatch.md)、[クァーリー](docs/quarry.md)、[閃緑岩ケーシング](docs/diorite-casing.md)、[セメントと工業建材](docs/industrial-building-materials.md)。
+- **建設・保管**：[施設建設機](docs/facility-constructor.md)、[保管庫ハッチ](docs/vault-hatch.md)、[閃緑岩ケーシング](docs/diorite-casing.md)、[セメントと工業建材](docs/industrial-building-materials.md)。
 
 すべての設備には、Create標準のPonderで組み立て・接続・運転を確認できる案内があります（[PONDER_GUIDE.md](PONDER_GUIDE.md)）。進行の実績は[docs/manual.md](docs/manual.md)、他のMODから使うAPIは[docs/api.md](docs/api.md)にあります。
 

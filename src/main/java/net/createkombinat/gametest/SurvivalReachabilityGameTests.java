@@ -25,7 +25,7 @@ import net.neoforged.neoforge.gametest.*;
 public final class SurvivalReachabilityGameTests {
     /** The overhaul specification requires these systems to be audited but not changed or made part of this gate. */
     private static final Set<String> REPORT_ONLY_ITEMS = Set.of(
-        "serpentinite", "crane_drive", "quarry_drive");
+        "serpentinite", "crane_drive");
     /** Recipe-internal stock and wood created directly in the world are not inventory goals. */
     private static final Set<String> NON_GOALS = Set.of("charred_wood");
     // Keep items recovered from old machines out of the new-world production audit.

@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** Draws one gantry part of a crane or quarry at an offset from its block entity. */
+/** Draws one gantry part of a crane at an offset from its block entity. */
 public final class GantryRenderHelper {
     private GantryRenderHelper() { }
 

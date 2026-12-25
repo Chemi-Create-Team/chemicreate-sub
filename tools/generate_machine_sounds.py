@@ -33,7 +33,6 @@ PROFILES = {
     'separator_drum': (102, .06, .65, 3, .72, 'bubbles'),
     'distillation': (85, .06, .72, 2, .34, 'bubbles'),
     'electrolysis': (167, .14, .45, 8, .35, 'bubbles'),
-    'quarry': (55, .30, .46, 6.5, .43, 'piston'),
     'gasifier': (43, .10, .68, 3, .43, 'fire'),
     'motor_generator': (120, .34, .22, 8, .14, 'electric'),
     'flywheel': (73, .29, .45, 4.5, .11, 'rotor'),

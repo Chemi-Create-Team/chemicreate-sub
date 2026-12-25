@@ -13,10 +13,6 @@ MAST = (192, 199, 181)
 RAIL = (132, 83, 57)
 DARK = (64, 68, 72)
 ANDESITE = (110, 119, 112)
-QUARRY_RED = (139, 67, 48)
-QUARRY_DARK_RED = (83, 43, 38)
-QUARRY_STEEL = (58, 62, 66)
-QUARRY_BRASS = (174, 132, 62)
 
 
 def tex(name): return NS + 'block/crane/' + name
@@ -113,96 +109,6 @@ def drive_top(x, y):
     return paint(x, y, 'crane_drive_top')
 
 
-def quarry_girder(x, y):
-    """Red-oxide structural steel with one repeated diagonal brace per bridge section."""
-    if y in (0, 15) or x in (0, 15): return shade(QUARRY_DARK_RED, -18)
-    if y in (1, 14) or x in (1, 14): return shade(QUARRY_RED, 20 if y == 1 else -8)
-    diagonal = abs(y - (15 - x)) <= 1
-    if diagonal: return shade(QUARRY_RED, 18 if y < 8 else -4)
-    if (x, y) in ((3, 3), (12, 12)): return shade(QUARRY_BRASS, 8)
-    return shade(QUARRY_DARK_RED, grain('quarry_girder', x, y, 1.4) + (8 if y < 7 else -6))
-
-
-def quarry_girder_top(x, y):
-    if x in (0, 15) or y in (0, 15): return shade(QUARRY_DARK_RED, -22)
-    if x in (1, 14) or y in (1, 14): return shade(QUARRY_RED, 18 if x in (1, 14) else 8)
-    if x in (4, 11) and y in (4, 11): return shade(QUARRY_BRASS, -2)
-    return shade(QUARRY_RED, grain('quarry_girder_top', x, y, 1.3) + (5 if x < 8 else -8))
-
-
-def quarry_truck(x, y):
-    if y <= 7:
-        if x in (0, 15) or y == 0: return shade(QUARRY_DARK_RED, -18)
-        if abs(y - (8 - abs(x - 7.5) // 2)) <= .5: return shade(QUARRY_RED, 12)
-        return shade(QUARRY_DARK_RED, grain('quarry_truck_frame', x, y, 1.2))
-    wheel = min((x - 4) ** 2, (x - 11) ** 2) + (y - 11.5) ** 2
-    if wheel < 10: return shade(QUARRY_STEEL, 18 if wheel < 2 else -24 if wheel > 7 else grain('quarry_wheel', x, y, 1.3))
-    if y in (14, 15): return shade(QUARRY_DARK_RED, -24 if y == 15 else 8)
-    return shade(QUARRY_STEEL, grain('quarry_truck', x, y, 1.2) - 8)
-
-
-def quarry_carriage(x, y):
-    """A dark pinion housing with a red-oxide frame, matching Create's readable carriage silhouette."""
-    if x in (0, 15) or y in (0, 15): return shade(QUARRY_DARK_RED, -24)
-    if x in (1, 14) or y in (1, 14): return shade(QUARRY_RED, 12 if x == 1 or y == 1 else -8)
-    radius = (x - 7.5) ** 2 + (y - 7.5) ** 2
-    if radius < 2.5: return shade(QUARRY_BRASS, 8 if x + y < 15 else -12)
-    if radius < 16: return shade(QUARRY_STEEL, 22 if y < 7 else -18)
-    if radius < 27: return shade(QUARRY_STEEL, -28 if (x + y) % 3 else -10)
-    if (x, y) in ((3, 3), (12, 3), (3, 12), (12, 12)): return shade(QUARRY_BRASS, -2)
-    return shade((45, 48, 51), grain('quarry_carriage', x, y, 1.3))
-
-
-def quarry_trolley(x, y):
-    if x in (0, 15) or y in (0, 15): return shade(QUARRY_STEEL, -30)
-    if x in (1, 14) or y == 1: return shade(QUARRY_STEEL, 16)
-    if 4 <= x <= 11 and 5 <= y <= 11:
-        if x in (4, 11) or y in (5, 11): return shade(QUARRY_BRASS, -8)
-        return shade((45, 48, 51), grain('quarry_hoist_drum', x, y, 1.5) + (8 if y % 3 == 0 else -8))
-    if x in (3, 12): return shade(QUARRY_RED, 8 if x == 3 else -10)
-    return shade(QUARRY_STEEL, grain('quarry_trolley', x, y, 1.6))
-
-
-def quarry_drill_stem(x, y):
-    """A rigid square kelly stem: four steel rails, red collars and a dark central drive shaft."""
-    if y in (0, 1, 14, 15): return shade(QUARRY_RED, 14 if y in (1, 14) else -22)
-    if x in (3, 4): return shade(QUARRY_STEEL, 18 if x == 3 else -12)
-    if x in (11, 12): return shade(QUARRY_STEEL, 8 if x == 11 else -22)
-    if 6 <= x <= 9: return shade((40, 43, 46), 12 if x <= 7 else -16)
-    if x in (2, 13): return shade(QUARRY_DARK_RED, grain('quarry_drill_stem', x, y, .8))
-    return None
-
-
-def quarry_grapple(x, y):
-    if y <= 2: return shade(QUARRY_RED, 10 if y == 1 else -20)
-    return shade(QUARRY_STEEL, (16, 4, -8, -18)[x % 4] + grain('quarry_grapple', x, y, 1.2))
-
-
-def quarry_drive_side(x, y):
-    if x in (0, 15) or y in (0, 15): return shade(QUARRY_DARK_RED, -24)
-    if x in (1, 14) or y == 1: return shade(QUARRY_RED, 20)
-    if 3 <= x <= 12 and 4 <= y <= 10:
-        if x in (3, 12) or y in (4, 10): return shade(QUARRY_STEEL, -20)
-        if y in (6, 8): return shade((35, 38, 41), -20)
-        return shade(QUARRY_STEEL, grain('quarry_drive_vent', x, y, 1.5) - 8)
-    if (x, y) in ((3, 3), (12, 3), (3, 12), (12, 12)): return shade(QUARRY_BRASS, 2)
-    return shade(QUARRY_RED, grain('quarry_drive_side', x, y, 1.3))
-
-
-def quarry_drive_end(x, y):
-    if 6 <= x <= 9 and 6 <= y <= 9: return None
-    radius = (x - 7.5) ** 2 + (y - 7.5) ** 2
-    if radius < 4.6 ** 2: return shade(QUARRY_STEEL, 18 if y < x else -22)
-    return quarry_girder_top(x, y)
-
-
-def quarry_drive_top(x, y):
-    if 3 <= x <= 12 and 3 <= y <= 12:
-        if x in (3, 12) or y in (3, 12): return shade(QUARRY_STEEL, -20)
-        return shade((43, 46, 49), grain('quarry_drive_hatch', x, y, 1.4))
-    return quarry_girder_top(x, y)
-
-
 def textures():
     save('girder', girder, T)
     save('girder_top', girder_top, T)
@@ -217,16 +123,6 @@ def textures():
     save('drive_end', drive_end, T)
     save('drive_top', drive_top, T)
     save('drive_inner', lambda x, y: shade(DARK, grain('crane_inner', x, y, 1)), T)
-    save('quarry_girder', quarry_girder, T)
-    save('quarry_girder_top', quarry_girder_top, T)
-    save('quarry_truck', quarry_truck, T)
-    save('quarry_carriage', quarry_carriage, T)
-    save('quarry_trolley', quarry_trolley, T)
-    save('quarry_drill_stem', quarry_drill_stem, T)
-    save('quarry_grapple', quarry_grapple, T)
-    save('quarry_drive_side', quarry_drive_side, T)
-    save('quarry_drive_end', quarry_drive_end, T)
-    save('quarry_drive_top', quarry_drive_top, T)
 
 
 
@@ -263,9 +159,6 @@ def models():
                 'up': face([x, z, X, Z], 'top' if Y == 16 else 'inner', 'up' if Y == 16 else None),
                 'down': face([x, 16 - Z, X, 16 - z], 'top' if y == 0 else 'inner', 'down' if y == 0 else None)}))
     drive = model('drive', t, elements)
-    quarry_drive = model('quarry_drive', {
-        'side': tex('quarry_drive_side'), 'end': tex('quarry_drive_end'), 'top': tex('quarry_drive_top'),
-        'inner': tex('drive_inner'), 'particle': tex('quarry_drive_top')}, elements)
     # Partial models drawn by the renderer; the girder and trucks run along X, across the rails.
     girder_parts = [
         box((0, 2, 0, 16, 10, 16), {'north': face([0, 4, 16, 12], 'side'), 'south': face([0, 4, 16, 12], 'side'),
@@ -273,7 +166,6 @@ def models():
                                     'east': face([0, 2, 16, 10], 'top'), 'west': face([0, 2, 16, 10], 'top')}),
         box((0, 10, -2, 16, 11, 18), all_faces('top'))]
     model('girder', {'side': tex('girder'), 'top': tex('girder_top'), 'particle': tex('girder')}, girder_parts)
-    model('quarry_girder', {'side': tex('quarry_girder'), 'top': tex('quarry_girder_top'), 'particle': tex('quarry_girder')}, girder_parts)
     truck_parts = [
         box((0, 0, -2, 16, 11, 18), {'north': face([0, 5, 16, 16], 'side'), 'south': face([0, 5, 16, 16], 'side'),
                                     'east': face([1, 5, 15, 16], 'side'), 'west': face([1, 5, 15, 16], 'side'),
@@ -292,9 +184,6 @@ def models():
     model('end_truck', {
         'side': tex('truck'), 'top': tex('girder_top'), 'frame': tex('girder_top'),
         'dark': tex('drive_inner'), 'carriage': tex('reactor_carriage'), 'particle': tex('truck')}, truck_parts + carriage_parts)
-    model('quarry_end_truck', {
-        'side': tex('quarry_truck'), 'top': tex('quarry_girder_top'), 'frame': tex('quarry_girder_top'),
-        'dark': tex('quarry_trolley'), 'carriage': tex('quarry_carriage'), 'particle': tex('quarry_truck')}, truck_parts + carriage_parts)
     def part(bounds, texture):
         x, y, z, X, Y, Z = bounds
         return box(bounds, {
@@ -311,16 +200,6 @@ def models():
             trolley_parts.append(box((x, 29, z, x + 1, 32, z + 1), all_faces('rail', (0, 0, 1, 3))))
     for z in (1, 14): trolley_parts.append(box((1, 31, z, 15, 32, z + 1), all_faces('rail', (0, 0, 14, 1))))
     model('trolley', {'frame': tex('frame'), 'paint': tex('girder'), 'mast': tex('mast'), 'actuator': tex('trolley'), 'rail': tex('railing'), 'particle': tex('frame')}, trolley_parts)
-    quarry_trolley_parts = [box((1, 14, -4, 15, 17, 20), all_faces('red')), box((3, -6, 3, 13, 2, 13), all_faces('dark'))]
-    for z,Z in ((-4,0),(16,20)): quarry_trolley_parts.append(box((1, 0, z, 15, 14, Z), all_faces('dark')))
-    for x in (1, 11):
-        for z in (-4, 16): quarry_trolley_parts.append(box((x, 9, z, x + 4, 14, z + 4), all_faces('dark')))
-    model('quarry_trolley', {'red': tex('quarry_girder'), 'dark': tex('quarry_trolley'), 'particle': tex('quarry_trolley')}, quarry_trolley_parts)
-    model('quarry_drill_stem_segment', {'stem': tex('quarry_drill_stem'), 'particle': tex('quarry_drill_stem')}, [
-        part((3, 0, 3, 5, 16, 5), 'stem'), part((11, 0, 3, 13, 16, 5), 'stem'),
-        part((3, 0, 11, 5, 16, 13), 'stem'), part((11, 0, 11, 13, 16, 13), 'stem'),
-        part((7, 0, 7, 9, 16, 9), 'stem'),
-        part((3, 0, 3, 13, 2, 13), 'stem'), part((3, 14, 3, 13, 16, 13), 'stem')])
     model('mast_segment', {'m': tex('mast'), 'particle': tex('mast')}, [part((5, 0, 5, 11, 16, 11), 'm')])
     model('mast_lower_segment', {'m': tex('mast'), 'particle': tex('mast')}, [part((3, 0, 3, 13, 16, 13), 'm')])
     model('mast_head', {'m': tex('mast'), 'p': tex('girder'), 's': tex('grapple'), 'particle': tex('mast')}, [
@@ -333,23 +212,20 @@ def models():
         box((6, 0, 3, 10, 10, 5), all_faces('g', (0, 3, 2, 13))),
         box((6, 0, 11, 10, 10, 13), all_faces('g', (0, 3, 2, 13)))]
     model('grapple', {'g': tex('grapple'), 'particle': tex('grapple')}, grapple_parts)
-    model('quarry_grapple', {'g': tex('quarry_grapple'), 'particle': tex('quarry_grapple')}, grapple_parts)
     # Both crane drives share the model; the facing only says which way the rails run.
     rotation = {'z': {}, 'x': {'y': 90}, 'y': {'x': 90}}
     for id in ('crane_drive', 'fusion_crane_drive'):
         write(A / 'blockstates' / f'{id}.json', {'variants': {f'axis={axis},facing={facing}': {'model': drive, **rotation[axis]}
                                                               for axis in 'xyz' for facing in ('north', 'east', 'south', 'west')}})
         write(A / 'models/item' / f'{id}.json', {'parent': drive})
-    quarry_blockstate()
-    write(A / 'models/item/quarry_drive.json', {'parent': quarry_drive})
 
 
 def data():
-    for id in ('crane_drive', 'fusion_crane_drive', 'quarry_drive'):
+    for id in ('crane_drive', 'fusion_crane_drive'):
         write(D / 'loot_table/blocks' / f'{id}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + id}],
                                                                                              'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
     tag = A.parents[1] / 'data/minecraft/tags/block/mineable/pickaxe.json'; values = json.loads(tag.read_text(encoding='utf8'))
-    for id in ('crane_drive', 'fusion_crane_drive', 'quarry_drive'):
+    for id in ('crane_drive', 'fusion_crane_drive'):
         if NS + id not in values['values']: values['values'].append(NS + id)
     write(tag, values)
     r = D / 'recipe'
@@ -359,21 +235,16 @@ def data():
     write(r / 'fusion_crane_drive.json', {'type': 'minecraft:crafting_shapeless', 'ingredients': [{'item': 'create:gantry_carriage'}, {'item': 'create:rope_pulley'},
                                                                                                 {'item': 'create:precision_mechanism'}, {'item': NS + 'fusion_reinforced_casing'}],
                                           'result': {'id': NS + 'fusion_crane_drive', 'count': 1}})
-    write(r / 'quarry_drive.json', {'type': 'minecraft:crafting_shapeless', 'ingredients': [{'item': 'create:gantry_carriage'}, {'item': 'create:mechanical_drill'},
-                                                                                          {'item': 'create:precision_mechanism'}, {'item': 'create:andesite_casing'}],
-                                    'result': {'id': NS + 'quarry_drive', 'count': 1}})
 
 
 NAMES = {
     'block.create_kombinat.crane_drive': ('RBMK Fuel Crane Drive', 'RBMK燃料交換クレーン駆動部'),
     'block.create_kombinat.fusion_crane_drive': ('Fusion Maintenance Crane Drive', '核融合炉保守クレーン駆動部'),
-    'block.create_kombinat.quarry_drive': ('Quarry Drive', 'クァーリー駆動部'),
 }
 CRANE = {
     'frame_missing': ('Missing: metal girders %s', '不足：メタルガーダー %s'),
     'crane_length': ('Rail length, forward from the drive', 'レールの長さ（正面方向）'),
     'crane_width': ('Span to the right of the rails', 'スパン（右側へ）'),
-    'status.frame_build': ('Building the configured quarry frame', '設定した範囲の枠組みを建設中'),
     'status.frame_supplies': ('Out of metal girders for the next part', '次の部材のメタルガーダーが足りない'),
     'status.frame_blocked': ('Something where the frame goes cannot be cleared', '枠組みの位置にあるブロックを取り除けない'),
     'frame_progress': ('Frame: %s of %s parts built', '枠組み：%s / %s 個を建設'),
@@ -383,9 +254,7 @@ CRANE = {
     'status.legs': ('Each rail end needs a leg of upright metal girders down to solid ground, or must rest on a solid block', 'レールの両端は、地面まで届く縦向きのメタルガーダーの脚で支えるか、固いブロックの上に載せる'),
     'status.redstone': ('Stopped: give the drive a redstone signal to run', '停止中：駆動部にレッドストーン信号を入れると動く'),
     'status.speed': ('The drive is not turning', '駆動部が回転していない'),
-    'status.drill': ('Fit a Create mechanical drill to quarry', '採掘にはCreateのメカニカルドリルを取り付ける'),
     'status.moving': ('Moving', '移動中'),
-    'status.mining': ('Mining', '採掘中'),
     'status.refuelling': ('Exchanging fuel rods', '燃料棒を交換中'),
     'status.refuel_extract': ('Lifting spent fuel from the reactor', '炉から使用済み燃料棒を引き抜き中'),
     'status.refuel_drop': ('Lowering fuel into the pool rack', '燃料棒をプールのラックへ降ろし中'),
@@ -401,18 +270,11 @@ CRANE = {
     'status.clearance': ('Align reactor caps and pool water exactly 15 blocks below the rails', '炉のキャップとプール水面をレールの15マス下にそろえる'),
     'status.reactor': ('No reachable formed reactor below the crane', 'クレーンの下に到達可能な形成済み原子炉が無い'),
     'frame_overhead': ('%s x %s span on beams; %s with %s', '梁支持、長さ%s×幅%s：%s（%s）'),
-    'status.full': ('Head bin full: clear the end of the side belt', 'ヘッドの箱が満杯：側面ベルトの出口を空けてください'),
-    'status.belt_blocked': ('Something unbreakable stands in the side belt\'s line', '側面ベルトの位置に壊せない物があります'),
-    'status.belt_supplies': ('Put a belt connector into the drive for the side belt', '側面ベルト用にベルトコネクターを駆動部へ入れてください'),
-    'quarry_frame': ('%s × %s span, legs up to %s high', '長さ%s×幅%s、脚は最大%s段'),
-    'quarry_flow': ('Head bin %s items, %s parcels on the way', 'ヘッドの箱 %s個、搬送中 %s便'),
     'status.unloaded': ('Part of the work area is unloaded', '作業範囲の一部が読み込まれていない'),
-    'status.quarry_done': ('Quarry finished', '採掘完了'),
     'status.idle': ('Ready', '準備完了'),
     'fault': ('Check X %s, Y %s, Z %s', '確認位置 X %s, Y %s, Z %s'),
     'frame': ('%s × %s span, legs %s high; %s with %s', '長さ%s×幅%s、脚%s段：%s（%s）'),
     'grapple': ('grapple', '吊り具'),
-    'hoist': ('Hoist %s blocks down; quarry layer Y %s', '吊り具の深さ %s ブロック、採掘層 Y %s'),
     'grapple_contents': ('Grapple: %s', '吊り具：%s'),
     'grapple_empty': ('Empty', '空'),
     'store': ('Supplies %s, taken out %s items', '補給品 %s、搬出待ち %s 個'),
@@ -437,13 +299,6 @@ REFUEL = ('Fuel transfer over a reactor and pool', '炉とプールを結ぶ燃�
 ])
 
 
-_quarry_lessons = json.loads((Path(__file__).resolve().parents[1] / 'tools/data/ponder_lessons.json').read_text())
-QUARRY_FRAME = (_quarry_lessons['quarry_frame.title']['en_us'], _quarry_lessons['quarry_frame.title']['ja_jp'], [
-    (key.removeprefix('quarry_frame.'), text['en_us'], text['ja_jp'])
-    for key, text in _quarry_lessons.items() if key.startswith('quarry_frame.') and key != 'quarry_frame.title'
-])
-
-
 def translations():
     for language, index in (('en_us', 0), ('ja_jp', 1)):
         path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; data = json.loads(raw)
@@ -454,9 +309,6 @@ def translations():
         data['create_kombinat.ponder.shared.gantry_crane.title'] = title
         data['create_kombinat.ponder.gantry_crane.header'] = title
         for key, en, ja in PONDER[2]: data['create_kombinat.ponder.shared.gantry_crane.' + key] = (en, ja)[index]
-        data['create_kombinat.ponder.shared.quarry_frame.title'] = QUARRY_FRAME[index]
-        data['create_kombinat.ponder.quarry_frame.header'] = QUARRY_FRAME[index]
-        for key, en, ja in QUARRY_FRAME[2]: data['create_kombinat.ponder.shared.quarry_frame.' + key] = (en, ja)[index]
         data['create_kombinat.ponder.shared.crane_refuelling.title'] = REFUEL[index]
         data['create_kombinat.ponder.crane_refuelling.header'] = REFUEL[index]
         for key, en, ja in REFUEL[2]: data['create_kombinat.ponder.shared.crane_refuelling.' + key] = (en, ja)[index]
@@ -503,104 +355,20 @@ def ponder():
     s.block(0, 45, 2, 'create:creative_motor', facing='east')
     s.block(1, 46, 2, 'minecraft:redstone_block')
     structure_save(s, 'crane_refuelling')
-    quarry_frame()
-
-
-def quarry_frame():
-    """The quarry storyboard: the quarry drive at x = 3, its shaft along z, and its first rail at x = 4, z = 2 extending south over eight
-    by five blocks of ground. The side belt the drive lays along z = 1 is stored too, for the scene to show once it stands."""
-    s = Structure(13, 8)
-    for x in range(4, 12):
-        for z in range(3, 8):
-            s.block(x, 1, z, 'minecraft:stone')
-            s.block(x, 2, z, 'minecraft:stone')
-            s.block(x, 3, z, 'minecraft:dirt')
-    # Legs of upright girders reach the ground under each rail end; the rails are girders lying east.
-    for x in (4, 11):
-        for z in (2, 8):
-            for y in range(1, 4): s.block(x, y, z, 'create:metal_girder', axis='y', x='false', z='false', top='true', bottom='true', waterlogged='false')
-    for z in (2, 8):
-        for x in range(4, 12):
-            s.block(x, 4, z, 'create:metal_girder', axis='x', x='true', z='false', top='false', bottom='true' if x in (4, 11) else 'false', waterlogged='false')
-    s.block(3, 4, 2, NS + 'quarry_drive', axis='z', facing='south')
-    s.block(3, 4, 3, 'create:creative_motor', facing='north')
-    s.block(3, 5, 2, 'create:chute', facing='down', shape='normal', waterlogged='false')
-    s.block(3, 6, 2, 'minecraft:chest', facing='north', type='single', waterlogged='false')
-    s.block(3, 3, 2, 'minecraft:lever', face='ceiling', facing='north', powered='false')
-    for x in range(3, 12):
-        s.block(x, 4, 0, 'create:encased_chain_drive', axis='z', axis_along_first='true', part='start' if x == 3 else 'end' if x == 11 else 'middle')
-        part = 'start' if x == 11 else 'end' if x == 3 else 'middle'
-        belt = [string('id', 'create:belt'), string('BeltFacing', 'west'), named(11, 'Controller', b''.join(integer(v) for v in (3, 11, 4, 1))),
-                named(3, 'Length', integer(9)), named(3, 'Index', integer(11 - x))]
-        s.block(x, 4, 1, 'create:belt', nbt=belt, casing='false', facing='west', part=part, slope='horizontal', waterlogged='false')
-    structure_save(s, 'quarry_frame')
-
-
-
 def structure_save(structure, id):
     structure.save(id)
     source = OUT / f'{id}.nbt'; dest = A / 'ponder/crane' / f'{id}.nbt'
     dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(source.read_bytes()); source.unlink()
 
 
-def cleanup_obsolete():
-    for path in (T / 'quarry_chain.png', A / 'models/block/crane/quarry_chain_segment.json'):
-        if path.exists(): path.unlink()
-
-
-def quarry_blockstate():
-    variants = {}
-    for direction, angle in [('south', 0), ('west', 90), ('north', 180), ('east', 270)]:
-        variants['facing=' + direction] = {'model': NS[:-1] + ':block/crane/quarry_drive', **({'y': angle} if angle else {})}
-    write(A / 'blockstates/quarry_drive.json', {'variants': variants})
-
-
-def quarry_language():
-    names = {
-        'status.frame_build': ('Building the configured quarry frame', '設定した範囲の枠組みを建設中', '正在建造设定范围的框架'),
-        'range_length': ('Length into the opposite side', '長さ（この面の反対側へ）', '长度（朝此面的反方向）'),
-        'range_width': ('Width into the opposite side', '幅（この面の反対側へ）', '宽度（朝此面的反方向）'),
-        'quarry_frame_missing': ('Missing: metal girders %s, drill %s', '不足：メタルガーダー %s・ドリル %s', '缺少：金属梁%s、钻头%s'),
-        'quarry_belt_missing': ('Belts %s, shafts %s, chain drives %s', 'ベルト %s・シャフト %s・チェーンドライブ %s', '传送带%s、杆%s、链传动%s'),
-        'status.belt_supplies': ('Supply belt connectors, shafts and chain drives', 'ベルトコネクター・シャフト・チェーンドライブを補給', '请补给传送带连接器、传动杆和链传动箱'),
-        'status.belt_build': ('Building the belt and drive line', 'ベルトと動力伝達列を建設中', '正在建造传送带和传动线路'),
-        'status.belt_layout': ('Recover mismatched old belts before rebuilding', '範囲と合わない既存ベルトを回収してください', '请先回收不符合新范围的旧传送带'),
-        'status.belt_power': ('Reconnect the encased chain drive row', 'ケース入りチェーンドライブの接続を確認', '请检查封装链传动箱的连接'),
-        'status.frame_dimensions': ('Recover frame parts outside the selected range', '設定範囲と合わない旧枠を回収してください', '请回收不符合新范围的旧框架'),
-        'range_progress': ('Range %s × %s | frame %s/%s', '範囲 %s×%s｜枠 %s/%s', '范围%s×%s｜框架%s/%s'),
-    }
-    for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
-        path = A / 'lang' / (code + '.json'); data = json.loads(path.read_text())
-        for key in list(data):
-            if 'quarry_marker' in key or key.startswith('create_kombinat.ponder.shared.quarry_frame.marker') or key in (
-                'crane.create_kombinat.status.frame_marker', 'crane.create_kombinat.status.belt_length',
-                'crane.create_kombinat.quarry_short', 'crane.create_kombinat.frame_short'):
-                data.pop(key)
-        for key, values in names.items(): data['crane.create_kombinat.' + key] = values[index]
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
-
-
 if __name__ == '__main__':
     import sys
     if '--bridge-only' in sys.argv:
-        selected={'girder.json','quarry_girder.json','end_truck.json','quarry_end_truck.json','quarry_trolley.json'}
+        selected={'girder.json','end_truck.json'}
         original_write=write
         def write(path,data):
             if path.name in selected: original_write(path,data)
         models()
-        from generate_quarry_assets import chute
-        chute()
-        print('Generated crane bridge and quarry conveyor models')
-    elif '--quarry-only' in sys.argv:
-        previous = {code: list(json.loads((A / 'lang' / (code + '.json')).read_text())) for code in ('en_us', 'ja_jp', 'zh_cn')}
-        quarry_frame(); quarry_blockstate(); quarry_language()
-        from generate_ponder_language import generate
-        generate()
-        for code, keys in previous.items():
-            path = A / 'lang' / (code + '.json'); data = json.loads(path.read_text())
-            ordered = {key: data[key] for key in keys if key in data}
-            ordered.update({key: value for key, value in data.items() if key not in ordered})
-            path.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + '\n')
     else:
-        cleanup_obsolete(); textures(); models(); data(); translations(); quarry_language(); ponder()
+        textures(); models(); data(); translations(); ponder()
         print('Generated the gantry crane: textures, models, recipes, language and Ponder')

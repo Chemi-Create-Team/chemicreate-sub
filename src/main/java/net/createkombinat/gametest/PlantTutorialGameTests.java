@@ -56,7 +56,7 @@ public final class PlantTutorialGameTests {
         helper.succeed();
     }
     /** Storyboards the addons ship; they are absent while the addon is not installed. */
-    private static final java.util.Set<String> ADDON_STORYBOARDS = java.util.Set.of("crane/crane_refuelling", "crane/gantry_crane", "crane/quarry_frame",
+    private static final java.util.Set<String> ADDON_STORYBOARDS = java.util.Set.of("crane/crane_refuelling", "crane/gantry_crane",
         "plant/facility_constructor", "plant/cubic_press", "plant/condenser_loop", "plant/natural_draft_tower", "turbine/multiblock");
     @GameTest(template = "test_petrochemical")
     public static void originalStoryboardsStillUseValidRegisteredBlockStates(GameTestHelper helper) throws Exception {
@@ -67,7 +67,6 @@ public final class PlantTutorialGameTests {
             "chemistry/centrifugal_expansion",
             "crane/crane_refuelling",
             "crane/gantry_crane",
-            "crane/quarry_frame",
             "plant/facility_constructor",
             "plant/reaction_tower",
                         "plant/large_absorption_tower",

@@ -36,7 +36,6 @@ FACILITIES = {
     'clarifier': ('clarifier_center_drive', 'task', (('Slow circles', 'Build a clarifier.'), ('ゆっくり回る', '沈殿槽を建てよう。'), ('缓缓转圈', '建成一座澄清池。'))),
     'flare': ('flare_tip', 'task', (('Last line of defence', 'Raise a flare stack.'), ('最後の砦', 'フレアスタックを建てよう。'), ('最后防线', '建起一座火炬塔。'))),
     'crane': ('crane_drive', 'task', (('Heavy lifting', 'Frame a gantry crane.'), ('重い物は任せろ', '門型クレーンを組もう。'), ('重活交给我', '搭起一台龙门吊。'))),
-    'quarry': ('quarry_drive', 'task', (('Open pit', 'Frame a quarry.'), ('露天掘り', '採石場を組もう。'), ('露天开采', '搭起一座采石场。'))),
     'reactor_control_room': ('reactor_control_console', 'goal', (('Eyes on every dial', 'Fit out a reactor control room.'), ('すべての計器に目を', '原子炉制御室を整えよう。'), ('盯紧每个仪表', '建成反应堆控制室。'))),
 }
 

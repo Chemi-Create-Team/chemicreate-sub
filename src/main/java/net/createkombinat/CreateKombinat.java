@@ -18,7 +18,6 @@ public class CreateKombinat {
         net.createkombinat.thermal.FluidStatesProvider.install();
         net.createkombinat.registry.CEMachineSounds.register(modEventBus);
         net.createkombinat.registry.CEParticles.register(modEventBus);
-        net.createkombinat.registry.CEQuarry.register(modEventBus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, net.createkombinat.transport.TransportConfig.SPEC);
         net.createkombinat.registry.CETransport.register(modEventBus);
         net.createkombinat.narrow.NarrowRegistry.register(modEventBus);

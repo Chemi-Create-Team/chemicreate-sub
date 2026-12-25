@@ -22,7 +22,7 @@ public final class CraneFrame {
     private CraneFrame() { }
 
     /**
-     * The frame for a quarry of {@code width} blocks across and {@code length} along the rails, the first rail block at {@code start},
+     * The frame for a gantry of {@code width} blocks across and {@code length} along the rails, the first rail block at {@code start},
      * with the height of the leg under each corner: near start, near end, far start, far end. A negative height means the ground
      * there is out of reach.
      */

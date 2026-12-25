@@ -10,7 +10,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class CEMachineSounds {
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, CreateKombinat.MOD_ID);
     public static final DeferredHolder<SoundEvent, SoundEvent> REACTOR_CIRCULATION = sound("reactor_circulation");
-    public static final DeferredHolder<SoundEvent, SoundEvent> QUARRY = sound("quarry");
     public static final DeferredHolder<SoundEvent, SoundEvent> COMPRESSOR = sound("compressor");
     public static final DeferredHolder<SoundEvent, SoundEvent> AGITATOR = sound("agitator");
     public static final DeferredHolder<SoundEvent, SoundEvent> HOT_PROCESS = sound("hot_process");

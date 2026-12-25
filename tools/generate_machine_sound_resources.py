@@ -29,7 +29,6 @@ TEXTS = {
     'separator_drum': ('Separator drum gurgles', '気液分離ドラムで液体が落ちる', '气液分离罐内液体咕噜作响'),
     'distillation': ('Distillation column bubbles', '蒸留塔が沸き立つ', '蒸馏塔内液体在沸腾'),
     'electrolysis': ('Electrolysis cells fizz', '電解槽で気泡がはじける', '电解槽内气泡破裂'),
-    'quarry': ('Quarry drills and moves', 'クァーリーの掘削機構が動く', '采石机正在掘进'),
     'gasifier': ('Gasifier churns', 'ガス化炉の内部でガスが流れる', '气化炉内气体流动'),
     'motor_generator': ('Motor-generator hums', '電動発電機が唸る', '电动发电机嗡鸣'),
     'flywheel': ('Flywheel spins', '大型フライホイールが回る', '大型飞轮旋转'),

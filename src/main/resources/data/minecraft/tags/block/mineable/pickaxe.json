@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "create_kombinat:industrial_ladder",
-    "create_kombinat:quarry_drive",
     "create_kombinat:reciprocating_cylinder",
     "create_kombinat:reciprocating_compressor",
     "create_kombinat:reciprocating_drive_shaft",

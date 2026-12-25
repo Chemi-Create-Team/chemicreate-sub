@@ -32,7 +32,7 @@ public class CreativeCatalogGameTests {
         base.buildContents(parameters);
         Set<Item> catalogue=new HashSet<>();
         base.getDisplayItems().forEach(stack->catalogue.add(stack.getItem()));
-        h.assertTrue(base.getDisplayItems().stream().anyMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreateKombinat.location("quarry_drive")))),"Core tab holds the quarry drive");
+        h.assertTrue(base.getDisplayItems().stream().anyMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreateKombinat.location("facility_constructor")))),"Core tab holds the facility constructor");
         var own=BuiltInRegistries.ITEM.stream().filter(item->BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateKombinat.MOD_ID)).toList();
         for (String path : List.of("ceramic_pipe", "unfired_ceramic_pipe", "high_voltage_cable", "fire_resistant_cable", "reagent_bottle", "water_gas_bucket")) {
             var id = CreateKombinat.location(path);
@@ -43,6 +43,10 @@ public class CreativeCatalogGameTests {
         var order=base.getDisplayItems().stream().map(stack->BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).toList();
         h.assertTrue(before(order,"salt","lead_ingot")
             &&before(order,"lead_ingot","gas_mask"),"Materials run from ores, powders and metals to wearables: "+order);
+        var sequence=List.of("stainless_steel_pipe","iron_tank","iron_spout","reciprocating_compressor","stainless_boiler",
+            "fractionating_column","stirred_tank","stainless_steel_basin","instrument_link","facility_constructor","gas_mask");
+        for(int i=1;i<sequence.size();i++)
+            h.assertTrue(before(order,sequence.get(i-1),sequence.get(i)),"Equipment order: "+order);
         var sections=((net.createkombinat.registry.SectionedCreativeTab)base).sections().stream().map(section->section.key()).toList();
         h.assertTrue(sections.equals(List.of("equipment","materials","reagent_bottles","splash_bottles")),"Separate bottle sections: "+sections);
                 check(h,catalogue,List.of("stirred_tank","stainless_steel_basin","centrifugal_compressor","gas_holder","tank_casing","large_flywheel"));

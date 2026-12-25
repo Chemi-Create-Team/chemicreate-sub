@@ -21,7 +21,7 @@
 | 原子炉の制御卓・計器盤・記録計・炉心図 | `ReactorControlConsole*`、`ReactorConsole*`、`ReactorChartRecorder*` |
 | 使用済み燃料プール | `FuelPool*`、`nuclear/FuelPoolStructure`、`tools/generate_fuel_pool_assets.py` |
 | 核融合炉と制御卓 | `fusion/`、`CEFusion`、`Fusion*`、`tools/generate_fusion_assets.py` |
-| 門型クレーン（採掘場のマーカーを含む） | `CECrane`、`Crane*`、`QuarryMarker*`、`tools/generate_crane_assets.py` |
+| 門型クレーン | `CECrane`、`Crane*`、`tools/generate_crane_assets.py` |
 | ウラン燃料の製造工程（鉱石からペレット、遠心分離機の濃縮、燃料棒、再処理のレシピ） | `CEUranium`、ウラン関係のレシピ、`tools/generate_uranium_assets.py` のウランの部分 |
 
 気をつける点：
