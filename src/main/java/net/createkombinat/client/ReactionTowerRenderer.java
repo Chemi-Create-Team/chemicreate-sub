@@ -41,6 +41,7 @@ public class ReactionTowerRenderer extends SafeBlockEntityRenderer<ReactionTower
     private static final PartialModel GAUGE = PartialModel.of(CreateKombinat.location("block/reaction_tower/gauge")),
         GAUGE_DIAL = PartialModel.of(CreateKombinat.location("block/reaction_tower/gauge_dial"));
     private static final int PRESSURE_NEEDLE = 0xFF6A5A;
+    private static final PartialModel HANDLE = PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "block/valve_handle"));
     private static final PartialModel HATCH = PartialModel.of(CreateKombinat.location("block/reaction_tower/hatch")),
         LADDER = PartialModel.of(CreateKombinat.location("block/stirred_tank/parts/ladder"));
     private static final float HATCH_HINGE = (ReactionTowerBlock.HATCH_MIN - 16) / 16f, HATCH_ANGLE = 105;
@@ -87,7 +88,12 @@ public class ReactionTowerRenderer extends SafeBlockEntityRenderer<ReactionTower
         ms.translate(-.5f, 0, HATCH_HINGE - .5f);
         ms.mulPose(Axis.XP.rotationDegrees(-HATCH_ANGLE * be.lidOpening(partialTicks)));
         ms.translate(0, -1, -HATCH_HINGE);
-        CachedBuffers.partial(HATCH, be.getBlockState()).light(LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above(top + 1))).renderInto(ms, buffer.getBuffer(RenderType.solid()));
+        int light = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above(top + 1));
+        CachedBuffers.partial(HATCH, be.getBlockState()).light(light).renderInto(ms, buffer.getBuffer(RenderType.solid()));
+        ms.translate(.5, 1, .5);
+        ms.mulPose(Axis.YP.rotationDegrees(be.handleAngle(partialTicks)));
+        ms.translate(-.5, 0, -.5);
+        CachedBuffers.partial(HANDLE, be.getBlockState()).light(light).renderInto(ms, buffer.getBuffer(RenderType.cutout()));
         ms.popPose();
     }
 

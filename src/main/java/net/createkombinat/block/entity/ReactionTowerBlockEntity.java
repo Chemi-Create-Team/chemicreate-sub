@@ -63,6 +63,9 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     private float rateFactor = 1, conversion = 1, bedKelvin = (float) FluidState.AMBIENT_K, bedBar = 1;
     private boolean syncNeeded, glazed, hatchOpen;
     /** 0 closed to 1 fully open, eased on the client. Kept by the owner. */
+    public static final int UNLOCKED = 8;
+    private int halfTurns;
+    private final LerpedFloat wheel = LerpedFloat.linear().startWithValue(0);
     private final LerpedFloat lid = LerpedFloat.linear().startWithValue(0);
     /** Absolute loop pressure in MPa and the temperature of each layer, from the bottom, in degrees Celsius, as the gauges read them. Kept by the owner. */
     private float pressure = ATMOSPHERE;
@@ -289,7 +292,12 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
 
     @Override public void tick() {
         super.tick();
-        if (level != null && level.isClientSide) { lid.chase(hatchOpen ? 1 : 0, .12, LerpedFloat.Chaser.LINEAR);lid.tickChaser(); }
+        if (level != null && level.isClientSide) {
+            wheel.chase(halfTurns, .25, LerpedFloat.Chaser.LINEAR);
+            wheel.tickChaser();
+            lid.chase(hatchOpen ? 1 : 0, .12, LerpedFloat.Chaser.LINEAR);
+            lid.tickChaser();
+        }
         if (level == null || level.isClientSide || !worldPosition.equals(base())) return;
         if (++clock % 5 == 0) process(5);
         if (syncNeeded && clock % 10 == 0) { syncNeeded = false;sendData(); }
@@ -385,6 +393,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     /** Advances the batch by the given ticks; feed and products are settled only when it completes. Public so tests can drive it. */
     public void process(int ticks) {
         boolean formed = owner() == this;
+        if (formed && halfTurns > 0) releaseGas();
         glaze(formed);
         var recipe = formed ? recipe() : null;
         if (recipe != null && !recipe.id().equals(lastRecipe)) { lastRecipe = recipe.id();changed(); }
@@ -400,7 +409,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
                 batches = !stored.isEmpty() && !FluidThermal.compatible(stored, out) ? 0 : Math.min(batches, ceilDiv(capacity(out) - stored.getAmount(), out.getAmount()));
             }
         }
-        String next = !formed ? "unformed" : hatchOpen ? "hatch"
+        String next = !formed ? "unformed" : halfTurns > 0 ? "hatch"
             : mixed() ? "mixed" : recipe == null ? "no_feed" : working.isEmpty() ? "catalyst"
             : !recipe.heatAllowed(heat()) ? "heat" : batches > 0 ? "running" : feedShort(recipe) ? "no_feed" : "output";
         if (!next.equals(status)) { status = next;changed(); }
@@ -464,13 +473,50 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     public boolean glazed() { return glazed; }
     public boolean hatchOpen() { return hatchOpen; }
     public float lidOpening(float partialTicks) { return lid.getValue(partialTicks); }
-    /** Opens or shuts the hatch in the middle of the top. Opening lets out the gas the tower holds, as a cloud. Called on the owner. */
-    public void toggleHatch() {
-        hatchOpen = !hatchOpen;
-        if (hatchOpen) for (int i = 0; i < tanks.length; i++) if (!tanks[i].isEmpty() && net.createkombinat.thermal.FluidState.gas(tanks[i])) {
-            net.createkombinat.safety.ToxicGas.release(level, worldPosition.above(layers()), tanks[i]);
+    public float handleAngle(float partialTicks) { return wheel.getValue(partialTicks) * 180; }
+    public int halfTurns() { return halfTurns; }
+
+    public void turnHandle(boolean tighten) {
+        if (hatchOpen || (tighten ? halfTurns == 0 : halfTurns == UNLOCKED)) return;
+        halfTurns += tighten ? -1 : 1;
+        if (halfTurns == 1 && !tighten) releaseGas();
+        var at = worldPosition.above(layers());
+        if (halfTurns % 2 == 0)
+            level.playSound(null, at, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, .65f, .52f);
+        if (halfTurns == 0 || halfTurns == UNLOCKED)
+            level.playSound(null, at, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1, .58f);
+        changed();
+        sendData();
+    }
+
+    private void releaseGas() {
+        pressure = ATMOSPHERE;
+        var outlet = worldPosition.above(layers());
+        boolean released = false;
+        for (int i = 0; i < tanks.length; i++) {
+            if (tanks[i].isEmpty() || !FluidState.gas(tanks[i])) continue;
+            net.createkombinat.safety.ToxicGas.release(level, outlet, tanks[i]);
             tanks[i] = FluidStack.EMPTY;
+            released = true;
         }
+        var bypass = net.createkombinat.mixture.GasPassThrough.of(this);
+        if (bypass != null && !bypass.gas().isEmpty()) {
+            net.createkombinat.safety.ToxicGas.release(level, outlet,
+                bypass.take(Integer.MAX_VALUE, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE));
+            released = true;
+        }
+        if (released) {
+            if (level instanceof net.minecraft.server.level.ServerLevel server)
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, outlet.getX() + .5,
+                    outlet.getY() + .1, outlet.getZ() + .5, 5, .35, .04, .35, .06);
+            changed();
+        }
+    }
+
+    public void toggleHatch() {
+        if (halfTurns != UNLOCKED) return;
+        hatchOpen = !hatchOpen;
+        releaseGas();
         level.playSound(null, worldPosition.above(layers()), hatchOpen ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
             SoundSource.BLOCKS, 1, .8f);
         changed();sendData();
@@ -492,7 +538,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         double streamPascal = 0;
         for (var tank : tanks) if (!tank.isEmpty() && net.createkombinat.thermal.FluidState.gas(tank)) streamPascal = Math.max(streamPascal, FluidState.pascal(tank));
         float fill = ATMOSPHERE + FULL_PRESSURE * gas / (VOLUME_PER_LAYER * 64f * Math.max(1, layers()));
-        float pressureTarget = Math.clamp(Math.max((float) (streamPascal / 1e6), fill), ATMOSPHERE, MAX_PRESSURE);
+        float pressureTarget = halfTurns > 0 ? ATMOSPHERE : Math.clamp(Math.max((float) (streamPascal / 1e6), fill), ATMOSPHERE, MAX_PRESSURE);
         var heat = heat();
         float inlet = heat.isAtLeast(BlazeBurnerBlock.HeatLevel.SEETHING) ? 450 : heat.isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED) ? 380 : AMBIENT;
         int layers = layers();
@@ -659,6 +705,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         if (!status.equals("unformed") || progress > 0) { tag.putString("TowerStatus", status);tag.putInt("TowerProgress", progress); }
         if (glazed) tag.putBoolean("Glazed", true);
         if (rateFactor != 1 || conversion != 1) { tag.putFloat("RateFactor", rateFactor);tag.putFloat("Conversion", conversion);tag.putFloat("BedKelvin", bedKelvin);tag.putFloat("BedBar", bedBar); }
+        tag.putInt("HatchHalfTurns", halfTurns);
         if (hatchOpen) tag.putBoolean("HatchOpen", true);
         if (pressure != ATMOSPHERE) tag.putFloat("Pressure", pressure);
         if (!lastRecipe.isEmpty()) tag.putString("LastRecipe", lastRecipe);
@@ -680,7 +727,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         bedKelvin = tag.contains("BedKelvin") ? tag.getFloat("BedKelvin") : (float) FluidState.AMBIENT_K;
         bedBar = tag.contains("BedBar") ? tag.getFloat("BedBar") : 1;
         hatchOpen = tag.getBoolean("HatchOpen");
-        pressure = tag.contains("Pressure") ? Math.clamp(tag.getFloat("Pressure"), ATMOSPHERE, MAX_PRESSURE) : ATMOSPHERE;
+        halfTurns = hatchOpen ? UNLOCKED : Math.clamp(tag.getInt("HatchHalfTurns"), 0, UNLOCKED);
+        pressure = halfTurns > 0 ? ATMOSPHERE : tag.contains("Pressure") ? Math.clamp(tag.getFloat("Pressure"), ATMOSPHERE, MAX_PRESSURE) : ATMOSPHERE;
         lastRecipe = tag.getString("LastRecipe");
         for (int y = 0; y < MAX_LAYERS; y++) temperatures[y] = tag.contains("Temperature" + y) ? tag.getFloat("Temperature" + y) : AMBIENT;
         for (int i = 0; i < tanks.length; i++) tanks[i] = tag.contains("TowerTank" + i) ? FluidStack.parseOptional(lookup, tag.getCompound("TowerTank" + i)) : FluidStack.EMPTY;

@@ -210,7 +210,6 @@ public class ReactionTowerGameTests {
         h.runAfterDelay(25,()->{
             var owner=owner(h);
             h.assertTrue(owner!=null,"The tower formed beside existing pipes");
-            owner.toggleHatch();
             for (var motor : motors) motor.generatedSpeed.setValue(16);
         });
         h.succeedWhen(()->{
@@ -225,7 +224,7 @@ public class ReactionTowerGameTests {
             }
             var through=net.createkombinat.mixture.GasPassThrough.of(owner).gas();
             h.assertTrue(owner.contents(0).getAmount()>0 && owner.contents(1).getAmount()>0,"Actual pipes deliver both reactants");
-            h.assertTrue(owner.contents(0).getAmount()+owner.contents(1).getAmount()+through.getAmount()==supplied,"All gas withdrawn from the four sources is accounted for in the tower");
+            h.assertTrue(Math.abs(owner.contents(0).getAmount()+owner.contents(1).getAmount()+through.getAmount()+owner.contents(2).getAmount()*1.5-supplied)<=1,"All gas withdrawn from the four sources is accounted for in the tower");
         });
     }
 
@@ -376,8 +375,21 @@ public class ReactionTowerGameTests {
             h.getLevel().getBlockState(top).useItemOn(player.getMainHandItem(),h.getLevel(),player,net.minecraft.world.InteractionHand.MAIN_HAND,hit);
             h.assertTrue(!owner.hatchOpen() && owner.layer(0).catalystStack().isEmpty() && player.getMainHandItem().getCount()==1,"A shut hatch keeps catalyst out");
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-            h.getLevel().getBlockState(top).useWithoutItem(h.getLevel(),player,hit);
-            h.assertTrue(owner.hatchOpen(),"An empty hand on the roof opens the hatch");
+            var rim=new net.minecraft.world.phys.BlockHitResult(hit.getLocation().add(.46,0,.46),Direction.UP,top,false);
+            var roof=h.getLevel().getBlockState(top);
+            var outline=roof.getShape(h.getLevel(),top,net.minecraft.world.phys.shapes.CollisionContext.of(player));
+            h.assertTrue(outline.max(Direction.Axis.Y)==1.5,"The handle is targetable above the hatch");
+            var wheel=new net.minecraft.world.phys.BlockHitResult(top.getCenter().add(.4375,.9,0),Direction.EAST,top,false);
+            for(int step=1;step<=8;step++){
+                roof.useWithoutItem(h.getLevel(),player,rim);
+                h.assertTrue(!owner.hatchOpen(),"Rim stays locked before the last turn");
+                roof.useWithoutItem(h.getLevel(),player,wheel);
+                h.assertTrue(owner.halfTurns()==step && !owner.hatchOpen(),"Each wheel click unlocks half a turn");
+            }
+            roof.useWithoutItem(h.getLevel(),player,wheel);
+            h.assertTrue(!owner.hatchOpen(),"Holding the wheel cannot lift the hatch");
+            roof.useWithoutItem(h.getLevel(),player,rim);
+            h.assertTrue(owner.hatchOpen(),"The unlocked rim opens");
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(CEItems.OXIDATION_CATALYST.get()));
             h.getLevel().getBlockState(top).useItemOn(player.getMainHandItem(),h.getLevel(),player,net.minecraft.world.InteractionHand.MAIN_HAND,hit);
             h.assertTrue(owner.layer(0).catalystStack().is(CEItems.OXIDATION_CATALYST.get()) && player.getMainHandItem().isEmpty(),"Through the open hatch the catalyst drops onto the lowest layer");
@@ -385,11 +397,20 @@ public class ReactionTowerGameTests {
             var feed=fluid(h,BASE.offset(2,0,1),Direction.EAST);
             h.assertTrue(feed.fill(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(),100),EXECUTE)==100 && feed.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),50),EXECUTE)==50,"Trays without catalyst take the feed of a reaction that needs none");
             owner.process(200);
-            h.assertTrue(owner.status().equals("hatch") && owner.tank(0).getAmount()==100,"Nothing reacts while the hatch is open: "+owner.status());
-            owner.toggleHatch();owner.process(200);
+            h.assertTrue(owner.status().equals("hatch") && owner.tank(0).isEmpty(),"Nothing reacts while the hatch is open: "+owner.status());
+            owner.toggleHatch();
+            feed.fill(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(),100),EXECUTE);
+            owner.process(200);
+            h.assertTrue(!owner.hatchOpen() && owner.tank(0).isEmpty() && owner.pressure()<.102f,"A closed but loose hatch vents");
+            player.setShiftKeyDown(true);
+            for(int i=0;i<8;i++) roof.useWithoutItem(h.getLevel(),player,wheel);
+            h.assertTrue(owner.halfTurns()==0,"Shift-use seals the hatch");
+            feed.fill(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(),100),EXECUTE);
+            feed.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),50),EXECUTE);
+            owner.process(200);
             h.assertTrue(owner.tank(0).isEmpty() && owner.tank(1).isEmpty() && fluid(h,CENTRE,Direction.DOWN).drain(1000,SIMULATE).is(CEOstwaldFluids.NITROGEN_DIOXIDE.get()),"Shut, the empty trays oxidise nitric oxide: "+owner.status()+" "+owner.tank(2).getFluid());
-            feed.fill(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(),100),EXECUTE);owner.toggleHatch();
-            h.assertTrue(owner.tank(0).isEmpty() && owner.tank(2).isEmpty(),"Opening the hatch lets the gas out");
+            feed.fill(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(),100),EXECUTE);owner.turnHandle(false);
+            h.assertTrue(owner.tank(0).isEmpty() && owner.tank(2).isEmpty(),"Breaking the seal releases the gas");
             h.succeed();
         });
     }

@@ -151,11 +151,23 @@ public final class ReactionTowerPonderScenes {
         PonderText.caption(scene, util.vector().topOf(top), key, 130);
     }
 
-    /** An empty hand on the roof swings the hatch open or shut. */
+
     private static void hatch(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos owner, BlockPos top, boolean open) {
-        scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 20).rightClick();
+        if (open) wheel(scene, util, owner, top, false);
+        scene.overlay().showControls(util.vector().topOf(top).add(.46, 0, .46), Pointing.DOWN, 20).rightClick();
         scene.world().modifyBlockEntityNBT(util.select().position(owner), ReactionTowerBlockEntity.class, tag -> tag.putBoolean("HatchOpen", open));
         scene.idle(20);
+        if (!open) wheel(scene, util, owner, top, true);
+    }
+
+    private static void wheel(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos owner, BlockPos top, boolean tighten) {
+        var control = scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 32).rightClick();
+        if (tighten) control.whileSneaking();
+        for (int i = 1; i <= ReactionTowerBlockEntity.UNLOCKED; i++) {
+            int turns = tighten ? ReactionTowerBlockEntity.UNLOCKED - i : i;
+            scene.world().modifyBlockEntityNBT(util.select().position(owner), ReactionTowerBlockEntity.class, tag -> tag.putInt("HatchHalfTurns", turns));
+            scene.idle(4);
+        }
     }
 
     /** Sets the loop pressure and the temperature of each layer, from the bottom. */

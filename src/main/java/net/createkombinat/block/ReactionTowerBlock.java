@@ -43,6 +43,9 @@ public class ReactionTowerBlock extends PlantFluidTankBlock {
     /** Outline shapes by outer walls and by whether this is the bottom layer, which has the floor, and the top layer, which has the roof. */
     private static final VoxelShape[] SHAPES = new VoxelShape[64];
 
+    private static final VoxelShape HANDLE = Shapes.or(Block.box(6, 16, 6, 10, 21, 10),
+        Block.box(1, 21, 1, 15, 24, 15));
+
     static {
         for (int walls = 0; walls < 64; walls++) {
             int mask = walls & 15;
@@ -77,7 +80,13 @@ public class ReactionTowerBlock extends PlantFluidTankBlock {
     }
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES[mask(state) | (state.getValue(BOTTOM) ? 16 : 0) | (state.getValue(TOP) ? 32 : 0)];
+        var body = SHAPES[mask(state) | (state.getValue(BOTTOM) ? 16 : 0) | (state.getValue(TOP) ? 32 : 0)];
+        if (mask(state) == 0 && state.getValue(TOP) && context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext entity
+            && entity.getEntity() instanceof Player && level.getBlockEntity(pos) instanceof ReactionTowerBlockEntity part) {
+            var owner = part.owner();
+            if (owner != null && !owner.hatchOpen()) return Shapes.or(body, HANDLE);
+        }
+        return body;
     }
 
     /** Every block collides as a whole block, so nothing reaches the hollow. */
@@ -98,9 +107,11 @@ public class ReactionTowerBlock extends PlantFluidTankBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** An empty hand on the top opens or shuts the hatch. */
+    /** Keep the rim separate so holding use on the wheel cannot open the hatch. */
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (hit.getDirection() != Direction.UP || !(level.getBlockEntity(pos) instanceof ReactionTowerBlockEntity part)) return InteractionResult.PASS;
+        boolean wheelHit = hit.getLocation().y > pos.getY() + 1.0001;
+        if ((!wheelHit && hit.getDirection() != Direction.UP) || !(level.getBlockEntity(pos) instanceof ReactionTowerBlockEntity part))
+            return InteractionResult.PASS;
         var owner = part.owner();
         if (owner == null || !part.hasServiceHatch()) return InteractionResult.PASS;
         if (!level.isClientSide) {
@@ -108,7 +119,14 @@ public class ReactionTowerBlock extends PlantFluidTankBlock {
                 && owner.hatchOpen()) {
                 ItemStack taken = owner.takeTop();
                 if (!taken.isEmpty() && !player.addItem(taken)) player.drop(taken, false);
-            } else owner.toggleHatch();
+            } else {
+                var delta = hit.getLocation().subtract(pos.getCenter());
+                if (!owner.hatchOpen() && (wheelHit || delta.x * delta.x + delta.z * delta.z <= .4375 * .4375))
+                    owner.turnHandle(player.isShiftKeyDown());
+                else owner.toggleHatch();
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "reaction_tower.create_kombinat.handle", owner.halfTurns(), ReactionTowerBlockEntity.UNLOCKED), true);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
