@@ -114,7 +114,9 @@ public final class ContainmentWear extends BlockEntityBehaviour {
             if (!reason.isEmpty()) { reason = "";blockEntity.sendData(); }
             return;
         }
-        boolean persistent = blockEntity instanceof FluidTankBlockEntity || blockEntity instanceof StirredTankBlockEntity
+        var material = PipeMaterial.pipe(blockEntity.getBlockState());
+        boolean persistent = (material != null && material != PipeMaterial.COPPER)
+            || blockEntity instanceof FluidTankBlockEntity || blockEntity instanceof StirredTankBlockEntity
             || blockEntity instanceof com.simibubi.create.content.fluids.spout.SpoutBlockEntity
             || blockEntity instanceof com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity;
         if (!next.isEmpty() || !persistent) {

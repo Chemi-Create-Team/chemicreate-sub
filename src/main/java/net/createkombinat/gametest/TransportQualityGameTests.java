@@ -99,6 +99,25 @@ public final class TransportQualityGameTests {
         h.succeed();
     }
     @GameTest(template="test_petrochemical",timeoutTicks=300)
+    public static void chlorineBurstsWornStainlessPipe(GameTestHelper h) {
+        h.setBlock(SOURCE,AllBlocks.FLUID_TANK.get());h.setBlock(TARGET,AllBlocks.FLUID_TANK.get());
+        h.setBlock(PIPE,straight(CETransport.STAINLESS_PIPE.get().defaultBlockState()));
+        h.setBlock(PUMP,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST));
+        h.setBlock(new BlockPos(2,2,4),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
+        drive(h,new BlockPos(1,2,4),Direction.EAST);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("ContainmentWear", ContainmentWear.LIFETIME - 10);
+        h.runAfterDelay(5, () -> BlockEntityBehaviour.get(h.getBlockEntity(PIPE), ContainmentWear.TYPE)
+            .read(tag, h.getLevel().registryAccess(), false));
+        h.runAfterDelay(30, () -> {
+            var wear = BlockEntityBehaviour.get(h.getBlockEntity(PIPE), ContainmentWear.TYPE);
+            h.assertTrue(wear.wear() == ContainmentWear.LIFETIME - 10, "Idle stainless pipe retains its damage");
+            fluids(h,SOURCE).fill(new FluidStack(CEChlorAlkali.CHLORINE.get(),8000),IFluidHandler.FluidAction.EXECUTE);
+        });
+        h.succeedWhen(() -> h.assertTrue(h.getBlockState(PIPE).isAir() && h.getBlockState(PUMP).is(AllBlocks.MECHANICAL_PUMP.get()),
+            "Only the worn pipe bursts when chlorine starts flowing"));
+    }
+    @GameTest(template="test_petrochemical",timeoutTicks=300)
     public static void aPipeAndPumpCarryAFluidTheyAreNotRatedForAndWear(GameTestHelper h) {
         h.setBlock(SOURCE,AllBlocks.FLUID_TANK.get());h.setBlock(TARGET,AllBlocks.FLUID_TANK.get());
         h.setBlock(PIPE,straight(AllBlocks.FLUID_PIPE.getDefaultState()));

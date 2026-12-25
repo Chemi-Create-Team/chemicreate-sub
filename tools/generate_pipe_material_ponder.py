@@ -42,7 +42,7 @@ TEXTS = {
     'step_1': ('Copper pipe: ambient to hot, atmospheric, no corrosive fluids.', '銅管：常温〜高温・常圧。腐食性の流体は不可。', '铜管：常温至高温、常压，不可用于腐蚀性流体。'),
     'step_3': ('Stainless steel pipe: cryogenic to very hot, high pressure, acids and alkalis.', 'ステンレスパイプ：極低温〜超高温・高圧、酸と塩基。', '不锈钢管：极低温至超高温、高压，耐酸和碱。'),
     'step_4': ('Titanium alloy pipe carries acids, halogens and bases at up to 200 bar.', 'チタン合金管は200 barまでの酸・ハロゲン・塩基に耐えます。', '钛合金管可在最高200 bar下输送酸、卤素和碱。'),
-    'step_5': ('Teal glass pipes resist chlorine and hydrochloric acid but not bases.', '青緑のガラス管は塩素や塩酸に対応します。アルカリには使えません。', '青绿色玻璃管耐氯气和盐酸，不耐碱。'),
+    'step_5': ('Pale blue glass pipes show the flow inside. They resist chlorine and hydrochloric acid but break down in alkalis.', '淡い水色のガラス管は中の流れが見えます。塩素や塩酸に耐え、アルカリで壊れます。', '浅蓝色玻璃管可见内部流动，耐氯气和盐酸，遇碱会破裂。'),
     'step_6': ('Ratings apply to liquids and gases alike.', '対応範囲は液体にも気体にも適用されます。', '额定范围同样适用于气体。'),
 }
 STEPS = [([5, 1, z], {'key': f'step_{z}'}) for z in (1, 3, 4, 5)] + [([5, 1, 3], {'key': 'step_6'})]

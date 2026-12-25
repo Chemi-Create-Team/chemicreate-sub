@@ -1405,7 +1405,7 @@
   "create_kombinat.ponder.shared.guide.pipe_materials.step_1": "Create铜管可输送常温至高温、常压的液体和气体，不能用于腐蚀性流体。",
   "create_kombinat.ponder.shared.guide.pipe_materials.step_3": "不锈钢管适用于极低温至超高温、高压，耐酸和碱，但会被氯等卤素腐蚀。可用扳手加窗，也可加外壳。",
   "create_kombinat.ponder.shared.guide.pipe_materials.step_4": "钛合金管可在最高200 bar下输送酸、卤素和碱。",
-  "create_kombinat.ponder.shared.guide.pipe_materials.step_5": "青绿色玻璃管耐氯气和盐酸，不耐碱。",
+  "create_kombinat.ponder.shared.guide.pipe_materials.step_5": "浅蓝色玻璃管可见内部流动，耐氯气和盐酸，遇碱会破裂。",
   "create_kombinat.ponder.shared.guide.pipe_materials.step_6": "额定范围同样适用于气体。在物品上按住 Shift 可查看额定范围与耐腐蚀性。输送不符合额定的流体时，护目镜会显示红色⚠警告，管道会开裂并最终破裂。",
   "create_kombinat.ponder.shared.guide.tank_materials.title": "根据流体选择储罐",
   "create_kombinat.ponder.shared.guide.tank_materials.step_1": "超过温度、压力或耐腐蚀极限时损伤会累积，最终导致罐体破裂。即使排空也不会自行修复。",

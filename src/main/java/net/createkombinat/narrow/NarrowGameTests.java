@@ -31,6 +31,27 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void burstOnlyIncompatibleLanes(GameTestHelper h) {
+        var be = pipe(h,3,3);
+        var chlorine = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(),32);
+        for (int i=0; i<4; i++) {
+            var material = i == 3 ? NarrowMaterial.GLASS : NarrowMaterial.values()[i];
+            be.install(i,i,NS,false,material,null);
+            var sample = i == 3 ? new FluidStack(net.createkombinat.registry.CEChlorAlkali.CAUSTIC_SODA.get(),32) : chlorine;
+            h.assertTrue(be.tanks[i].fill(sample,EXECUTE)==32, "Every lane accepts the actual feed");
+        }
+        for (int n=0;n<120;n++) be.checkWear();
+        var lookup = h.getLevel().registryAccess();
+        be.loadWithComponents(be.saveWithoutMetadata(lookup),lookup);
+        for (int n=0;n<119;n++) be.checkWear();
+        h.assertTrue(be.occupied(0) && be.occupied(3), "No premature failure");
+        be.checkWear();
+        h.assertTrue(!be.occupied(0) && !be.occupied(3) && be.occupied(1) && be.occupied(2)
+            && be.tanks[1].getFluidAmount()==32 && be.tanks[2].getFluidAmount()==32, "Only incompatible lanes rupture");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
     public static void mixedMetalCells(GameTestHelper h) {
         verifyMixedCells(pipe(h,3,3));
         h.succeed();
@@ -43,9 +64,9 @@ public class NarrowGameTests {
             if (!be.install(i,i,NS,false,metals[i%metals.length],null)) throw new IllegalStateException("Cannot fill cell "+i);
         var chlorine = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(),32);
         var caustic = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CAUSTIC_SODA.get(),32);
-        var lined = be.tanks[NarrowMaterial.GLASS.ordinal()];
-        if (lined.fill(caustic,EXECUTE)!=0 || lined.fill(chlorine,EXECUTE)!=32)
-            throw new IllegalStateException("Lining compatibility");
+        var glass = be.tanks[NarrowMaterial.GLASS.ordinal()];
+        if (glass.fill(chlorine,EXECUTE)!=32 || NarrowMaterial.GLASS.pipe.carries(caustic))
+            throw new IllegalStateException("Glass compatibility");
         var saved = be.saveWithoutMetadata(lookup);
         var copy = new NarrowBE(be.getBlockPos(),be.getBlockState());
         copy.loadWithComponents(saved,lookup);

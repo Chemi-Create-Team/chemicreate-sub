@@ -1406,7 +1406,7 @@
   "create_kombinat.ponder.shared.guide.pipe_materials.step_1": "Create's copper pipe carries ambient to hot liquids and gases at atmospheric pressure. It takes no corrosive fluid.",
   "create_kombinat.ponder.shared.guide.pipe_materials.step_3": "Stainless steel pipe carries cryogenic to very hot fluids at high pressure and resists acids and alkalis, but chlorine pits it. A wrench adds a window; casing encases it.",
   "create_kombinat.ponder.shared.guide.pipe_materials.step_4": "Titanium alloy pipe carries acids, halogens and bases at up to 200 bar.",
-  "create_kombinat.ponder.shared.guide.pipe_materials.step_5": "Teal glass pipes resist chlorine and hydrochloric acid but not bases.",
+  "create_kombinat.ponder.shared.guide.pipe_materials.step_5": "Pale blue glass pipes show the flow inside. They resist chlorine and hydrochloric acid but break down in alkalis.",
   "create_kombinat.ponder.shared.guide.pipe_materials.step_6": "The ratings apply to gases as well as liquids. Hold Shift over the item to see its ranges and the corrosion it resists. A pipe carrying a fluid it is not rated for shows a red ⚠ warning through goggles, cracks and then bursts.",
   "create_kombinat.ponder.shared.guide.tank_materials.title": "Choosing a tank for the fluid",
   "create_kombinat.ponder.shared.guide.tank_materials.step_1": "Exceeding temperature, pressure or corrosion limits damages the tank until it bursts. Damage persists even when empty.",

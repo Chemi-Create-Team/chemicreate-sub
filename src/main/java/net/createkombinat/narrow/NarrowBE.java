@@ -1,6 +1,7 @@
 package net.createkombinat.narrow;
 
 import java.util.List;
+import net.createkombinat.transport.ContainmentWear;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 public class NarrowBE extends KineticBlockEntity {
+    private final int[] wear = new int[8];
     private final int[] masks = new int[8];
     private final int[] corners = new int[8];
     private final int[] autoStraight = new int[8];
@@ -38,7 +40,6 @@ public class NarrowBE extends KineticBlockEntity {
             int slot = i;
             tanks[i] = new FluidTank(250) {
                 @Override public int fill(FluidStack resource, FluidAction action) {
-                    if (!loading && materials[slot] == NarrowMaterial.GLASS && !NarrowMaterial.GLASS.pipe.carries(resource)) return 0;
                     int accepted = super.fill(resource, action);
                     if (accepted > 0 && action.execute() && !loading && level != null && !level.isClientSide) {
                         moving[slot] = getFluid().copyWithAmount(accepted);
@@ -229,6 +230,7 @@ public class NarrowBE extends KineticBlockEntity {
         ItemStack stack = laneItem(i, true);
         if (stack.isEmpty()) return stack;
         disconnect(i);
+        wear[i] = 0;
         moving[i] = null;
         outlets[i] = 0;
         masks[i] = 0;
@@ -352,9 +354,35 @@ public class NarrowBE extends KineticBlockEntity {
             return;
         }
         NarrowFlow.tick(this);
+        if ((level.getGameTime() + worldPosition.hashCode()) % 5 == 0) checkWear();
+        if (isRemoved()) return;
         if (fluidChanged) {
             fluidChanged = false;
             sendData();
+        }
+    }
+
+    void checkWear() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        for (int i = 0; i < CELLS; i++) {
+            if (!occupied(i)) continue;
+            var fluid = tanks[i].isEmpty() ? flowing(i) : tanks[i].getFluid();
+            if (fluid.isEmpty() || materials[i].pipe.carries(fluid)) continue;
+            wear[i] += 5;
+            setChanged();
+            if (wear[i] % 60 == 0 || wear[i] == 5) fluidChanged = true;
+            if (wear[i] < ContainmentWear.LIFETIME) continue;
+            var leak = tanks[i].getFluid().copy();
+            removeLane(i);
+            net.createkombinat.registry.PlantWarnings.play(server, worldPosition,
+                net.createkombinat.registry.CEMachineSounds.BURST.get(), 1);
+            if (!leak.isEmpty()) net.createkombinat.safety.ToxicGas.release(level, worldPosition, leak);
+            boolean empty = true;
+            for (int slot = 0; slot < CELLS; slot++) empty &= !occupied(slot);
+            if (empty) {
+                level.destroyBlock(worldPosition, false);
+                return;
+            }
         }
     }
 
@@ -390,6 +418,10 @@ public class NarrowBE extends KineticBlockEntity {
         var fluid = tanks[slot].isEmpty() ? flowing(slot) : tanks[slot].getFluid();
         if (fluid.isEmpty()) return false;
         materials[slot].pipe.describe(lines,fluid,shift);
+        if (wear[slot] > 0 && !materials[slot].pipe.carries(fluid))
+            lines.add(Component.translatable("transport.create_kombinat.wear",
+                Component.translatable("transport.create_kombinat.wear." + materials[slot].pipe.problem(fluid)),
+                wear[slot] * 100 / ContainmentWear.LIFETIME).withStyle(net.minecraft.ChatFormatting.RED));
         return true;
     }
 
@@ -403,6 +435,7 @@ public class NarrowBE extends KineticBlockEntity {
         for (int i = 0; i < masks.length; i++) {
             if (!occupied(i)) continue;
             CompoundTag lane = new CompoundTag();
+            if (wear[i] > 0) lane.putInt("Wear", wear[i]);
             lane.putInt("Mask", masks[i]);
             lane.putInt("Corner", corners[i]);
             lane.putInt("AutoStraight", autoStraight[i]);
@@ -428,6 +461,7 @@ public class NarrowBE extends KineticBlockEntity {
         loading = true;
         for (int i = 0; i < masks.length; i++) {
             CompoundTag lane = tag.getCompound("Lane" + i);
+            wear[i] = Math.clamp(lane.getInt("Wear"), 0, ContainmentWear.LIFETIME);
             masks[i] = lane.getInt("Mask") & 63;
             corners[i] = lane.getInt("Corner") & 7;
             pumps[i] = lane.getBoolean("Pump");
