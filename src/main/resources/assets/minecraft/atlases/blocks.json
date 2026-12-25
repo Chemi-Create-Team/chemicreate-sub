@@ -1,6 +1,14 @@
 {
   "sources": [
     {
+      "type": "minecraft:paletted_permutations",
+      "textures": ["create:block/basin"],
+      "palette_key": "create_kombinat:palettes/basin_key",
+      "permutations": {
+        "kombinat_steel": "create_kombinat:palettes/basin_steel"
+      }
+    },
+    {
       "type": "single",
       "resource": "create_kombinat:block/stirred_tank/window_frost"
     },

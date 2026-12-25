@@ -6,7 +6,7 @@
     "start": "create_kombinat:block/stainless_basin/start",
     "middle": "create_kombinat:block/stainless_basin/middle",
     "end": "create_kombinat:block/stainless_basin/end",
-    "inner": "create_kombinat:block/stainless_basin/inner",
+    "inner": "create:block/basin_kombinat_steel",
     "rim": "create_kombinat:block/stainless_basin/rim",
     "floor": "create_kombinat:block/stainless_basin/floor",
     "foot": "create_kombinat:block/stainless_basin/foot"
@@ -25,12 +25,12 @@
       ],
       "faces": {
         "up": {
-          "texture": "#floor",
+          "texture": "#inner",
           "uv": [
-            0,
-            2,
-            16,
-            14
+            9,
+            9,
+            15,
+            15
           ]
         },
         "down": {
@@ -75,11 +75,11 @@
       ],
       "faces": {
         "up": {
-          "texture": "#floor",
+          "texture": "#inner",
           "uv": [
-            0,
-            1,
-            16,
+            9,
+            9,
+            15,
             15
           ]
         },
@@ -136,10 +136,10 @@
         "north": {
           "texture": "#inner",
           "uv": [
-            0,
+            8,
             0,
             16,
-            12
+            7
           ]
         },
         "up": {
@@ -186,10 +186,10 @@
         "south": {
           "texture": "#inner",
           "uv": [
-            0,
+            8,
             0,
             16,
-            12
+            7
           ]
         },
         "up": {
