@@ -29,7 +29,9 @@ public final class GuideSelector {
                 else { possible = false;break; }
                 if (best != null && missing.size() > best.missing().size()) { possible = false;break; }
             }
-            if (!possible || missing.isEmpty()) continue;
+            if (!possible) continue;
+            // A complete layout wins even before the controller syncs its formed flag.
+            if (missing.isEmpty()) return null;
             if (best == null || missing.size() < best.missing().size() || missing.size() == best.missing().size() && layout.cells().size() < best.layout().cells().size())
                 best = new Plan(layout, missing);
         }

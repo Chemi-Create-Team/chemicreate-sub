@@ -32,6 +32,26 @@ public final class StructureGuideGameTests {
     }
 
     @GameTest(template = "test_fractionation")
+    public static void finishedStirredTanksNeverSuggestAnotherLayer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var layouts = ReactorGuide.layouts(helper.absolutePos(BASE), ReactorModule.STIRRED);
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
+                if (y == 1 && x == 2 && z == 2) {
+                    var plan = GuideSelector.choose(level, layouts);
+                    helper.assertTrue(plan != null && plan.missing().size() == 1
+                        && plan.missing().getFirst().pos().equals(helper.absolutePos(BASE.offset(x, y, z))),
+                        "Only the missing corner should be suggested");
+                }
+                helper.setBlock(BASE.offset(x, y, z), CETransport.STIRRED_TANK.get());
+            }
+            if (y >= 1) helper.assertTrue(GuideSelector.choose(level, layouts) == null,
+                "No expansion ghosts above a complete " + (y + 1) + "-layer vessel");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
     public static void storageVesselsDoNotShowProcessExpansionGhosts(GameTestHelper helper) {
         var guide = new ReactorGuide();var level = helper.getLevel();
         for (int width = 2; width <= 3; width++) {
