@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "loader": "neoforge:composite",
+  "textures": {
+    "shell": "create_kombinat:block/cryogenic_tank/tank_shell",
+    "head": "create_kombinat:block/cryogenic_tank/tank_head",
+    "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim",
+    "crown": "create_kombinat:block/cryogenic_tank/tank_head_crown",
+    "band": "create_kombinat:block/cryogenic_tank/tank_band",
+    "brass": "create_kombinat:block/cryogenic_tank/tank_flange",
+    "casing": "create_kombinat:block/cryogenic_tank/tank_saddle",
+    "particle": "create_kombinat:block/cryogenic_tank/tank_shell"
+  },
+  "children": {
+    "shell": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "textures": {
+        "shell": "create_kombinat:block/cryogenic_tank/tank_shell",
+        "head": "create_kombinat:block/cryogenic_tank/tank_head",
+        "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim",
+        "crown": "create_kombinat:block/cryogenic_tank/tank_head_crown",
+        "band": "create_kombinat:block/cryogenic_tank/tank_band",
+        "brass": "create_kombinat:block/cryogenic_tank/tank_flange",
+        "casing": "create_kombinat:block/cryogenic_tank/tank_saddle",
+        "particle": "create_kombinat:block/cryogenic_tank/tank_shell"
+      },
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            6
+          ],
+          "to": [
+            14,
+            16,
+            16
+          ],
+          "faces": {
+            "east": {
+              "texture": "#shell",
+              "uv": [
+                0,
+                0,
+                16,
+                10
+              ],
+              "rotation": 90
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            0,
+            6
+          ],
+          "to": [
+            15.5,
+            16,
+            9
+          ],
+          "faces": {
+            "east": {
+              "texture": "#brass",
+              "uv": [
+                6,
+                0,
+                9,
+                16
+              ]
+            },
+            "north": {
+              "texture": "#head",
+              "uv": [
+                0,
+                0,
+                15.5,
+                16
+              ]
+            },
+            "south": {
+              "texture": "#head",
+              "uv": [
+                0,
+                0,
+                15.5,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            0,
+            6
+          ],
+          "to": [
+            1.734,
+            16,
+            9
+          ],
+          "faces": {
+            "north": {
+              "texture": "#head",
+              "uv": [
+                0,
+                0,
+                1.734,
+                16
+              ]
+            },
+            "south": {
+              "texture": "#head",
+              "uv": [
+                0,
+                0,
+                1.734,
+                16
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "head": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "loader": "neoforge:obj",
+      "model": "create_kombinat:models/block/cryogenic_tank/heads/cell_3_5_first.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "textures": {
+        "shell": "create_kombinat:block/cryogenic_tank/tank_shell",
+        "head": "create_kombinat:block/cryogenic_tank/tank_head",
+        "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim",
+        "crown": "create_kombinat:block/cryogenic_tank/tank_head_crown",
+        "band": "create_kombinat:block/cryogenic_tank/tank_band",
+        "brass": "create_kombinat:block/cryogenic_tank/tank_flange",
+        "casing": "create_kombinat:block/cryogenic_tank/tank_saddle",
+        "particle": "create_kombinat:block/cryogenic_tank/tank_shell"
+      }
+    }
+  }
+}

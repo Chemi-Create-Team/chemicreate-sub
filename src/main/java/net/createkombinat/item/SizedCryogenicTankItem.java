@@ -6,15 +6,14 @@ import net.createkombinat.block.SizedCryogenicTankBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.InteractionResult;
+import net.createkombinat.block.TankCells;
+import net.createkombinat.block.entity.SizedCryogenicTankBlockEntity;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Places a fixed-section cryogenic tank block. Set against the end of a tank of the same size it continues that tank's row; otherwise it lies
- * along the way the player looks (stands when looking down), and a 2 x 2 or 3 x 3 tank sits one block out from the face clicked so its body
- * rests against it.
- */
+/** Unit tanks inherit the clicked tank's axis. Prefabricated sections use a central block and shell. */
 public class SizedCryogenicTankItem extends BlockItem {
     public SizedCryogenicTankItem(SizedCryogenicTankBlock block, Properties properties) { super(block, properties); }
 
@@ -39,6 +38,44 @@ public class SizedCryogenicTankItem extends BlockItem {
         return context.getNearestLookingDirection().getAxis();
     }
 
+    @Override public InteractionResult place(BlockPlaceContext context) {
+        var player = context.getPlayer();
+        var level = context.getLevel();
+        var face = context.getClickedFace();
+        if (tank().span != 1 || player == null || player.isShiftKeyDown() || context.replacingClickedOnBlock()
+                || !(level.getBlockEntity(against(context)) instanceof SizedCryogenicTankBlockEntity part)
+                || !part.getBlockState().is(getBlock()) || face.getAxis() != part.getMainConnectionAxis()
+                || com.simibubi.create.content.equipment.symmetryWand.SymmetryWandItem.presentInHotbar(player))
+            return super.place(context);
+
+        var root = part.getControllerBE();
+        if (root == null || root.getWidth() == 1) return super.place(context);
+        int width = root.getWidth();
+        if (root.getHeight() >= root.getMaxLength(face.getAxis(), width)) return InteractionResult.FAIL;
+        int layer = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? root.getHeight() : -1;
+        var placements = new java.util.ArrayList<BlockPlaceContext>();
+        for (int u = 0; u < width; u++) for (int v = 0; v < width; v++) {
+            BlockPos at = TankCells.at(root, layer, u, v);
+            if (!level.hasChunkAt(at) || !level.isInWorldBounds(at) || !level.getWorldBorder().isWithinBounds(at))
+                return InteractionResult.FAIL;
+            var state = level.getBlockState(at);
+            if (state.is(getBlock()) && state.getValue(CryogenicTankBlock.RUN_AXIS) == face.getAxis()) continue;
+            var next = BlockPlaceContext.at(context, at, face);
+            if (!state.canBeReplaced(next) || !level.mayInteract(player, at)
+                    || !player.mayUseItemAt(at, face, context.getItemInHand()) || getPlacementState(next) == null)
+                return InteractionResult.FAIL;
+            placements.add(next);
+        }
+        if (placements.isEmpty() || (!player.isCreative() && context.getItemInHand().getCount() < placements.size()))
+            return InteractionResult.FAIL;
+        InteractionResult result = InteractionResult.FAIL;
+        for (var next : placements) {
+            result = super.place(next);
+            if (!result.consumesAction()) break;
+        }
+        return result;
+    }
+
     @Override public BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
         Level level = context.getLevel();
         Direction face = context.getClickedFace();
@@ -57,7 +94,7 @@ public class SizedCryogenicTankItem extends BlockItem {
 
     @Override protected BlockState getPlacementState(BlockPlaceContext context) {
         BlockState state = super.getPlacementState(context);
-        return state == null ? null : state.setValue(CryogenicTankBlock.RUN_AXIS, axis(context));
+        return state == null || tank().span == 1 ? state : state.setValue(CryogenicTankBlock.RUN_AXIS, axis(context));
     }
 
     @Override protected boolean canPlace(BlockPlaceContext context, BlockState state) {

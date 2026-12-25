@@ -112,4 +112,67 @@ public class CryogenicTankGameTests {
             });
         });
     }
+
+    @GameTest(template = "test_fractionation")
+    public static void uprightSections(GameTestHelper h) { sections(h, Direction.UP); }
+
+    @GameTest(template = "test_fractionation")
+    public static void eastSections(GameTestHelper h) { sections(h, Direction.EAST); }
+
+    @GameTest(template = "test_fractionation")
+    public static void northSections(GameTestHelper h) { sections(h, Direction.NORTH); }
+
+    private static void sections(GameTestHelper h, Direction face) {
+        var level = h.getLevel();
+        var axis = face.getAxis();
+        var origin = h.absolutePos(new BlockPos(2, 2, 3));
+        var block = CETransport.CRYOGENIC_TANK.get();
+        var state = block.defaultBlockState().setValue(CryogenicTankBlock.RUN_AXIS, axis);
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        java.util.function.IntFunction<net.minecraft.world.item.ItemStack> extend = count -> {
+            var stack = new net.minecraft.world.item.ItemStack(block, count);
+            player.setItemInHand(hand, stack);
+            stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, hand,
+                new net.minecraft.world.phys.BlockHitResult(origin.getCenter().relative(face, .5), face, origin, false)));
+            return stack;
+        };
+        level.setBlockAndUpdate(origin, state);
+        var first = (FluidTankBlockEntity)level.getBlockEntity(origin);
+        int one = first.getTankInventory().getCapacity();
+        first.getTankInventory().fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500), FluidAction.EXECUTE);
+        for (int width = 2; width <= 3; width++) {
+            for (int u = 0; u < width; u++) for (int v = 0; v < width; v++)
+                if (Math.max(u, v) == width - 1)
+                    level.setBlockAndUpdate(net.createkombinat.block.SizedCryogenicTankBlock.cell(origin, axis, u, v), state);
+            h.assertTrue(first.getControllerBE().getWidth() == width, "Expected width " + width + " on " + axis);
+        }
+        h.assertTrue(extend.apply(8).getCount() == 8 && level.isEmptyBlock(origin.relative(face)), "No partial layer");
+        h.assertTrue(extend.apply(9).isEmpty(), "Layer costs nine items");
+        h.runAfterDelay(5, () -> {
+            var owner = first.getControllerBE();
+            h.assertTrue(owner.getWidth() == 3 && owner.getHeight() == 2, "Two full sections " + owner.getWidth() + "x" + owner.getHeight());
+            h.assertTrue(owner.getTankInventory().getCapacity() == 18 * one && owner.getTankInventory().getFluidAmount() == 500, "Contents and volume");
+            for (int layer = 0; layer < 2; layer++) {
+                var cells = new java.util.HashSet<Integer>();
+                for (int u = 0; u < 3; u++) for (int v = 0; v < 3; v++) {
+                    var at = net.createkombinat.block.TankCells.at(owner, layer, u, v);
+                    var part = level.getBlockState(at);
+                    h.assertTrue(part.getValue(CryogenicTankBlock.SIZE) == 3, "Formed size");
+                    cells.add(part.getValue(CryogenicTankBlock.CELL));
+                }
+                h.assertTrue(cells.size() == 9, "All model parts");
+            }
+            level.removeBlock(origin.relative(face), false);
+            h.runAfterDelay(5, () -> {
+                var roots = new java.util.HashSet<FluidTankBlockEntity>();
+                for (int i = 0; i < 2; i++) for (int u = 0; u < 3; u++) for (int v = 0; v < 3; v++) {
+                    var at = net.createkombinat.block.SizedCryogenicTankBlock.cell(origin.relative(face, i), axis, u, v);
+                    if (level.getBlockEntity(at) instanceof FluidTankBlockEntity tank) roots.add(tank.getControllerBE());
+                }
+                h.assertTrue(roots.stream().mapToInt(t -> t.getTankInventory().getFluidAmount()).sum() == 500, "Water after split");
+                h.succeed();
+            });
+        });
+    }
 }

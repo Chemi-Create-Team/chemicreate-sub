@@ -158,11 +158,11 @@ def cross(p, q, axis, bound):
     return tuple(a + (b - a) * f for a, b in zip(p, q))
 
 
-def head_obj(width, a, b, first, last):
+def head_obj(width, a, b, first, last, upright=False):
     """The block's share of its dished heads as an OBJ in block units: every face clipped to the block's column, wound to face outward."""
-    depth = depth_of(width, first, last)
+    depth = depth_of(width, first, last, upright)
     faces = []
-    if first: faces += head_faces(width, depth, depth, -1)
+    if first: faces += head_faces(width, depth + lift_of(width, first, last, upright), depth, -1)
     if last: faces += head_faces(width, 16 - depth, depth, 1)
     ox, oy = 16 * a, 16 * b
     lines = ['mtllib head.mtl']
@@ -465,7 +465,24 @@ def sized_assets():
                 for top in (False, True):
                     ends = 'single' if bottom and top else 'first' if bottom else 'last' if top else 'middle'
                     variants[f'axis={axis},bottom={str(bottom).lower()},top={str(top).lower()}'] = {'model': models[ends, axis == 'y'], **turn}
-        write(A / f'blockstates/{block}.json', {'variants': variants})
+        if span == 1:
+            # Each unit renders only its own part, including at chunk boundaries.
+            parts = [{'when': dict(size='0|1', **dict(pair.split('=') for pair in key.split(','))), 'apply': value}
+                     for key, value in variants.items()]
+            for width in (2, 3):
+                for cell in range(width ** 2):
+                    a, b = cell % width, cell // width
+                    for ends, (first, last) in ENDS.items():
+                        for upright in (False, True):
+                            head = head_obj(width, a, b, first, last, upright) if first or last else None
+                            name = f'cell_{width}_{cell}_{ends}' + ('_upright' if upright else '')
+                            path = model(name, cell_model(width, a, b, first, last, upright), head)
+                            for axis, turn in ([('y', {'x': 90})] if upright else [('z', {}), ('x', {'y': 270})]):
+                                parts.append({'when': dict(axis=axis, size=str(width), cell=str(cell),
+                                    bottom=str(first).lower(), top=str(last).lower()), 'apply': {'model': path, **turn}})
+            write(A / f'blockstates/{block}.json', {'multipart': parts})
+        else:
+            write(A / f'blockstates/{block}.json', {'variants': variants})
         scale = (.70, .86, 1.0)[span - 1]
         write(A / f'models/item/{block}.json', {'parent': models['single', True], 'display': {
             'gui': {'rotation': [-60, 0, 45], 'scale': [round(.575 * scale / span, 4)] * 2 + [round(.65 * scale, 4)]},

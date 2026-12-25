@@ -3010,9 +3010,9 @@
     "zh_cn": "气体罐式集装箱"
   },
   "guide.cryogenic_tank.step_0": {
-    "en_us": "Place the containers horizontally along one axis. An incomplete assembly cannot accept gas.",
-    "ja_jp": "同じ軸に沿って横置きします。規定サイズがそろうまでガスは入りません。",
-    "zh_cn": "沿同一轴线水平放置容器，尺寸完整前无法接收气体。"
+    "en_us": "Look down to stand the tank upright or ahead to lay it sideways. Arrange unit tanks in a 2×2 or 3×3 square to join them. Right-click an end to add a full layer. Sneak to place just one block.",
+    "ja_jp": "下を向くと縦置き、横を向くと横置きです。1×1を断面が2×2か3×3になるように並べると連結します。端面を右クリックすると1層分をまとめて設置します。スニーク中は1個ずつ置けます。",
+    "zh_cn": "向下看可竖放，平视可横放。将单格储罐排成2×2或3×3的方形截面即可连接。右击端面可添加一整层，潜行时只放置一格。"
   },
   "guide.cryogenic_tank.step_1": {
     "en_us": "Complete one of these sizes: 1×1×2, 2×2×5 or 3×3×7. The frames join when the assembly is complete.",

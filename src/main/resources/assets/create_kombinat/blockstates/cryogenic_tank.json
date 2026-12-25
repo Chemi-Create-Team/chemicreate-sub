@@ -1,48 +1,2120 @@
 {
-  "variants": {
-    "axis=z,bottom=false,top=false": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_middle"
+  "multipart": [
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "z",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_middle"
+      }
     },
-    "axis=z,bottom=false,top=true": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_last"
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "z",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_last"
+      }
     },
-    "axis=z,bottom=true,top=false": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_first"
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "z",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_first"
+      }
     },
-    "axis=z,bottom=true,top=true": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_single"
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "z",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_single"
+      }
     },
-    "axis=x,bottom=false,top=false": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_middle",
-      "y": 270
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "x",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_middle",
+        "y": 270
+      }
     },
-    "axis=x,bottom=false,top=true": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_last",
-      "y": 270
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "x",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_last",
+        "y": 270
+      }
     },
-    "axis=x,bottom=true,top=false": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_first",
-      "y": 270
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "x",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_first",
+        "y": 270
+      }
     },
-    "axis=x,bottom=true,top=true": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_single",
-      "y": 270
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "x",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_single",
+        "y": 270
+      }
     },
-    "axis=y,bottom=false,top=false": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_middle_upright",
-      "x": 90
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "y",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_middle_upright",
+        "x": 90
+      }
     },
-    "axis=y,bottom=false,top=true": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_last_upright",
-      "x": 90
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "y",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_last_upright",
+        "x": 90
+      }
     },
-    "axis=y,bottom=true,top=false": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_first_upright",
-      "x": 90
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "y",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_first_upright",
+        "x": 90
+      }
     },
-    "axis=y,bottom=true,top=true": {
-      "model": "create_kombinat:block/cryogenic_tank/1x1_single_upright",
-      "x": 90
+    {
+      "when": {
+        "size": "0|1",
+        "axis": "y",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/1x1_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "0",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "0",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "0",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "0",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "0",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "0",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "0",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "0",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "0",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "0",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "0",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "0",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_0_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "1",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "1",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "1",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "1",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "1",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "1",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "1",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "1",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "1",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "1",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "1",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "1",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_1_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "2",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "2",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "2",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "2",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "2",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "2",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "2",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "2",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "2",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "2",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "2",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "2",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_2_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "3",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "3",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "3",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "3",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "3",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "3",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "3",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "3",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "3",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "2",
+        "cell": "3",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "2",
+        "cell": "3",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "2",
+        "cell": "3",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_2_3_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "0",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "0",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "0",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "0",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "0",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "0",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "0",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "0",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "0",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "0",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "0",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "0",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_0_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "1",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "1",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "1",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "1",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "1",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "1",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "1",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "1",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "1",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "1",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "1",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "1",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_1_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "2",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "2",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "2",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "2",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "2",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "2",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "2",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "2",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "2",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "2",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "2",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "2",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_2_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "3",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "3",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "3",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "3",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "3",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "3",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "3",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "3",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "3",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "3",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "3",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "3",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_3_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "4",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "4",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "4",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "4",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "4",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "4",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "4",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "4",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "4",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "4",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "4",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "4",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_4_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "5",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "5",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "5",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "5",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "5",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "5",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "5",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "5",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "5",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "5",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "5",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "5",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_5_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "6",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "6",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "6",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "6",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "6",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "6",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "6",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "6",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "6",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "6",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "6",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "6",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_6_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "7",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "7",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "7",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "7",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "7",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "7",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "7",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "7",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "7",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "7",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "7",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "7",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_7_last_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "8",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_single"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "8",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "8",
+        "bottom": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_single_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "8",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_first"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "8",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "8",
+        "bottom": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_first_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "8",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "8",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "8",
+        "bottom": "false",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_middle_upright",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "size": "3",
+        "cell": "8",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_last"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "size": "3",
+        "cell": "8",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_last",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "size": "3",
+        "cell": "8",
+        "bottom": "false",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/cryogenic_tank/cell_3_8_last_upright",
+        "x": 90
+      }
     }
-  }
+  ]
 }
