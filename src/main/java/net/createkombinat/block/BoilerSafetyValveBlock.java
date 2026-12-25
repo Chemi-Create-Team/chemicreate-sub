@@ -1,10 +1,7 @@
 package net.createkombinat.block;
 
-import net.createkombinat.block.entity.HorizontalTankBlockEntity;
 import net.createkombinat.registry.CETransport;
-import net.createkombinat.registry.PlantWarnings;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -29,7 +26,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
-/** Fitted on a stainless boiler, flange to the shell; FACING points away from the boiler, where the steam pipe joins. */
+/** Fitted on a stainless boiler, flange to the shell; FACING points away from the boiler, toward open air. */
 public class BoilerSafetyValveBlock extends Block implements IBE<BoilerSafetyValveBlockEntity>, IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
@@ -71,12 +68,9 @@ public class BoilerSafetyValveBlock extends Block implements IBE<BoilerSafetyVal
             return;
         }
         level.scheduleTick(pos, this, 10);
-        Direction face = state.getValue(FACING);
-        if (!level.isEmptyBlock(pos.relative(face))) return;
-        if (level.getBlockEntity(pos.relative(state.getValue(FACING).getOpposite())) instanceof HorizontalTankBlockEntity cell
-                && cell.getControllerBE() instanceof HorizontalTankBlockEntity root && root.releaseExcessSteam()) {
-            PlantWarnings.discharge(level, pos, true);
-            level.sendParticles(ParticleTypes.CLOUD, pos.getX()+.5+.8*face.getStepX(), pos.getY()+.5+.8*face.getStepY(), pos.getZ()+.5+.8*face.getStepZ(), 12, .08, .22, .08, .05);
-        }
+    }
+
+    @Override protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int data) {
+        return level.getBlockEntity(pos) instanceof BoilerSafetyValveBlockEntity valve && valve.triggerEvent(id, data);
     }
 }

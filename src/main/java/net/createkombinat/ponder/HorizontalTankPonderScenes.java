@@ -63,7 +63,7 @@ public final class HorizontalTankPonderScenes {
         scene.idle(16);scene.markAsFinished();
     }
 
-    /** The same boiler, fired and filled, with a smart boiler controller on its roof setting the pressure it boils at. */
+    /** The same boiler, fired and filled, with a safety valve on its roof setting the pressure it boils at. */
     public static void controller(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("boiler_safety_valve", PonderText.title(LANG + "controller_title", "Boiler Safety Valve"));
@@ -83,15 +83,14 @@ public final class HorizontalTankPonderScenes {
         scene.world().showSection(util.select().fromTo(2, 1, 3, 5, 3, 4).add(util.select().position(3, 2, 2)), Direction.DOWN);
         scene.idle(15);
 
-        // On the west end, where the storyboard's steam pipe starts; the pipe beyond it then takes the steam.
-        BlockPos fitted = util.grid().at(1, 2, 3);
+        BlockPos fitted = util.grid().at(4, 4, 4);
         scene.world().setBlock(fitted, net.createkombinat.registry.CEPressure.SAFETY_VALVE.get().defaultBlockState()
-            .setValue(net.createkombinat.block.BoilerSafetyValveBlock.FACING, Direction.WEST), false);
-        scene.world().showSection(util.select().position(fitted), Direction.EAST);
+            .setValue(net.createkombinat.block.BoilerSafetyValveBlock.FACING, Direction.UP), false);
+        scene.world().showSection(util.select().position(fitted), Direction.DOWN);
         text(scene, util, fitted, 120, "controller_place");
-        scene.world().showSection(util.select().position(0, 2, 3), Direction.EAST);
+        scene.world().showSection(util.select().fromTo(0, 2, 3, 1, 2, 3), Direction.EAST);
 
-        scene.overlay().showControls(util.vector().blockSurface(fitted, Direction.UP), Pointing.DOWN, 80).rightClick();
+        scene.overlay().showControls(util.vector().blockSurface(fitted, Direction.SOUTH), Pointing.DOWN, 80).rightClick();
         text(scene, util, fitted, 140, "controller_target");
         scene.overlay().showControls(util.vector().topOf(fitted), Pointing.DOWN, 80).withItem(AllItems.GOGGLES.asStack());
         text(scene, util, fitted, 120, "controller_rated");

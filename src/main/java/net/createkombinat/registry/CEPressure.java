@@ -19,6 +19,6 @@ public final class CEPressure {
     public static final Supplier<BlockEntityType<PressureValveBlockEntity>> VALVE_ENTITY=TYPES.register("pressure_control_valve",()->BlockEntityType.Builder.of(PressureValveBlockEntity::new,REDUCER.get()).build(null));
     public static final Supplier<BlockEntityType<net.createkombinat.block.entity.BoilerSafetyValveBlockEntity>> SAFETY_VALVE_ENTITY=TYPES.register("boiler_safety_valve",()->BlockEntityType.Builder.of(net.createkombinat.block.entity.BoilerSafetyValveBlockEntity::new,SAFETY_VALVE.get()).build(null));
     private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion(); }
-    public static void register(IEventBus bus) { for(var block:java.util.List.of(REDUCER,SAFETY_VALVE)) ITEMS.registerSimpleBlockItem(block);BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);bus.addListener(PressureValveBlockEntity::registerCapabilities);bus.addListener(net.createkombinat.block.entity.BoilerSafetyValveBlockEntity::registerCapabilities); }
+    public static void register(IEventBus bus) { for(var block:java.util.List.of(REDUCER,SAFETY_VALVE)) ITEMS.registerSimpleBlockItem(block);BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);bus.addListener(PressureValveBlockEntity::registerCapabilities); }
     private CEPressure() { }
 }

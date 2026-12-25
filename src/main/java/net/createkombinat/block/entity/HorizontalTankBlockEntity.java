@@ -42,7 +42,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     private static final double HIGH_PRESSURE_PA = 60e5;
     private static final double MAX_STORED_HEAT = 400_000;
     private static final IFluidHandler UNAVAILABLE = new FluidTank(0);
-    private final ThermalFluidTank steam = new ThermalFluidTank(STEAM_CAPACITY, stack -> setChanged()) { @Override protected double ratingPascal() { return HIGH_PRESSURE_PA; } };
+    private final ThermalFluidTank steam = new ThermalFluidTank(STEAM_CAPACITY, stack -> setChanged()) { @Override protected double ratingPascal() { return level == null ? HIGH_PRESSURE_PA : boilerPascal(); } };
     private final LerpedFloat tubeGauge = LerpedFloat.linear().startWithValue(0);
     private final IFluidHandler steamOutlet = new IFluidHandler() {
         @Override public int getTanks() { return 1; }
@@ -276,10 +276,23 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
 
     public static final double RATED_PA = HIGH_PRESSURE_PA;
 
-    /** Called on the controller cell by a smart boiler controller every tick it is fitted. */
-    public void holdPressure(double pascal) {
-        heldPascal = Math.clamp(pascal, 0, HIGH_PRESSURE_PA);
-        heldUntil = level.getGameTime() + 2;
+    private BlockPos reliefPos;
+    private long lastSetting = -1;
+
+    /** Use the lowest set point when several valves share a vessel. */
+    public void holdPressure(BoilerSafetyValveBlockEntity valve) {
+        long now = level.getGameTime();
+        if (lastSetting == now && valve.targetPascal() >= heldPascal) return;
+        lastSetting = now;
+        heldPascal = valve.targetPascal();
+        reliefPos = valve.getBlockPos();
+        heldUntil = now + 2;
+    }
+
+    private boolean ventSurplus() {
+        return reliefPos != null && level.getGameTime() <= heldUntil && level.hasChunkAt(reliefPos)
+            && level.getBlockEntity(reliefPos) instanceof BoilerSafetyValveBlockEntity valve
+            && valve.boiler() == this && valve.vent();
     }
 
     /** The pressure this boiler boils at: its controller's setting, or the rated 6 MPa. */
@@ -288,7 +301,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         return root != null && level != null && level.getGameTime() <= root.heldUntil ? root.heldPascal : HIGH_PRESSURE_PA;
     }
 
-    /** Steam from every row's end cell, for a controller fitted anywhere on the boiler (call on the controller cell). */
+    /** Steam from every row's end cell, for aggregate readings (call on the controller cell). */
     public FluidStack drainSteam(int amount, IFluidHandler.FluidAction action) {
         FluidStack taken = FluidStack.EMPTY;
         for (int across = 0; across < width && amount > 0; across++) {
@@ -328,6 +341,11 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         if (root == null) { status = "structure"; return; }
         int along = getMainConnectionAxis().choose(worldPosition.getX() - root.getBlockPos().getX(), 0, worldPosition.getZ() - root.getBlockPos().getZ());
         if (worldPosition.getY() != root.getBlockPos().getY() || along != root.getHeight() - 1) { status = "heat"; return; }
+        // A lower setting can put the existing reserve above the new pressure limit.
+        if (!steam.isEmpty()) {
+            int excess = steam.getFluidAmount() - steam.gasCapacity();
+            if (excess > 0 && root.ventSurplus()) steam.drain(excess, IFluidHandler.FluidAction.EXECUTE);
+        }
         var feed = root.getTankInventory();
         var water = feed.getFluid();
         if (!boils(water)) { status = "water"; return; }
@@ -348,20 +366,24 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         // The heat is kept, up to the cap, while the buffer is full, so the boiler slows to what is drawn and boils the rest as soon as there is room.
         heatJoules = Math.min(MAX_STORED_HEAT, heatJoules + provided);
         heatWatts = provided * 20;
-        if (steam.fill(sample, IFluidHandler.FluidAction.SIMULATE) != 1) { status = "output"; setChanged(); return; }
+
         int ratio = Steam.ratio();
         double boiling = net.createkombinat.thermal.FluidState.boilingKelvin(sample, net.createkombinat.thermal.FluidState.pascal(sample));
         double kelvin = Double.isFinite(boiling) ? boiling : net.createkombinat.thermal.FluidState.kelvin(sample);
         // Steam is made in mB every tick; the feed gives up a whole mB of water once the steam already made has used up the last one.
         int boilable = (int) Math.min(heatJoules / joulesPerMb, (long) feed.getFluidAmount() * ratio + paidSteam);
         int amount = Math.min(boilable, steam.fillAt(sample.copyWithAmount(boilable), kelvin, IFluidHandler.FluidAction.SIMULATE));
-        if (amount <= 0) {
-            status = "working";
+        // Account for the water and heat used by discharged steam, without draining the stored reserve.
+        boolean limited = amount < boilable && !steam.isEmpty() && steam.getFluidAmount() + amount >= steam.gasCapacity();
+        int vented = limited && root.ventSurplus() ? boilable - amount : 0;
+        if (amount <= 0 && vented == 0) {
+            status = limited ? "output" : "working";
             setChanged();
             return;
         }
         root.planProduction();
-        int made = steam.fillAt(sample.copyWithAmount(amount), kelvin, IFluidHandler.FluidAction.EXECUTE);
+        int stored = amount == 0 ? 0 : steam.fillAt(sample.copyWithAmount(amount), kelvin, IFluidHandler.FluidAction.EXECUTE);
+        int made = stored + vented;
         int drained = Math.max(0, Math.ceilDiv(made - paidSteam, ratio));
         feed.drain(drained, IFluidHandler.FluidAction.EXECUTE);
         paidSteam += drained * ratio - made;
@@ -370,18 +392,6 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         heatJoules -= made * joulesPerMb;
         status = "running";
         setChanged();
-    }
-
-    /** Only vent a blocked row. Recheck capacity so two valves cannot drain the same blockage. */
-    public boolean releaseExcessSteam() {
-        if (boiler.attachedEngines > 0 || !tubeBoiler()) return false;
-        for (int across = 0; across < getWidth(); across++) {
-            var cell = endCell(rowEnd(across));
-            if (cell == null || !"output".equals(cell.status) || cell.steam.isEmpty()) continue;
-            if (cell.steam.fill(cell.steamSample(), IFluidHandler.FluidAction.SIMULATE) == 0)
-                return !cell.steamOutlet.drain(1000, IFluidHandler.FluidAction.EXECUTE).isEmpty();
-        }
-        return false;
     }
 
     public BoilerReading boilerReading() {

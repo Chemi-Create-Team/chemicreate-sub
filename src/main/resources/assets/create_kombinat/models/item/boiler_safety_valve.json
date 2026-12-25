@@ -1,3 +1,8 @@
 {
-  "parent": "create_kombinat:block/boiler_safety_valve"
+  "parent": "create:block/steam_whistle/item",
+  "textures": {
+    "1": "create_kombinat:block/tank/ammonia_separator",
+    "2": "create_kombinat:block/tank/ammonia_separator_top",
+    "particle": "create_kombinat:block/tank/ammonia_separator"
+  }
 }

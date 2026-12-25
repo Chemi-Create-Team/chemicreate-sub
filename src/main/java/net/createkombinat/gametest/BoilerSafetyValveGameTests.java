@@ -51,18 +51,18 @@ public final class BoilerSafetyValveGameTests {
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 400)
-    public static void controllerSetsTheBoilingPressureAndGivesTheSteam(GameTestHelper h) {
+    public static void valveSetsPressureAndBoilerSuppliesSteam(GameTestHelper h) {
         BlockPos base = new BlockPos(6, 3, 8), fitted = base.east().above();
         var root = boiler(h, base);
         h.setBlock(fitted, CEPressure.SAFETY_VALVE.get().defaultBlockState().setValue(BoilerSafetyValveBlock.FACING, Direction.UP));
         var controller = (BoilerSafetyValveBlockEntity) h.getBlockEntity(fitted);
         controller.setTargetPascal(1e6);
         h.assertTrue(controller.boiler() == root, "The controller finds the boiler behind its flange");
-        h.assertTrue(port(h, fitted, Direction.NORTH) == null, "Only the front face is a port");
+        h.assertTrue(port(h, fitted, Direction.NORTH) == null, "Valve has no side port");
         // Steam boiled before the controller first ticked is mixed in at 6 MPa; empty it, as a changed setting blends in over time.
         h.runAfterDelay(5, () -> root.drainSteam(Integer.MAX_VALUE, EXECUTE));
         h.runAfterDelay(120, () -> {
-            var front = port(h, fitted, Direction.UP);
+            var front = port(h, base, Direction.WEST);
             var steam = front.drain(Integer.MAX_VALUE, EXECUTE);
             h.assertTrue(Steam.is(steam) && steam.getAmount() > 0, "Steam leaves through the front: " + steam);
             h.assertTrue(Math.abs(FluidState.pascal(steam) - 1e6) < 1e4, "It is at the set 1 MPa: " + FluidState.pascal(steam));
@@ -98,15 +98,27 @@ public final class BoilerSafetyValveGameTests {
         h.runAfterDelay(15, () -> {
             h.assertTrue(root.boilerReading().steamAmount() == full, "Blocked vent retains steam " + full + " actual " + root.boilerReading());
             h.setBlock(valve.above(), net.minecraft.world.level.block.Blocks.AIR);
-            h.getLevel().getBlockState(h.absolutePos(valve)).tick(h.getLevel(), h.absolutePos(valve), h.getLevel().random);
-            h.assertTrue(root.boilerReading().steamAmount() == full - 1000, "Valve releases one bucket " + root.boilerReading());
-            h.assertTrue(!root.releaseExcessSteam(), "No repeated discharge before refilling");
-            h.succeed();
+            var safety = (BoilerSafetyValveBlockEntity) h.getBlockEntity(valve);
+            h.assertTrue(safety.lift(.5f) == 0, "Blocked valve stays closed");
+            h.runAfterDelay(4, () -> {
+                h.assertTrue(safety.lift(.5f) > 0, "Surplus lifts the mouth");
+                h.assertTrue(root.boilerReading().steamAmount() == full, "Reserve retained");
+                safety.setTargetPascal(1e6);
+                h.runAfterDelay(5, () -> {
+                    int held = root.boilerReading().steamAmount();
+                    h.assertTrue(held > 0 && held < full / 2, "Lower set point releases excess steam");
+                    port(h, base, Direction.WEST).drain(Integer.MAX_VALUE, EXECUTE);
+                    h.runAfterDelay(12, () -> {
+                        h.assertTrue(safety.lift(.5f) == 0, "Valve closes after drawdown");
+                        h.succeed();
+                    });
+                });
+            });
         });
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
-    public static void valveConnectsOnEveryBoilerFace(GameTestHelper h) {
+    public static void valveHasNoPortOnAnyBoilerFace(GameTestHelper h) {
         var base = new BlockPos(6, 4, 8);
         h.setBlock(base, CETransport.STAINLESS_BOILER.get().defaultBlockState());
         for (Direction face : Direction.values()) {
@@ -115,7 +127,7 @@ public final class BoilerSafetyValveGameTests {
             var valve = (BoilerSafetyValveBlockEntity) h.getBlockEntity(pos);
             h.assertTrue(valve.boiler() == h.getBlockEntity(base), "Flange faces boiler " + face);
             for (Direction side : Direction.values())
-                h.assertTrue((port(h, pos, side) != null) == (side == face), "Only outward port on " + face);
+                h.assertTrue(port(h, pos, side) == null, "No valve port on " + face);
         }
         h.succeed();
     }

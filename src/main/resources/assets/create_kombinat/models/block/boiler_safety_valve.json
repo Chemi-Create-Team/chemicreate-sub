@@ -1,5 +1,5 @@
 {
-  "parent": "create:block/steam_whistle/item",
+  "parent": "create:block/steam_whistle/block_medium_floor",
   "textures": {
     "1": "create_kombinat:block/tank/ammonia_separator",
     "2": "create_kombinat:block/tank/ammonia_separator_top",

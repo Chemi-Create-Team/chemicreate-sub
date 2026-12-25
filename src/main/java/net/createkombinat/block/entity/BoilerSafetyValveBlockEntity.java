@@ -12,22 +12,13 @@ import net.createkombinat.client.GoggleSpec;
 import net.createkombinat.registry.CEPressure;
 import net.createkombinat.registry.CETransport;
 import net.createkombinat.thermal.FluidState;
-import net.createkombinat.thermal.FluidThermal;
-import net.createkombinat.thermal.Steam;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/**
- * Holds the stainless boiler it is fitted on at a set pressure, so the boiler makes saturated steam at that pressure and its boiling
- * temperature, and gives that steam from all rows through its front face.
- */
+/** The setting caps boiler pressure. Steam pipes attach directly to the boiler. */
 public class BoilerSafetyValveBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     /** Setting in 0.1 MPa steps (absolute), from just over atmospheric to the boiler's rating. */
     public static final int MIN_TENTHS = 2, MAX_TENTHS = 60;
@@ -61,23 +52,35 @@ public class BoilerSafetyValveBlockEntity extends SmartBlockEntity implements IH
         super.tick();
         if (level == null || level.isClientSide) return;
         var boiler = boiler();
-        if (boiler != null) boiler.holdPressure(targetPascal());
+        if (boiler != null) boiler.holdPressure(this);
     }
 
-    private IFluidHandler port(Direction side) {
-        if (side != null && side != getBlockState().getValue(BoilerSafetyValveBlock.FACING)) return null;
-        return new IFluidHandler() {
-            @Override public int getTanks() { return 1; }
-            @Override public FluidStack getFluidInTank(int tank) { var b = boiler(); return b == null ? FluidStack.EMPTY : b.drainSteam(Integer.MAX_VALUE, FluidAction.SIMULATE); }
-            @Override public int getTankCapacity(int tank) { var b = boiler(); return b == null ? 0 : b.getWidth() * HorizontalTankBlockEntity.steamCapacity(); }
-            @Override public boolean isFluidValid(int tank, FluidStack stack) { return false; }
-            @Override public int fill(FluidStack stack, FluidAction action) { return 0; }
-            @Override public FluidStack drain(int amount, FluidAction action) { var b = boiler(); return b == null ? FluidStack.EMPTY : b.drainSteam(amount, action); }
-            @Override public FluidStack drain(FluidStack request, FluidAction action) {
-                var offered = getFluidInTank(0);
-                return FluidThermal.compatible(offered, request) ? drain(request.getAmount(), action) : FluidStack.EMPTY;
-            }
-        };
+    private long lastBurst = -100;
+    public boolean vent() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return false;
+        var face = getBlockState().getValue(BoilerSafetyValveBlock.FACING);
+        if (!level.isEmptyBlock(worldPosition.relative(face))) return false;
+        if (level.getGameTime() - lastBurst >= 8) {
+            lastBurst = level.getGameTime();
+            server.blockEvent(worldPosition, getBlockState().getBlock(), 1, 0);
+            net.createkombinat.registry.PlantWarnings.discharge(server, worldPosition, true);
+            var at = Vec3.atCenterOf(worldPosition).relative(face, .75);
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
+                at.x, at.y, at.z, 10, .08, .08, .08, .06);
+        }
+        return true;
+    }
+
+    @Override public boolean triggerEvent(int id, int data) {
+        if (id != 1) return super.triggerEvent(id, data);
+        if (level != null) lastBurst = level.getGameTime();
+        return true;
+    }
+
+    public float lift(float partial) {
+        if (level == null) return 0;
+        float age = level.getGameTime() - lastBurst + partial;
+        return age < 0 || age >= 8 ? 0 : Math.min(1, Math.min(age / 2, (8 - age) / 3));
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
@@ -92,9 +95,5 @@ public class BoilerSafetyValveBlockEntity extends SmartBlockEntity implements IH
         var text = GoggleSpec.why(reading.status(), "tubular_boiler.");
         return GoggleSpec.readout(running, reading.status(), text, running ? text : null, -1, List.of(GoggleSpec.slot("steam", steam, reading.steamCapacity())), GoggleSpec.kelvinOf(steam), GoggleSpec.pascalOf(steam),
             GoggleSpec.text("heat", String.format(Locale.ROOT, "%.2f", reading.heatWatts() / 1e6)), boiler).needs(null, need);
-    }
-
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CEPressure.SAFETY_VALVE_ENTITY.get(), (be, side) -> be.port(side));
     }
 }
