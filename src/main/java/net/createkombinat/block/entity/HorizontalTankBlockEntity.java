@@ -372,6 +372,18 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         setChanged();
     }
 
+    /** Only vent a blocked row. Recheck capacity so two valves cannot drain the same blockage. */
+    public boolean releaseExcessSteam() {
+        if (boiler.attachedEngines > 0 || !tubeBoiler()) return false;
+        for (int across = 0; across < getWidth(); across++) {
+            var cell = endCell(rowEnd(across));
+            if (cell == null || !"output".equals(cell.status) || cell.steam.isEmpty()) continue;
+            if (cell.steam.fill(cell.steamSample(), IFluidHandler.FluidAction.SIMULATE) == 0)
+                return !cell.steamOutlet.drain(1000, IFluidHandler.FluidAction.EXECUTE).isEmpty();
+        }
+        return false;
+    }
+
     public BoilerReading boilerReading() {
         var root = owner();
         if (root == null || root.boiler.attachedEngines > 0 || !root.tubeBoiler()) return null;

@@ -3884,6 +3884,7 @@
   "create_kombinat.ponder.shared.centrifugal_expansion.title": "离心式气体压缩机：膨胀与动力回收",
   "create_kombinat.ponder.centrifugal_compressor.header": "离心式气体压缩机",
   "create_kombinat.ponder.centrifugal_expansion.header": "离心式气体压缩机：膨胀与动力回收",
+  "block.create_kombinat.boiler_safety_valve": "安全阀",
   "block.create_kombinat.smart_boiler_controller": "智能锅炉控制器",
   "smart_boiler_controller.create_kombinat.target": "目标压力（MPa）",
   "smart_boiler_controller.create_kombinat.target_line": "目标 %s·沸点 %s",

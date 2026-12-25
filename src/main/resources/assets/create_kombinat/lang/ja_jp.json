@@ -3889,6 +3889,7 @@
   "create_kombinat.ponder.shared.centrifugal_expansion.title": "遠心式ガス圧縮機：膨張と動力回収",
   "create_kombinat.ponder.centrifugal_compressor.header": "遠心式ガス圧縮機",
   "create_kombinat.ponder.centrifugal_expansion.header": "遠心式ガス圧縮機：膨張と動力回収",
+  "block.create_kombinat.boiler_safety_valve": "安全弁",
   "block.create_kombinat.smart_boiler_controller": "スマートボイラーコントローラー",
   "smart_boiler_controller.create_kombinat.target": "目標圧力（MPa）",
   "smart_boiler_controller.create_kombinat.target_line": "目標 %s・沸点 %s",

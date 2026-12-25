@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    " P ",
+    " S "
+  ],
+  "key": {
+    "E": {
+      "item": "create:brass_sheet"
+    },
+    "P": {
+      "item": "create_kombinat:stainless_steel_pipe"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:boiler_safety_valve",
+    "count": 1
+  }
+}

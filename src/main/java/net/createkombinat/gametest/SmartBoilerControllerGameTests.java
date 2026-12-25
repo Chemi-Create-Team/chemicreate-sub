@@ -78,4 +78,30 @@ public final class SmartBoilerControllerGameTests {
             });
         });
     }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void reliefOnlyVentsFullSteamWithClearOutlet(GameTestHelper h) {
+        var base = new BlockPos(6, 3, 8);
+        var root = boiler(h, base);
+        var valve = base.east().above();
+        h.setBlock(valve, CEPressure.SAFETY_VALVE.get().defaultBlockState());
+        h.setBlock(valve.above(), net.minecraft.world.level.block.Blocks.STONE);
+        var end = (HorizontalTankBlockEntity) h.getBlockEntity(base.east(2));
+        var lookup = h.getLevel().registryAccess();
+        var tag = end.saveWithoutMetadata(lookup);
+        var tank = new net.createkombinat.thermal.ThermalFluidTank(HorizontalTankBlockEntity.STEAM_CAPACITY, ignored -> {}) {
+            @Override protected double ratingPascal() { return 6e6; }
+        };
+        int full = tank.fill(Steam.saturated(6e6, 2000000), EXECUTE);
+        tag.put("TubeSteam", tank.writeToNBT(lookup, new net.minecraft.nbt.CompoundTag()));
+        end.loadWithComponents(tag, lookup);
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(root.boilerReading().steamAmount() == full, "Blocked vent retains steam " + full + " actual " + root.boilerReading());
+            h.setBlock(valve.above(), net.minecraft.world.level.block.Blocks.AIR);
+            h.getLevel().getBlockState(h.absolutePos(valve)).tick(h.getLevel(), h.absolutePos(valve), h.getLevel().random);
+            h.assertTrue(root.boilerReading().steamAmount() == full - 1000, "Valve releases one bucket " + root.boilerReading());
+            h.assertTrue(!root.releaseExcessSteam(), "No repeated discharge before refilling");
+            h.succeed();
+        });
+    }
 }

@@ -3886,6 +3886,7 @@
   "create_kombinat.ponder.shared.centrifugal_expansion.title": "Centrifugal gas compressor: expansion and recovery",
   "create_kombinat.ponder.centrifugal_compressor.header": "Centrifugal gas compressor",
   "create_kombinat.ponder.centrifugal_expansion.header": "Centrifugal gas compressor: expansion and recovery",
+  "block.create_kombinat.boiler_safety_valve": "Boiler Safety Valve",
   "block.create_kombinat.smart_boiler_controller": "Smart Boiler Controller",
   "smart_boiler_controller.create_kombinat.target": "Target pressure (MPa)",
   "smart_boiler_controller.create_kombinat.target_line": "Target %s · boils at %s",
