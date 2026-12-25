@@ -19,6 +19,8 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
 /** Scale around the assembled tower base. Shared edges keep the full floor and deck. */
 final class WetTowerModel extends BakedModelWrapperWithData {
     private record Edge(int x, int z, boolean joinX, boolean joinZ, boolean deck, int layer) { }
+    // The louver jamb spans 0.68 px and overlaps the slat ends at 0.57 px.
+    private static final float JAMB = .681f / 16;
     private static final ModelProperty<Edge> EDGE = new ModelProperty<>();
 
     WetTowerModel(BakedModel model) { super(model); }
@@ -41,29 +43,34 @@ final class WetTowerModel extends BakedModelWrapperWithData {
         var quads = originalModel.getQuads(state, side, random, data, type);
         var edge = data.get(EDGE);
         if (edge == null || quads.isEmpty()) return quads;
+        boolean alongX = !edge.deck && state.getValue(CoolerRadiatorBlock.FACING).getAxis() == Direction.Axis.X;
+        boolean intakeX = edge.joinX && alongX && edge.z != 0 && !edge.joinZ;
+        boolean intakeZ = edge.joinZ && !edge.deck && !alongX && edge.x != 0 && !edge.joinX;
         var result = new ArrayList<BakedQuad>(quads.size());
         for (var quad : quads) {
             int[] src = quad.getVertices();
             int stride = src.length / 4;
-            if (edge.joinX && wall(src, stride, 0, edge.x, edge.deck) || edge.joinZ && wall(src, stride, 2, edge.z, edge.deck)) continue;
+            if (edge.joinX && wall(src, stride, 0, edge.x, edge.deck, intakeX) || edge.joinZ && wall(src, stride, 2, edge.z, edge.deck, intakeZ)) continue;
             int[] v = src.clone();
             for (int i = 0; i < v.length; i += stride) {
-                scale(v, i, edge.x, .5f, edge.joinX);
-                scale(v, i + 1, edge.layer, 0, false);
-                scale(v, i + 2, edge.z, .5f, edge.joinZ);
+                scale(v, i, edge.x, .5f, edge.joinX, intakeX);
+                scale(v, i + 1, edge.layer, 0, false, false);
+                scale(v, i + 2, edge.z, .5f, edge.joinZ, intakeZ);
             }
             result.add(new BakedQuad(v, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade()));
         }
         return result;
     }
 
-    private static boolean wall(int[] v, int stride, int axis, int sign, boolean deck) {
+    private static boolean wall(int[] v, int stride, int axis, int sign, boolean deck, boolean intake) {
+        float farthest = 0;
         for (int i = 0; i < v.length; i += stride) {
             float at = Float.intBitsToFloat(v[i + axis]);
-            if ((sign < 0 ? at : 1 - at) > (deck ? 3.01f : 2.11f) / 16) return false;
+            farthest = Math.max(farthest, sign < 0 ? at : 1 - at);
+            if (farthest > (deck ? 3.01f : 2.11f) / 16) return false;
             if (deck && Float.intBitsToFloat(v[i + 1]) > 9.01f / 16) return false;
         }
-        return true;
+        return !intake || farthest > JAMB || farthest < .00001f;
     }
 
     static final float SCALE = 46f / 48;
@@ -74,10 +81,10 @@ final class WetTowerModel extends BakedModelWrapperWithData {
         pose.translate(-.5, layer, -.5);
     }
 
-    private static void scale(int[] v, int i, int cell, float pivot, boolean joined) {
+    private static void scale(int[] v, int i, int cell, float pivot, boolean joined, boolean intake) {
         float at = Float.intBitsToFloat(v[i]);
         float relative = at + cell - pivot;
-        if (joined && relative * cell >= 1.49999f) return;
+        if (joined && relative * cell >= 1.49999f - (intake ? JAMB : 0)) return;
         v[i] = Float.floatToRawIntBits(relative * SCALE + pivot - cell);
     }
 }
