@@ -523,11 +523,10 @@ route('fluorine', ('From fluorite to fluorine', '蛍石からフッ素を作る'
 ])
 
 route('pigments', ('Making the mineral pigment family', '鉱物から顔料と染料を作る', '从矿物制取颜料与染料'),
-    ['triiron_tetroxide_pile', 'iron_oxide_red', 'chromium_oxide'], [
-    step('mixing', 'mixing/triiron_tetroxide_pile', 'Combine iron and water in a basin to prepare the black iron-oxide pigment.', '鉢で鉄と水を混ぜ、黒い酸化鉄顔料を用意します。', '在工作盆中混合铁与水，制备黑色氧化铁颜料。'),
-    step('vessel', 'pressure_reaction/iron_oxide_red', 'Heat the black oxide with oxygen to obtain red iron oxide.', '黒い酸化物を酸素と加熱し、酸化鉄赤にします。', '把黑色氧化物与氧气加热，制得氧化铁红。'),
+    ['iron_oxide_red', 'chromium_oxide'], [
+    step('vessel', 'pressure_reaction/iron_oxide_red', 'Heat an iron ingot with oxygen to obtain red iron oxide.', '鉄インゴットを酸素と加熱し、酸化鉄赤にします。', '把铁锭与氧气加热，制得氧化铁红。'),
     step('vessel', 'pressure_reaction/chromium_oxide', 'Superheat chromite with oxygen for chromium-green pigment.', 'クロム鉄鉱と酸素を超加熱し、クロムグリーンを作ります。', '超加热铬铁矿与氧气制取铬绿。'),
-    step('milling', 'milling/red_dye_from_iron_oxide_red', 'Mill red, black or green pigment into dye.', '赤・黒・緑の顔料を石臼で染料にします。', '用磨石把红、黑、绿颜料磨成染料。'),
+    step('milling', 'milling/red_dye_from_iron_oxide_red', 'Mill red or green pigment into dye.', '赤・緑の顔料を石臼で染料にします。', '用磨石把红、绿颜料磨成染料。'),
 ])
 
 route('concrete', ('Gypsum and phosphoric acid', '石膏とリン酸', '石膏与磷酸'),

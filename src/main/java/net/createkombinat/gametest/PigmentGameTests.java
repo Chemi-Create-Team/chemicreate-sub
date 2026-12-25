@@ -22,8 +22,8 @@ public class PigmentGameTests {
     public static void everyMineralPigmentGrindsIntoFourDyes(GameTestHelper h) {
         var green = milled(h, CEMetals.CHROMIUM_OXIDE.get());
         h.assertTrue(green.is(Items.GREEN_DYE) && green.getCount() == 4, "Chromium oxide grinds into four green dyes: " + green);
-        ItemLike[] pigments = {CEBlocks.TRIIRON_TETROXIDE_PILE.get(), CEMetals.IRON_OXIDE_RED.get()};
-        Item[] dyes = {Items.BLACK_DYE, Items.RED_DYE};
+        ItemLike[] pigments = {CEMetals.IRON_OXIDE_RED.get()};
+        Item[] dyes = {Items.RED_DYE};
         for (int i = 0; i < pigments.length; i++) {
             var dye = milled(h, pigments[i]);
             h.assertTrue(dye.is(dyes[i]) && dye.getCount() == 4, pigments[i] + " grinds into four " + dyes[i] + ": " + dye);

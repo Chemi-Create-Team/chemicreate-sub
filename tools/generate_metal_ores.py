@@ -85,8 +85,7 @@ def recipes():
         'nickel_ingot': ([{'item': U + 'nickel_oxide'}, fluid(U + 'hydrogen_gas', 500)], [item(U + 'nickel_ingot'), fluid_out('minecraft:water', 250)], 'heated'),
         # Roasting chromite in oxygen; the green oxide is the pigment, the iron comes out as nuggets.
         'chromium_oxide': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, fluid(U + 'oxygen_gas', 1000)], [item(U + 'chromium_oxide', 2), item('minecraft:iron_nugget', 2)], 'superheated'),
-        # Black triiron tetroxide burns on to red hematite, as in the making of iron oxide red.
-        'iron_oxide_red': ([{'item': U + 'triiron_tetroxide_pile'}, fluid(U + 'oxygen_gas', 250)], [item(U + 'iron_oxide_red')], 'heated'),
+        'iron_oxide_red': ([{'item': 'minecraft:iron_ingot'}, fluid(U + 'oxygen_gas', 250)], [item(U + 'iron_oxide_red')], 'heated'),
         # Sulfur dioxide in water partly reduces the oxide to the blue mixed-valence oxide and is itself oxidised to sulfuric acid.
     }
     for id, (ingredients, results, heat) in reactions.items():
@@ -96,8 +95,8 @@ def recipes():
         write(D / 'recipe/pressure_reaction' / f'{id}.json', data)
     from generate_metal_recovery import ore_recipes
     ore_recipes()
-    # Pigments ground on Create's millstone, each strong enough for four dyes. Triiron tetroxide is iron oxide black as it is.
-    for pigment, dye in (('chromium_oxide', 'green_dye'), ('triiron_tetroxide_pile', 'black_dye'), ('iron_oxide_red', 'red_dye')):
+    # Pigments ground on Create's millstone, each strong enough for four dyes.
+    for pigment, dye in (('chromium_oxide', 'green_dye'), ('iron_oxide_red', 'red_dye')):
         write(D / 'recipe/milling' / f'{dye}_from_{pigment}.json', {'type': 'create:milling', 'ingredients': [{'item': U + pigment}], 'processing_time': 100,
             'results': [item('minecraft:' + dye, 4)]})
 

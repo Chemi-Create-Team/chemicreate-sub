@@ -283,6 +283,30 @@ public class ReciprocatingCompressorGameTests {
         });
     }
 
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void frontShaftDrivesBothRowsWithAnIdleRearShaft(GameTestHelper h) {
+        var state = CEReciprocating.COMPRESSOR.get().defaultBlockState()
+            .setValue(ReciprocatingCompressorBlock.OPPOSED, true);
+        for (var row : java.util.List.of(BASE, BASE.south())) {
+            h.setBlock(row, state);
+            placedCylinder(h, row.east(2)).inlet().fill(gas(1000), FluidAction.EXECUTE);
+        }
+        var shaft = AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z);
+        h.setBlock(BASE.south(2), shaft);
+        h.setBlock(BASE.north(), shaft);
+        h.setBlock(BASE.north(2), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.SOUTH));
+        ((CreativeMotorBlockEntity) h.getBlockEntity(BASE.north(2))).generatedSpeed.setValue(64);
+        h.runAfterDelay(30, () -> {
+            for (var row : java.util.List.of(BASE, BASE.south())) {
+                var engine = (ReciprocatingCompressorBlockEntity) h.getBlockEntity(row);
+                h.assertTrue(engine.driveShaft() == h.getBlockEntity(BASE.north()) && engine.flow() > 0, "Front shaft drives each row");
+            }
+            h.getLevel().destroyBlock(h.absolutePos(BASE), false);
+            h.assertTrue(AllBlocks.SHAFT.has(h.getBlockState(BASE.north())), "Front shaft released");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "test_fractionation", timeoutTicks = 120)
     public static void threeRowsDriveSixCylindersAndShareOneShaft(GameTestHelper h) {
         var level = h.getLevel();

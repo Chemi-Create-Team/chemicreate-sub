@@ -86,7 +86,7 @@ public class CECreativeModeTabs {
             "asbestos"),
         List.of("salt", "sulfur_dust",
             "iron_sulfate_hydrate", "nickel_oxide", "chromium_oxide", "iron_oxide_red",
-            "triiron_tetroxide_pile", "ammonium_nitrate", "quicklime",
+            "ammonium_nitrate", "quicklime",
             "sodium_bicarbonate", "sodium_carbonate", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
             "pvc_resin", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "charred_wood"),

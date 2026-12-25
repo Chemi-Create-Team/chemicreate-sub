@@ -21,7 +21,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class StructureGuideGameTests {
     private static final BlockPos BASE = new BlockPos(21, 2, 4);
 
-    private static void pile(GameTestHelper helper, BlockPos at) { helper.setBlock(at, CEBlocks.TRIIRON_TETROXIDE_PILE.get().defaultBlockState()); }
 
 
     @GameTest(template = "test_empty")

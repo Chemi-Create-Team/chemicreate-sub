@@ -14,12 +14,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class CEBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
 
-    // Behaves like gravel, with the dust colour of its dark grey texture.
-    public static final DeferredBlock<net.minecraft.world.level.block.ColoredFallingBlock> TRIIRON_TETROXIDE_PILE = BLOCKS.registerBlock(
-        "triiron_tetroxide_pile",
-        p -> new net.minecraft.world.level.block.ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0x1D1B1B), p),
-        BlockBehaviour.Properties.ofFullCopy(Blocks.GRAVEL)
-    );
     public static final DeferredBlock<TankCasingBlock> TANK_CASING = BLOCKS.registerBlock(
         "tank_casing",
         TankCasingBlock::new,

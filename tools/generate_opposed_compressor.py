@@ -214,37 +214,31 @@ def movement():
 
 
 def inventory():
-    elements = []
-
-    def add(part, offset=0, sign=1, moving=False):
-        for source in parts[part]:
-            e = dict(source)
-            for key in ('from', 'to'):
-                x, y, z = source[key]
-                if moving:
-                    y += 8
-                    z += 8
-                e[key] = [round(8 + .55 * a, 4) for a in (sign * (x + offset - 8), y - 8, z - 8)]
-            if sign < 0:
-                e['from'][0], e['to'][0] = e['to'][0], e['from'][0]
-                e['faces'] = {dict(east='west', west='east').get(face,face): f for face,f in e['faces'].items()}
-            elements.append(e)
-
-    add('opposed_closed')
-    add('opposed_crank')
-    for sign in (-1, 1):
-        add('cylinder', 32, sign)
-        add('industrial_cylinder', 32, sign)
-        add('opposed_guide', 16, sign)
-        add('opposed_rod', 8, sign, True)
-        add('opposed_crosshead', 20, sign, True)
-        add('opposed_piston_rod', 20, sign, True)
+    # Shorten both strokes for readability at inventory scale.
+    elements = [
+        box((4, 2, 3), (12, 13, 13), 'frame', north='panel', south='panel'),
+        box((3, 13, 3), (13, 14, 13), 'steel', up='lid'),
+        box((3, 1, 2), (13, 3, 14), 'steel'),
+        box((5, 5, 2), (11, 11, 3), 'band'),
+        box((6, 6, 0), (10, 10, 2), 'shaft', north='steel'),
+    ]
+    for left in (-4, 14):
+        elements.extend([
+            box((left, 4, 4), (left+6, 12, 12), 'barrel', west='cap', east='cap'),
+            box((left+1, 3, 3), (left+2, 13, 13), 'band'),
+            box((left+4, 3, 3), (left+5, 13, 13), 'band'),
+            box((left+1, 1, 4), (left+5, 3, 12), 'frame'),
+            box((left+2, 12, 6), (left+4, 14, 10), 'steel'),
+            box((left+1, 14, 5), (left+5, 15, 11), 'band'),
+        ])
+    for x in (2, 12):
+        elements.append(box((x, 6, 6), (x+2, 10, 10), 'steel'))
     save('item', elements, {
-        'gui': {'rotation': [26, 215, 22], 'scale': [.39]*3},
-        'ground': {'translation': [0, 3, 0], 'scale': [.25]*3},
-        'fixed': {'scale': [.32]*3},
-        'firstperson_righthand': {'rotation': [0, 135, 0], 'scale': [.29]*3},
-        'thirdperson_righthand': {'rotation': [65, 45, 0], 'translation': [0, 2.5, 0], 'scale': [.25]*3}
+        'gui': {'rotation': [25, 210, 0], 'scale': [.62]*3},
+        'ground': {'translation': [0, 3, 0], 'scale': [.32]*3},
+        'fixed': {'scale': [.55]*3},
+        'firstperson_righthand': {'rotation': [0, 135, 0], 'scale': [.45]*3},
+        'thirdperson_righthand': {'rotation': [65, 45, 0], 'translation': [0, 2.5, 0], 'scale': [.38]*3}
     })
 
 

@@ -5708,40 +5708,9 @@
     "components": [
       "chromium_oxide",
       "iron_oxide_red",
-      "triiron_tetroxide_pile",
       "stirred_tank"
     ],
     "steps": [
-      {
-        "key": "step_1",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
-          "recipe": "create_kombinat:mixing/triiron_tetroxide_pile",
-          "offset": 0,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
-            5
-          ]
-        }
-      },
       {
         "key": "step_2",
         "target": [

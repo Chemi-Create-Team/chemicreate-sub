@@ -29,8 +29,6 @@ public class HaberBoschGameTests {
     }
     /** mB of ammonia vapour that make one mB of liquid ammonia. */
     public static int ammoniaRatio(){return net.createkombinat.thermal.PhaseChange.ofVapour(new FluidStack(CEFluids.AMMONIA_GAS.get(),1)).ratio();}
-    @GameTest(template="test_empty")
-    public static void theCatalystPileCanBeMadeInAHeatedMixer(GameTestHelper h){h.assertTrue(h.getLevel().getRecipeManager().byKey(CreateKombinat.location("mixing/triiron_tetroxide_pile")).isPresent(),"The existing heated mixer produces the iron catalyst");h.succeed();}
     @GameTest(template="test_fractionation")
     public static void cooledGasRetainsItsStateWhenTheDrumRemovesAmmonia(GameTestHelper h){
         var at=h.absolutePos(new BlockPos(4,2,4));

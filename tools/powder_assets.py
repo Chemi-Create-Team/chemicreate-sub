@@ -53,12 +53,6 @@ def registered_material_items():
     mineral_loop = re.search(r'for\s*\(String ore\s*:\s*new String\[\]\s*\{([^}]+)\}', metals)
     assert mineral_loop, 'The dynamic ore-mineral registrations need to be audited'
     items.update(re.findall(r'"([a-z_]+)"', mineral_loop.group(1)))
-    item_source = (registry / 'CEItems.java').read_text()
-    block_source = (registry / 'CEBlocks.java').read_text()
-    for name in ('triiron_tetroxide_pile',):
-        assert 'registerSimpleBlockItem(CEBlocks.' + name.upper() + ')' in item_source, name
-        assert '"' + name + '"' in block_source, name
-        items.add(name)
     return items
 
 

@@ -87,7 +87,6 @@ public final class CETransport {
     static { ITEMS.register("gas_liquid_separator",()->new net.createkombinat.item.PlantTankItem(AMMONIA_SEPARATOR.get(),new net.minecraft.world.item.Item.Properties())); }
     public static final Supplier<BlockEntityType<net.createkombinat.block.entity.AmmoniaSeparatorBlockEntity>> AMMONIA_SEPARATOR_ENTITY=TYPES.register("gas_liquid_separator",()->
         BlockEntityType.Builder.of(net.createkombinat.block.entity.AmmoniaSeparatorBlockEntity::new,AMMONIA_SEPARATOR.get()).build(null));
-    // The Haber-Bosch tower: a 3x3 shell round a core of triiron tetroxide piles.
     public static final DeferredBlock<net.createkombinat.block.ReactionTowerBlock> REACTION_TOWER=BLOCKS.registerBlock("reaction_tower",p->new net.createkombinat.block.ReactionTowerBlock(p,()->CETransport.REACTION_TOWER_ENTITY.get()),
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK));
     static { ITEMS.register("reaction_tower",()->new net.createkombinat.item.PlantTankItem(REACTION_TOWER.get(),new net.minecraft.world.item.Item.Properties())); }

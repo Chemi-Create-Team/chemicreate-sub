@@ -2594,15 +2594,10 @@
     "ja_jp": "鉄原料からステンレス鋼を作る",
     "zh_cn": "从铁原料制取不锈钢"
   },
-  "guide.manufacturing_pigments.step_1": {
-    "en_us": "Combine iron and water in a basin to prepare the black iron-oxide pigment.\n%s → %s",
-    "ja_jp": "鉢で鉄と水を混ぜ、黒い酸化鉄顔料を用意します。\n%s → %s",
-    "zh_cn": "在工作盆中混合铁与水，制备黑色氧化铁颜料。\n%s → %s"
-  },
   "guide.manufacturing_pigments.step_2": {
-    "en_us": "Heat the black oxide with oxygen to obtain red iron oxide.\n%s → %s",
-    "ja_jp": "黒い酸化物を酸素と加熱し、酸化鉄赤にします。\n%s → %s",
-    "zh_cn": "把黑色氧化物与氧气加热，制得氧化铁红。\n%s → %s"
+    "en_us": "Heat an iron ingot with oxygen to obtain red iron oxide.\n%s → %s",
+    "ja_jp": "鉄インゴットを酸素と加熱し、酸化鉄赤にします。\n%s → %s",
+    "zh_cn": "把铁锭与氧气加热，制得氧化铁红。\n%s → %s"
   },
   "guide.manufacturing_pigments.step_3": {
     "en_us": "Superheat chromite with oxygen for chromium-green pigment.\n%s → %s",
@@ -4530,9 +4525,9 @@
     "zh_cn": "工业化制造药水"
   },
   "guide.manufacturing_pigments.step_4": {
-    "en_us": "Mill red, black or green pigment into dye.\n%s → %s",
-    "ja_jp": "赤・黒・緑の顔料を石臼で染料にします。\n%s → %s",
-    "zh_cn": "用磨石把红、黑、绿颜料磨成染料。\n%s → %s"
+    "en_us": "Mill red or green pigment into dye.\n%s → %s",
+    "ja_jp": "赤・緑の顔料を石臼で染料にします。\n%s → %s",
+    "zh_cn": "用磨石把红、绿颜料磨成染料。\n%s → %s"
   },
   "wet_processing.overloaded": {
     "en_us": "Even at 2 RPM, supplying slurry faster than the basin separates it carries solids to the rim and contaminates the overflow.",
@@ -4655,9 +4650,9 @@
     "zh_cn": "两端的对置气缸和导向套会自动安装。两个气缸分别独立处理气体。"
   },
   "reciprocating_compressor.shaft": {
-    "en_us": "Connect a Create shaft behind the central drive, perpendicular to the long axis.",
-    "ja_jp": "中央の駆動部の背面に、機械の長手方向と直交するCreateシャフトをつなぎます。",
-    "zh_cn": "在中央驱动部的后面连接机械动力传动轴，使其垂直于机器的长轴。"
+    "en_us": "Connect a Create shaft at either end of the central drive, perpendicular to the long axis.",
+    "ja_jp": "中央の駆動部の前面または背面に、機械の長手方向と直交するCreateシャフトをつなぎます。",
+    "zh_cn": "在中央驱动部的前面或后面连接机械动力传动轴，使其垂直于机器的长轴。"
   },
   "reciprocating_compressor.pipes": {
     "en_us": "Pump gas into the top of each cylinder. Draw compressed gas from underneath with pressure-rated piping.",

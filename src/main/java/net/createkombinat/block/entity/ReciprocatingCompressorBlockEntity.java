@@ -76,18 +76,25 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
         return null;
     }
 
-    public ReciprocatingShaftBlockEntity driveShaft() { return driveShaft(getBlockState()); }
+    public ReciprocatingShaftBlockEntity driveShaft() {
+        var state = getBlockState();
+        var rear = driveShaft(state, false);
+        if (!opposed() || rear != null && rear.getTheoreticalSpeed() != 0) return rear;
+        var front = driveShaft(state, true);
+        return front != null ? front : rear;
+    }
 
-    private ReciprocatingShaftBlockEntity driveShaft(BlockState state) {
-        BlockPos input = ReciprocatingCompressorBlock.shaftPos(state, worldPosition);
+    private ReciprocatingShaftBlockEntity driveShaft(BlockState state, boolean front) {
+        Direction end = state.getValue(ReciprocatingCompressorBlock.FACING);
+        if (!front) end = end.getOpposite();
+        BlockPos input = front ? worldPosition.relative(end) : ReciprocatingCompressorBlock.shaftPos(state, worldPosition);
         if (!level.isLoaded(input)) return null;
         BlockPos owner = worldPosition;
         if (state.getValue(ReciprocatingCompressorBlock.OPPOSED)) {
-            Direction rear = state.getValue(ReciprocatingCompressorBlock.FACING).getOpposite();
             for (int row = 1; row < ReciprocatingCompressorBlock.MAX_ROWS
                 && ReciprocatingCompressorBlock.sameLine(state, level.getBlockState(input)); row++) {
                 owner = input;
-                input = input.relative(rear);
+                input = input.relative(end);
                 if (!level.isLoaded(input)) return null;
             }
         }
@@ -100,7 +107,11 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
     /** Takes over the Create shaft at the end of the crank so the engine's load reaches its network. */
     public void attachShaft() {
         if (level == null || level.isClientSide) return;
-        BlockPos pos = shaftPos();
+        attachShaft(shaftPos());
+        if (opposed()) attachShaft(worldPosition.relative(getBlockState().getValue(ReciprocatingCompressorBlock.FACING)));
+    }
+
+    private void attachShaft(BlockPos pos) {
         if (!level.isLoaded(pos)) return;
         BlockState shaft = level.getBlockState(pos);
         if (!ReciprocatingCompressorBlock.isShaftValid(getBlockState(), shaft)) return;
@@ -109,7 +120,11 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
     }
 
     public void releaseShaft(BlockState engine) {
-        var shaft = driveShaft(engine);
+        releaseShaft(driveShaft(engine, false));
+        if (engine.getValue(ReciprocatingCompressorBlock.OPPOSED)) releaseShaft(driveShaft(engine, true));
+    }
+
+    private void releaseShaft(ReciprocatingShaftBlockEntity shaft) {
         if (shaft == null) return;
         shaft.setLoad(worldPosition, 0);
         if (worldPosition.equals(shaft.engine()))
