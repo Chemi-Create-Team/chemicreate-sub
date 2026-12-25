@@ -1,0 +1,3 @@
+# 蒸留塔と計装リンク 0.71.10
+c3571847。ColumnPlacementHitMixin と ColumnStoreyItem で同じ塔を積むときに中心から水平軸で16pxを超えた外壁ヒットを同じ面の中心に合わせる。サーバーの受理範囲は各軸16px、外壁は最大20px。InstrumentLinkBlock の判定を4部品に分割し、アイコンは台座を下に向けてGUI角度と縮尺をStock Linkに合わせた。
+GameTest 21件合格。臨時のクライアント試験で西20pxのヒットをuseItemOnに渡し65tick後に双方に段あり。試験コードと一時ワールド削除後compileJava成功。アイコンの寸法・参照を検査。次回は目視と専用サーバーでも確認。
