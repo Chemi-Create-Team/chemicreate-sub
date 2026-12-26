@@ -5,9 +5,9 @@ from PIL import Image
 DEST = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block/fractionating_column'
 
 PLATES = ('plate', 'plate_b', 'plate_c', 'plate_d')
-SILVER = [(42,49,58), (57,65,76), (71,80,92), (87,97,110),
-          (102,113,125), (119,130,142), (137,147,158), (155,164,174),
-          (174,183,192), (196,204,211), (217,224,229), (239,243,246)]
+SILVER = [(51,47,45), (68,63,59), (84,78,73), (102,95,89),
+          (119,111,104), (136,128,120), (154,145,136), (171,162,152),
+          (190,181,170), (211,202,191), (230,222,212), (247,242,235)]
 
 # Shared mid-sheet reflection. The shoulders vary towards the rings.
 PROFILE = [3,5,6,6,7,7,8,8,7,7,6,6,6,5,5,3]
