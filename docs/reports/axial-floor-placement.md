@@ -1,0 +1,3 @@
+# 設置判定 0.71.31 e2c41e71
+ProtrudingShapePlacement で両機器の軸方向だけ設置判定を0〜16pxに制限。LargeFlywheelBlock は接続軸優先、軸なしまたはスニーク時はクリック面の法線に合わせる。
+ProtrudingShapePlacementGameTests と RotationalEquipmentGameTests 全16件成功。床直置き、シャフト両端、側面干渉、設置音を確認。クライアント実画面のプレビューは未確認。
