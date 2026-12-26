@@ -1,0 +1,5 @@
+# 蒸留塔の縁 0.71.47 a44393d9
+
+FractionatingColumnBlock.Section.atLayer で底から偶数段を判定し、2段目は点検口付き、最上段は天板側を優先。generate_distillation_assets.py の column_assets で半径20pxから21pxへ張り出す厚さ1pxの八角環と当たり判定を生成。はしごは外へ1px移動。Ponderの3構造にも反映。次回は構造再生成時に旧配管IDに注意。
+
+1〜25段の配置、OBJの144三角形の向き、git diff --check、ColumnLadderGameTestsとAirColumnGameTestsの6件を確認。1段目のはしごを旧仕様で判定していたテストを更新。ゲーム内の外観と配管接続時の見え方は未確認。
