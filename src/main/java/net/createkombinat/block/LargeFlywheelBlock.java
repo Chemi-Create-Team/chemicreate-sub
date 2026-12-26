@@ -7,6 +7,7 @@ import net.createkombinat.block.entity.LargeFlywheelBlockEntity;
 import net.createkombinat.registry.CEBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -23,6 +24,13 @@ public class LargeFlywheelBlock extends RotatedPillarKineticBlock implements IBE
 
     public LargeFlywheelBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        var axis = getPreferredAxis(context);
+        if (axis == null || context.isSecondaryUseActive()) axis = context.getClickedFace().getAxis();
+        return defaultBlockState().setValue(AXIS, axis);
     }
 
     @Override

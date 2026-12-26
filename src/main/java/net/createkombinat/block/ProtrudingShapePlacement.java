@@ -11,9 +11,29 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class ProtrudingShapePlacement {
     private ProtrudingShapePlacement() { }
+
+    // Axial trim can meet a support or connector. Keep the full radial clearance.
+    private static final java.util.Map<VoxelShape, VoxelShape> CLEARANCE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static VoxelShape clearance(BlockState state, VoxelShape shape) {
+        Direction.Axis axis;
+        if (state.getBlock() instanceof SmartControlPipeBlock pipe) axis = pipe.getAxis(state);
+        else if (state.getBlock() instanceof LargeFlywheelBlock wheel) axis = wheel.getRotationAxis(state);
+        else return shape;
+        if (shape.isEmpty()) return shape;
+        return CLEARANCE.computeIfAbsent(shape, original -> {
+            var bounds = original.bounds();
+            var slab = Shapes.box(axis == Direction.Axis.X ? 0 : bounds.minX,
+                axis == Direction.Axis.Y ? 0 : bounds.minY, axis == Direction.Axis.Z ? 0 : bounds.minZ,
+                axis == Direction.Axis.X ? 1 : bounds.maxX, axis == Direction.Axis.Y ? 1 : bounds.maxY,
+                axis == Direction.Axis.Z ? 1 : bounds.maxZ);
+            return Shapes.join(original, slab, BooleanOp.AND);
+        });
+    }
 
     public static boolean overlaps(BlockPlaceContext context, BlockState state) {
         return !obstructions(context, state).isEmpty();
@@ -24,7 +44,7 @@ public final class ProtrudingShapePlacement {
         var level = context.getLevel();
         var pos = context.getClickedPos();
         boolean machine = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(CreateKombinat.MOD_ID);
-        var placed = state.getShape(level, pos);
+        var placed = clearance(state, state.getShape(level, pos));
         if (!machine) placed = Shapes.join(placed, Shapes.block(), BooleanOp.AND);
         if (placed.isEmpty()) return blocked;
         for (BlockPos neighbor : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
@@ -32,7 +52,7 @@ public final class ProtrudingShapePlacement {
             var existing = level.getBlockState(neighbor);
             if (existing.isAir() || !machine && !BuiltInRegistries.BLOCK.getKey(existing.getBlock()).getNamespace().equals(CreateKombinat.MOD_ID)) continue;
             var shape = BuiltInRegistries.BLOCK.getKey(existing.getBlock()).getNamespace().equals(CreateKombinat.MOD_ID)
-                ? existing.getShape(level, neighbor) : existing.getCollisionShape(level, neighbor);
+                ? clearance(existing, existing.getShape(level, neighbor)) : existing.getCollisionShape(level, neighbor);
             if (shape.isEmpty()) continue;
             int x = neighbor.getX() - pos.getX(), y = neighbor.getY() - pos.getY(), z = neighbor.getZ() - pos.getZ();
             var compared = placed;

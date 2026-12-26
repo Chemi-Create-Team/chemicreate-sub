@@ -5,6 +5,7 @@ import com.simibubi.create.content.fluids.pipes.AxisPipeBlock;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.FractionatingColumnBlock;
 import net.createkombinat.chemistry.DistillationProfile;
+import net.createkombinat.registry.CEBlocks;
 import net.createkombinat.registry.CEDistillation;
 import net.createkombinat.registry.CEHeating;
 import net.minecraft.core.BlockPos;
@@ -165,9 +166,7 @@ public class ProtrudingShapePlacementGameTests {
             for (int i = 0; i < blocks.size(); i++) {
                 heard.clear();
                 var expected = references.get(i).getSoundType(h.getLevel(), at, null).getPlaceSound();
-                boolean pipe = blocks.get(i) == CEHeating.SMART_PIPE.get();
-                if (pipe) h.setBlock(BASE.west(), AllBlocks.FLUID_PIPE.get());
-                var result = place(h, new ItemStack(blocks.get(i)), pipe ? BASE.west() : BASE.below(), pipe ? Direction.EAST : Direction.UP);
+                var result = place(h, new ItemStack(blocks.get(i)), BASE.below(), Direction.UP);
                 h.assertTrue(result.consumesAction(), "Place " + blocks.get(i));
                 h.assertTrue(heard.contains(expected), "Expected " + expected.getLocation() + " for " + blocks.get(i) + ", heard " + heard);
                 h.setBlock(BASE, Blocks.AIR);
@@ -199,6 +198,33 @@ public class ProtrudingShapePlacementGameTests {
         var pos = h.absolutePos(BASE.east());
         var shape = h.getLevel().getBlockState(pos).getShape(h.getLevel(), pos);
         h.assertTrue(shape.min(Direction.Axis.X) == .25, "Link back meets the 4 px overhang");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void axialTrimClearsFlatFloor(GameTestHelper h) {
+        for (var floor : BlockPos.betweenClosed(BASE.below().offset(-2, 0, -2), BASE.below().offset(2, 0, 2)))
+            h.setBlock(floor, Blocks.STONE);
+        for (var block : java.util.List.of(CEHeating.SMART_PIPE.get(), CEBlocks.LARGE_FLYWHEEL.get())) {
+            var stack = new ItemStack(block, 2);
+            h.assertTrue(place(h, stack, BASE.below(), Direction.UP).consumesAction(), "Floor placement of " + block);
+            h.assertTrue(h.getBlockState(BASE).is(block) && stack.getCount() == 1, "Place exactly one " + block);
+            h.setBlock(BASE, Blocks.AIR);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void flywheelAcceptsShaftButNotRadialObstructions(GameTestHelper h) {
+        var hub = BASE.above(4);
+        var shaft = AllBlocks.SHAFT.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, Direction.Axis.X);
+        h.setBlock(hub.west(), shaft);
+        var stack = new ItemStack(CEBlocks.LARGE_FLYWHEEL.get(), 2);
+        h.setBlock(hub.north(), Blocks.STONE);
+        h.assertTrue(!place(h, stack, hub.west(), Direction.EAST).consumesAction() && stack.getCount() == 2, "Wheel rim is blocked");
+        h.setBlock(hub.north(), Blocks.AIR);
+        h.assertTrue(place(h, stack, hub.west(), Direction.EAST).consumesAction(), "Wheel mounts on shaft");
+        h.assertTrue(place(h, new ItemStack(AllBlocks.SHAFT.get()), hub, Direction.EAST).consumesAction(), "Output shaft mounts on wheel");
         h.succeed();
     }
 
