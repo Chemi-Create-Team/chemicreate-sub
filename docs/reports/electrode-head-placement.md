@@ -1,0 +1,3 @@
+# 0.71.42 2ec5313b
+ElectrodeHeadItemでステンレス鉢クリック時に2ブロック上へ設置。隙間と設置先の障害物を確認。ElectrodeHeadBlockではCreateの鉢とステンレス鉢への直置きを禁止。ElectrodeHeadRendererで左右の内蔵線を3次ベジェ曲線の10分割で描画。Ponderも更新。
+電解セル・鉛蓄電池のGameTest 39件合格。上面と側面、障害物、消費数を確認。次回は実機の描画と昇降中の線の見え方を確認。
