@@ -89,6 +89,25 @@ public class DcsGameTests {
         h.succeed();
     }
 
+    @GameTest(template="test_reactor",timeoutTicks=100)
+    public static void towerLinksReadTheirControllers(GameTestHelper h) {
+        var absorber = new BlockPos(4, 2, 4);
+        AbsorptionTowerGameTests.tower(h.getLevel(), h.absolutePos(absorber), 4, true);
+        var drum = absorber.south(5);
+        var column = absorber.east(6);
+        for (int i = 0; i < 2; i++) h.setBlock(drum.above(i), net.createkombinat.registry.CETransport.AMMONIA_SEPARATOR.get().defaultBlockState());
+        for (int i = 0; i < 15; i++) h.setBlock(column.above(i), net.createkombinat.registry.CEDistillation.COLUMN.get().defaultBlockState());
+        var mounts = java.util.Map.of(absorber, absorber.east(2).above(), drum, drum.east().above(), column, column.east().above());
+        mounts.values().forEach(pos -> link(h, pos));
+        h.runAfterDelay(45, () -> {
+            mounts.forEach((base, pos) -> {
+                var transmitter = (InstrumentLinkBlockEntity) h.getBlockEntity(pos);
+                h.assertTrue(h.absolutePos(base).equals(transmitter.device()), "Missing controller at " + base + ": " + transmitter.device());
+            });
+            h.succeed();
+        });
+    }
+
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void aTransmitterOnATankReadsItAsTK101(GameTestHelper h) {
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());

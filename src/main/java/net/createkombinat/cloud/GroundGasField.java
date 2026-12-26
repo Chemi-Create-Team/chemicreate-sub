@@ -24,7 +24,7 @@ public final class GroundGasField {
         Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP
     };
     private static final int UP = 32;
-    private static final int OPEN_AIR_TICKS = 480, SHELTERED_TICKS = 1560, POOL_FILL_TICKS = 24;
+    private static final int OPEN_AIR_TICKS = 900, SHELTERED_TICKS = 2400, POOL_FILL_TICKS = 24;
     private static final int POOL_AREA_LIMIT = 64, POOL_LAYER_CELL_MB = 1_000;
     public static final float MIN_CONCENTRATION = .018f;
     private final Map<BlockPos, Cell> cells = new HashMap<>();

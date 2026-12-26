@@ -166,6 +166,7 @@ public class ToxicGasGameTests {
         h.runAfterDelay(10, () -> {
             ToxicGas.release(h.getLevel(), h.absolutePos(corner), gas(CEChlorAlkali.CHLORINE.get(), 1000));
             BlockPos open = h.absolutePos(new BlockPos(20, 6, 20));
+            open = h.getLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, open).above();
             ToxicGas.release(h.getLevel(), open, gas(CEChlorAlkali.CHLORINE.get(), 1000));
             var indoor = GasClouds.in(h.getLevel(), new net.minecraft.world.phys.AABB(h.absolutePos(corner))).getFirst();
             var outdoor = GasClouds.in(h.getLevel(), new net.minecraft.world.phys.AABB(open)).getFirst();

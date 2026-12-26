@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:stainless_steel_pipe"
+      "id": "create_kombinat:corrosion_resistant_pipe"
     },
     "title": {
       "translate": "advancement.create_kombinat.challenges.pipe_spaghetti",
@@ -9,7 +9,7 @@
     },
     "description": {
       "translate": "advancement.create_kombinat.challenges.pipe_spaghetti.description",
-      "fallback": "1チャンク内にステンレスパイプまたはガラス管を100本以上設置する。"
+      "fallback": "1チャンク内に耐食パイプまたはガラス管を100本以上設置する。"
     },
     "frame": "challenge",
     "hidden": false,

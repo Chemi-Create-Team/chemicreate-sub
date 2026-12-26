@@ -64,6 +64,8 @@ public final class ToxicGas {
     public static void registerCloudStyles() {
         GASES.forEach((path, gas) -> style(path, gas.floor(), gas.colour()));
         FUEL_FLOOR.forEach((path, floor) -> style(path, floor, null));
+        FlammableGas.SOLVENTS.forEach(path -> style(path, true, null));
+        GasCloudStyles.register("createdieselgenerators:ethanol", new GasCloudStyles.Style(false, null, OUTDOOR_DIVISOR));
         style("contaminated_gas", true, null);
     }
 

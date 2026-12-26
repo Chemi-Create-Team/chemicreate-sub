@@ -168,14 +168,14 @@ public final class ManufacturingPonderGameTests {
                     int pipes = 0;
                     for (int layer = 0; layer < height; layer++) {
                         var port = blocks.get(origin.above(layer).north());
-                        if (port != null && port.getString("Name").equals("create_kombinat:stainless_steel_straight_pipe")) pipes++;
+                        if (port != null && port.getString("Name").equals("create_kombinat:corrosion_resistant_straight_pipe")) pipes++;
                     }
                     helper.assertTrue(pipes == cuts, "Only the real cuts have an outlet pipe: " + id);
                     for (int slot = 1; slot <= cuts; slot++) {
                         final int number = slot, tall = height;
                         int layer = air ? java.util.stream.IntStream.range(0, height).filter(l -> net.createkombinat.chemistry.DistillationProfile.outlet(l, tall) == number).findFirst().orElse(-1)
                             : net.createkombinat.chemistry.DistillationProfile.fractionLayer(slot, height, cuts);
-                        helper.assertTrue(layer >= 0 && blocks.get(origin.above(layer).north()).getString("Name").equals("create_kombinat:stainless_steel_straight_pipe"), "Each cut has a separate north pipe: " + id);
+                        helper.assertTrue(layer >= 0 && blocks.get(origin.above(layer).north()).getString("Name").equals("create_kombinat:corrosion_resistant_straight_pipe"), "Each cut has a separate north pipe: " + id);
                     }
                 }
             }

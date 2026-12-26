@@ -16,7 +16,7 @@
       "tag": "c:plates/iron"
     },
     "P": {
-      "item": "create_kombinat:stainless_steel_pipe"
+      "item": "create_kombinat:corrosion_resistant_pipe"
     },
     "C": {
       "item": "minecraft:flint_and_steel"

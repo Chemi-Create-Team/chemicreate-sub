@@ -24,13 +24,17 @@ public abstract class GasParticleMixin extends TextureSheetParticle implements G
         kombinat$rise = rise;
         kombinat$opacity = opacity;
         gravity = 0;
-        setLifetime(rise > 0 ? 90 : rise < 0 ? 32 : 23);
+        setLifetime(rise > 0 ? 200 : rise < 0 ? 32 : 23);
         setAlpha(opacity);
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void kombinat$drift(CallbackInfo ci) {
         if (kombinat$flow == null) return;
+        if ((age & 15) == 15 && !GasCloudRenderer.visible(level, new Vec3(x, y, z))) {
+            remove();
+            return;
+        }
         double thrust = Math.max(0, 1 - age / 16d);
         double drift = (1 - thrust) * (kombinat$rise > 0 ? .16 : .08 * kombinat$rise);
         setParticleSpeed(kombinat$flow.x * thrust, kombinat$flow.y * thrust + drift, kombinat$flow.z * thrust);

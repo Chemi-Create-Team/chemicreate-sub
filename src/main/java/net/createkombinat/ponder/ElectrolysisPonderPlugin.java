@@ -113,12 +113,12 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::materials);
         helper.forComponents(CreateKombinat.location("gas_liquid_separator"))
             .addStoryBoard("chemistry/ammonia_separator", AmmoniaSeparatorPonderScenes::separator);
-        helper.forComponents(CreateKombinat.location("flare_tip"),CreateKombinat.location("stainless_steel_pipe"))
+        helper.forComponents(CreateKombinat.location("flare_tip"),CreateKombinat.location("corrosion_resistant_pipe"))
             .addStoryBoard("plant/flare_stack",FlarePonderScenes::flare);
-        helper.forComponents(CreateKombinat.location("narrow_pipe"), CreateKombinat.location("glass_narrow_pipe"), CreateKombinat.location("narrow_pump"))
+        helper.forComponents(CreateKombinat.location("narrow_pipe"), CreateKombinat.location("glass_narrow_pipe"), CreateKombinat.location("narrow_pump"), CreateKombinat.location("glass_narrow_pump"))
             .addStoryBoard("plant/material_pump", NarrowPonderScenes::lanes)
             .addStoryBoard("plant/material_pump", NarrowPonderScenes::drive);
-        helper.forComponents(CreateKombinat.location("stainless_steel_straight_pipe"))
+        helper.forComponents(CreateKombinat.location("corrosion_resistant_straight_pipe"))
             .addStoryBoard("plant/material_pump", StainlessStraightPipePonderScenes::straight);
         helper.forComponents(CreateKombinat.location("smart_control_pipe"))
             .addStoryBoard("plant/smart_control_pipe", InstrumentPonderScenes::valve)

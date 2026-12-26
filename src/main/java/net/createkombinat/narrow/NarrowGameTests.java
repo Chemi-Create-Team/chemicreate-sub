@@ -80,6 +80,14 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void glassPumpPreservesMaterial(GameTestHelper h) {
+        var pump = pipe(h,3,3);
+        h.assertTrue(pump.install(0,0,NS,true,NarrowMaterial.GLASS,null), "Glass pump fits");
+        h.assertTrue(pump.material(0)==NarrowMaterial.GLASS && pump.laneItem(0,false).is(NarrowRegistry.GLASS_PUMP.get()), "Glass pump returns its own item");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
     public static void narrowOpenGasOutlet(GameTestHelper h) {
         var pump = pipe(h,3,3);
         var line = pipe(h,3,4);

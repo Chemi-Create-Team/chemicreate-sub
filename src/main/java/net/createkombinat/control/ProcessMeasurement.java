@@ -24,6 +24,10 @@ public final class ProcessMeasurement {
         var state=level.getBlockState(clicked);
         // Most of a cooler slice's casing has no block entity; it belongs to the slice at its base.
         if (state.getBlock() instanceof net.createkombinat.block.ForcedDraftCoolerPartBlock) clicked=net.createkombinat.block.ForcedDraftCoolerPartBlock.base(clicked,state);
+        if (state.getBlock() instanceof net.createkombinat.block.ColumnRingBlock) {
+            clicked=net.createkombinat.block.ColumnRingBlock.centre(level,clicked,state);
+            if (clicked==null || !level.hasChunkAt(clicked)) return null;
+        }
         var be=level.getBlockEntity(clicked);
         var owner=be==null ? null : MachineReadings.owner(be);
         return owner!=null && of(level,owner.getBlockPos())!=null ? owner.getBlockPos() : null;
@@ -42,6 +46,9 @@ public final class ProcessMeasurement {
         if (level==null || !level.hasChunkAt(master)) return null;
         var be=level.getBlockEntity(master);
         if (be==null || be.isRemoved()) return null;
+        if (be instanceof net.createkombinat.block.entity.AmmoniaSeparatorBlockEntity drum)
+            return drum.ready() ? over(List.of(drum.feed(), drum.liquid(), drum.recycle(), drum.water(), drum.steam()), drum.capacity()) : null;
+        if (be instanceof net.createkombinat.block.entity.FractionatingColumnBlockEntity column && column.isController()) return column;
         var formed=MachineReadings.read(be,"formed");
         // A vessel is a tank with or without a reactor module; "formed" there only says a module is fitted.
         if (formed!=null && formed.value()==0 && !(be instanceof net.createkombinat.block.entity.StirredTankBlockEntity)) return null;
@@ -51,7 +58,7 @@ public final class ProcessMeasurement {
             var tanks=cooler.bankTanks();
             return tanks.isEmpty() ? null : over(tanks.stream().map(t->t.getFluidInTank(0)).toList(),tanks.stream().mapToInt(t->t.getCapacity()).sum());
         }
-        IFluidHandler fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,null);
+        IFluidHandler fluids=be instanceof net.createkombinat.block.entity.AbsorptionTowerBlockEntity tower ? tower.processRecoveryPort() : level.getCapability(Capabilities.FluidHandler.BLOCK,master,null);
         for (var side:Direction.values()) if (fluids==null) fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,side);
         // A shell-and-tube controller left mid-run, when the run was laid on past its first end, opens no port of its own.
         if (fluids==null && be instanceof net.createkombinat.block.entity.ReactorMachineBlockEntity machine && machine.exchanger()!=null) fluids=machine.thermal().rowPort(0,0);

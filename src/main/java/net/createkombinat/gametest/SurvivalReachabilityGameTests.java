@@ -141,7 +141,7 @@ public final class SurvivalReachabilityGameTests {
                 if (recipe.soda() > 0) changed |= fluids.add(CEChlorAlkali.SALINE_SODA.get());
             }
         }
-        if (has(items, "stainless_steel_pipe") && items.contains(com.simibubi.create.AllBlocks.NOZZLE.asItem())
+        if (has(items, "corrosion_resistant_pipe") && items.contains(com.simibubi.create.AllBlocks.NOZZLE.asItem())
             && items.contains(com.simibubi.create.AllBlocks.MECHANICAL_PUMP.asItem())) changed |= fluids.add(CEFluids.AIR_GAS.get());
         if (has(items, "fractionating_column") && fluids.contains(FluidForm.COMPRESSED_AIR)) {
             changed |= fluids.add(FluidForm.LIQUID_OXYGEN);

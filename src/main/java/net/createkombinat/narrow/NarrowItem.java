@@ -33,7 +33,7 @@ public class NarrowItem extends BlockItem {
     }
 
     @Override public String getDescriptionId() {
-        return "item." + CreateKombinat.MOD_ID + (pump ? ".narrow_pump" : switch (material) {
+        return "item." + CreateKombinat.MOD_ID + (pump ? (material == NarrowMaterial.GLASS ? ".glass_narrow_pump" : ".narrow_pump") : switch (material) {
             case STEEL -> ".narrow_pipe";
             case GLASS -> ".glass_narrow_pipe";
         });

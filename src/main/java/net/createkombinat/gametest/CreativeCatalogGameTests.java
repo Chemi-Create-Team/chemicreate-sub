@@ -44,7 +44,7 @@ public class CreativeCatalogGameTests {
         var order=base.getDisplayItems().stream().map(stack->BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).toList();
         h.assertTrue(before(order,"salt","lead_ingot")
             &&before(order,"lead_ingot","gas_mask"),"Materials run from ores, powders and metals to wearables: "+order);
-        var sequence=List.of("stainless_steel_pipe","iron_tank","iron_spout","reciprocating_compressor","stainless_boiler",
+        var sequence=List.of("corrosion_resistant_pipe","iron_tank","iron_spout","reciprocating_compressor","stainless_boiler",
             "fractionating_column","stirred_tank","stainless_steel_basin","instrument_link","facility_constructor","gas_mask");
         for(int i=1;i<sequence.size();i++)
             h.assertTrue(before(order,sequence.get(i-1),sequence.get(i)),"Equipment order: "+order);

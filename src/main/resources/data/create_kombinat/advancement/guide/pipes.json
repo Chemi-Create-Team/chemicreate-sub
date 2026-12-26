@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:stainless_steel_pipe"
+      "id": "create_kombinat:corrosion_resistant_pipe"
     },
     "title": {
       "translate": "advancement.create_kombinat.guide.pipes"
@@ -15,12 +15,12 @@
   },
   "parent": "create_kombinat:guide/stainless_steel",
   "criteria": {
-    "stainless_steel_pipe": {
+    "corrosion_resistant_pipe": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "create_kombinat:stainless_steel_pipe"
+            "items": "create_kombinat:corrosion_resistant_pipe"
           }
         ]
       }
@@ -38,7 +38,7 @@
   },
   "requirements": [
     [
-      "stainless_steel_pipe",
+      "corrosion_resistant_pipe",
       "glass_pipe"
     ]
   ]

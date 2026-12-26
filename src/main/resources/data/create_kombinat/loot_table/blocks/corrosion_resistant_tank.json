@@ -3,11 +3,10 @@
   "pools": [
     {
       "rolls": 1,
-      "bonus_rolls": 0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_kombinat:stainless_steel_straight_pipe"
+          "name": "create_kombinat:corrosion_resistant_tank"
         }
       ],
       "conditions": [

@@ -21,6 +21,7 @@ public final class NarrowRegistry {
         BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).noOcclusion().dynamicShape().noLootTable().pushReaction(PushReaction.BLOCK));
     public static final Supplier<Item> PIPE = ITEMS.register("narrow_pipe", () -> new NarrowItem(false));
     public static final Supplier<Item> GLASS_PIPE = ITEMS.register("glass_narrow_pipe", () -> new NarrowItem(false, NarrowMaterial.GLASS));
+    public static final Supplier<Item> GLASS_PUMP = ITEMS.register("glass_narrow_pump", () -> new NarrowItem(true, NarrowMaterial.GLASS));
     public static final Supplier<Item> PUMP = ITEMS.register("narrow_pump", () -> new NarrowItem(true));
     public static final Supplier<BlockEntityType<NarrowBE>> ENTITY = TYPES.register("narrow_pipe",
         () -> BlockEntityType.Builder.of(NarrowBE::new, BLOCK.get()).build(null));

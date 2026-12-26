@@ -51,7 +51,7 @@ public final class MaterialPumpGameTests {
             h.setBlock(new BlockPos(7, 2, z), CETransport.IRON_TANK.get().defaultBlockState());
             destination = (FluidTankBlockEntity) h.getBlockEntity(new BlockPos(7, 2, z));
         }
-        String id = BuiltInRegistries.BLOCK.getKey(pump).getPath().replace("_pump", "_pipe");
+        String id = BuiltInRegistries.BLOCK.getKey(pump).getPath().replace("stainless_steel", "corrosion_resistant").replace("_pump", "_pipe");
         Block pipe = BuiltInRegistries.BLOCK.get(CreateKombinat.location(id));
         for (int x = 2; x <= 6; x++) h.setBlock(new BlockPos(x, 2, z), pipe.defaultBlockState()
             .setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true)

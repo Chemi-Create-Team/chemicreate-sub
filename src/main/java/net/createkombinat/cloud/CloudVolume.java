@@ -205,8 +205,10 @@ public final class CloudVolume {
     }
 
     public boolean seesSky(Level level) {
-        for (int i = cells.nextSetBit(0); i >= 0; i = cells.nextSetBit(i + 1))
-            if (level.canSeeSky(position(i))) return true;
+        for (int i = cells.nextSetBit(0); i >= 0; i = cells.nextSetBit(i + 1)) {
+            var pos = position(i);
+            if (pos.getY() >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ())) return true;
+        }
         return false;
     }
 

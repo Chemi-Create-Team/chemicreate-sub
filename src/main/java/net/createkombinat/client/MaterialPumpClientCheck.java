@@ -58,7 +58,7 @@ public final class MaterialPumpClientCheck {
                 for (int i = 0; i < CETransport.MATERIAL_PUMPS.size(); i++) {
                     var pump = CETransport.MATERIAL_PUMPS.get(i);
                     BlockPos pos = new BlockPos((i % 5) * 4, 80, (i / 5) * 5);
-                    String pipeId = pump.getId().getPath().replace("_pump", "_pipe");
+                    String pipeId = pump.getId().getPath().replace("stainless_steel", "corrosion_resistant").replace("_pump", "_pipe");
                     var pipe = BuiltInRegistries.BLOCK.get(CreateKombinat.location(pipeId)).defaultBlockState()
                         .setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true)
                         .setValue(FluidPipeBlock.NORTH, false).setValue(FluidPipeBlock.SOUTH, false)

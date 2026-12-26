@@ -3,11 +3,11 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "create_kombinat:stainless_steel_straight_pipe"
+      "item": "create_kombinat:corrosion_resistant_straight_pipe"
     }
   ],
   "result": {
     "count": 1,
-    "id": "create_kombinat:stainless_steel_pipe"
+    "id": "create_kombinat:corrosion_resistant_pipe"
   }
 }

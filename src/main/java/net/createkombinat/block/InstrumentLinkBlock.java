@@ -54,6 +54,12 @@ public class InstrumentLinkBlock extends WrenchableDirectionalBlock implements I
     public static double offset(BlockGetter level, BlockPos pos, BlockState state) {
         var side = state.getValue(FACING);
         var support = pos.relative(side.getOpposite());
+        var target = level.getBlockState(support);
+        if (target.getBlock() instanceof SmartControlPipeBlock) {
+            var shape = target.getShape(level, support);
+            if (!shape.isEmpty()) return side.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                ? shape.max(side.getAxis()) - 1 : -shape.min(side.getAxis());
+        }
         return TowerSurface.offset(level, support, level.getBlockState(support), side) / 16d;
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING,context.getClickedFace()); }

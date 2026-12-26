@@ -30,7 +30,7 @@ public final class MaterialPumpPonderScenes {
         PonderText.startYaw(scene, -22);
         scene.showBasePlate();
         var pump = BuiltInRegistries.BLOCK.get(CreateKombinat.location(material + "_pump"));
-        var pipe = BuiltInRegistries.BLOCK.get(CreateKombinat.location(material + "_pipe"));
+        var pipe = BuiltInRegistries.BLOCK.get(CreateKombinat.location(material.equals("stainless_steel") ? "corrosion_resistant_pipe" : material + "_pipe"));
         scene.world().setBlock(PUMP, pump.defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST), false);
         scene.world().replaceBlocks(util.select().position(2, 1, 3).add(util.select().position(4, 1, 3)), pipe.defaultBlockState(), false);
         scene.world().modifyBlocks(util.select().position(2, 1, 3).add(util.select().position(4, 1, 3)), state ->

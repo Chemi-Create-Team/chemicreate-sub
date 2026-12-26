@@ -41,27 +41,27 @@ public final class CETransport {
     }
     public static final java.util.List<DeferredBlock<net.createkombinat.block.MaterialPumpBlock>> MATERIAL_PUMPS=
         java.util.List.of(
-            pump("stainless_steel", PipeMaterial.STAINLESS));
+            pump("glass", PipeMaterial.GLASS), pump("stainless_steel", PipeMaterial.STAINLESS));
     public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pump.PumpBlockEntity>> MATERIAL_PUMP_ENTITY=TYPES.register("material_pump",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pump.PumpBlockEntity(CETransport.MATERIAL_PUMP_ENTITY.get(),pos,state),
             MATERIAL_PUMPS.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final Supplier<BlockEntityType<MaterialPipeBlockEntity>> PIPE=TYPES.register("material_pipe",()->
         BlockEntityType.Builder.of(MaterialPipeBlockEntity::new,GLASS_PIPE.get()).build(null));
     // Create's fluid pipe, encased pipe and glass pipe in stainless steel: Create's shapes and behaviour with their own material.
-    public static final DeferredBlock<StainlessPipeBlock> STAINLESS_PIPE=BLOCKS.registerBlock("stainless_steel_pipe",StainlessPipeBlock::new,stainlessPipe().forceSolidOff());
-    public static final DeferredBlock<StainlessEncasedPipeBlock> STAINLESS_ENCASED_PIPE=BLOCKS.registerBlock("stainless_steel_encased_pipe",StainlessEncasedPipeBlock::new,
+    public static final DeferredBlock<StainlessPipeBlock> STAINLESS_PIPE=BLOCKS.registerBlock("corrosion_resistant_pipe",StainlessPipeBlock::new,stainlessPipe().forceSolidOff());
+    public static final DeferredBlock<StainlessEncasedPipeBlock> STAINLESS_ENCASED_PIPE=BLOCKS.registerBlock("corrosion_resistant_encased_pipe",StainlessEncasedPipeBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).noOcclusion().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY));
-    public static final DeferredBlock<StainlessGlassPipeBlock> STAINLESS_GLASS_PIPE=BLOCKS.registerBlock("stainless_steel_glass_pipe",StainlessGlassPipeBlock::new,stainlessPipe().noOcclusion());
-    public static final DeferredBlock<StainlessStraightPipeBlock> STAINLESS_STRAIGHT_PIPE=BLOCKS.registerBlock("stainless_steel_straight_pipe",StainlessStraightPipeBlock::new,stainlessPipe().forceSolidOff());
+    public static final DeferredBlock<StainlessGlassPipeBlock> STAINLESS_GLASS_PIPE=BLOCKS.registerBlock("corrosion_resistant_glass_pipe",StainlessGlassPipeBlock::new,stainlessPipe().noOcclusion());
+    public static final DeferredBlock<StainlessStraightPipeBlock> STAINLESS_STRAIGHT_PIPE=BLOCKS.registerBlock("corrosion_resistant_straight_pipe",StainlessStraightPipeBlock::new,stainlessPipe().forceSolidOff());
     public static final DeferredItem<net.minecraft.world.item.BlockItem> STAINLESS_PIPE_ITEM=ITEMS.registerSimpleBlockItem(STAINLESS_PIPE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> STAINLESS_STRAIGHT_PIPE_ITEM=ITEMS.registerSimpleBlockItem(STAINLESS_STRAIGHT_PIPE);
-    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity>> STAINLESS_PIPE_ENTITY=TYPES.register("stainless_steel_pipe",()->
+    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity>> STAINLESS_PIPE_ENTITY=TYPES.register("corrosion_resistant_pipe",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity(CETransport.STAINLESS_PIPE_ENTITY.get(),pos,state),STAINLESS_PIPE.get()).build(null));
-    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity>> STAINLESS_ENCASED_PIPE_ENTITY=TYPES.register("stainless_steel_encased_pipe",()->
+    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity>> STAINLESS_ENCASED_PIPE_ENTITY=TYPES.register("corrosion_resistant_encased_pipe",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity(CETransport.STAINLESS_ENCASED_PIPE_ENTITY.get(),pos,state),STAINLESS_ENCASED_PIPE.get()).build(null));
-    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity>> STAINLESS_GLASS_PIPE_ENTITY=TYPES.register("stainless_steel_glass_pipe",()->
+    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity>> STAINLESS_GLASS_PIPE_ENTITY=TYPES.register("corrosion_resistant_glass_pipe",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity(CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(),pos,state),STAINLESS_GLASS_PIPE.get()).build(null));
-    public static final Supplier<BlockEntityType<StainlessStraightPipeBlock.Entity>> STAINLESS_STRAIGHT_PIPE_ENTITY=TYPES.register("stainless_steel_straight_pipe",()->
+    public static final Supplier<BlockEntityType<StainlessStraightPipeBlock.Entity>> STAINLESS_STRAIGHT_PIPE_ENTITY=TYPES.register("corrosion_resistant_straight_pipe",()->
         BlockEntityType.Builder.of(StainlessStraightPipeBlock.Entity::new,STAINLESS_STRAIGHT_PIPE.get()).build(null));
     public static final DeferredBlock<net.createkombinat.block.HorizontalFluidTankBlock> STAINLESS_BOILER=BLOCKS.registerBlock("stainless_boiler",
         p->new net.createkombinat.block.HorizontalFluidTankBlock(p,()->CETransport.STAINLESS_BOILER_ENTITY.get()),
@@ -95,10 +95,12 @@ public final class CETransport {
     // Any liquid or gas: the vacuum-jacketed cryogenic tank keeps its contents' temperature.
     public static final DeferredBlock<PlantFluidTankBlock> IRON_TANK=tank("iron_tank",()->CETransport.IRON_TANK_ENTITY.get(),stack->true);
     public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> IRON_TANK_ENTITY=tankEntity("iron_tank",IRON_TANK);
+    public static final DeferredBlock<PlantFluidTankBlock> RESISTANT_TANK=tank("corrosion_resistant_tank",()->CETransport.RESISTANT_TANK_ENTITY.get(),stack->true);
+    public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> RESISTANT_TANK_ENTITY=tankEntity("corrosion_resistant_tank",RESISTANT_TANK);
     /** A cryogenic tank of section span x span, the octagonal vessel centred on one row of blocks. */
     private static DeferredBlock<net.createkombinat.block.SizedCryogenicTankBlock> cryogenic(String name,int span,Supplier<? extends BlockEntityType<? extends com.simibubi.create.content.fluids.tank.FluidTankBlockEntity>> type) {
         var block=BLOCKS.registerBlock(name,p->new net.createkombinat.block.SizedCryogenicTankBlock(p,span,type),BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK));
-        ITEMS.registerItem(name,p->new net.createkombinat.item.SizedCryogenicTankItem(block.get(),p));
+        if (span == 1) ITEMS.registerItem(name,p->new net.createkombinat.item.SizedCryogenicTankItem(block.get(),p));
         return block;
     }
     private static Supplier<BlockEntityType<net.createkombinat.block.entity.SizedCryogenicTankBlockEntity>> cryogenicEntity(String name,Supplier<BlockEntityType<net.createkombinat.block.entity.SizedCryogenicTankBlockEntity>> self,DeferredBlock<net.createkombinat.block.SizedCryogenicTankBlock> block) {

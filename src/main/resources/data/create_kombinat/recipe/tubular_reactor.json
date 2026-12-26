@@ -14,7 +14,7 @@
       "tag": "c:plates/stainless_steel"
     },
     "T": {
-      "item": "create_kombinat:stainless_steel_pipe"
+      "item": "create_kombinat:corrosion_resistant_pipe"
     }
   },
   "result": {

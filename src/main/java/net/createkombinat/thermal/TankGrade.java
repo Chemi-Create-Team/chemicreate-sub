@@ -101,6 +101,7 @@ public enum TankGrade {
     public static TankGrade of(Block block) {
         for (var addon : ADDON) if (block == addon.block.get()) return addon.grade;
         if (block==com.simibubi.create.AllBlocks.FLUID_TANK.get()) return LIQUID;
+        if (block==CETransport.RESISTANT_TANK.get()) return STAINLESS;
         if (block==CETransport.IRON_TANK.get()) return IRON;
         if (block instanceof net.createkombinat.block.SizedCryogenicTankBlock) return CRYOGENIC;
         if (block==net.createkombinat.registry.CEGasBell.TANK.get()) return HOLDER;

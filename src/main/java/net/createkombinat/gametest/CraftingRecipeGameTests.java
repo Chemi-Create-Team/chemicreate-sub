@@ -37,7 +37,7 @@ public class CraftingRecipeGameTests {
     /** Everything the metal refining needs: stirred tank, the oxidation catalyst, absorption tower and electrolyzer. */
     private static final List<String> REFINING = List.of("stirred_tank", "large_absorption_tower",
         "oxidation_catalyst", "iron_catalyst", "stainless_steel_basin", "electrolysis_electrode_head", "asbestos_wrapped_electrode",
-        "sulfur_dust", "stainless_steel_pipe");
+        "sulfur_dust", "corrosion_resistant_pipe");
 
     private static boolean ours(RecipeHolder<?> holder) { return holder.id().getNamespace().equals(CreateKombinat.MOD_ID); }
     private static Item item(String id) { return BuiltInRegistries.ITEM.get(CreateKombinat.location(id)); }
@@ -133,14 +133,14 @@ public class CraftingRecipeGameTests {
 
     @GameTest(template = "test_reactor")
     public static void stainlessPipeConversionsHaveDistinctInputs(GameTestHelper h) {
-        var pipe = item("stainless_steel_pipe");
+        var pipe = item("corrosion_resistant_pipe");
         var level = h.getLevel();
         for (int count : List.of(1, 2)) {
             var input = CraftingInput.of(count, 1, java.util.stream.IntStream.range(0, count).mapToObj(i -> pipe.getDefaultInstance()).toList());
             var matches = level.getRecipeManager().getRecipesFor(RecipeType.CRAFTING, input, level);
             h.assertTrue(matches.size() == 1, "Expected one conversion for " + count + " pipes");
             var result = matches.getFirst().value().assemble(input, level.registryAccess());
-            h.assertTrue(count == 1 ? result.is(item("stainless_steel_straight_pipe")) && result.getCount() == 1
+            h.assertTrue(count == 1 ? result.is(item("corrosion_resistant_straight_pipe")) && result.getCount() == 1
                 : result.is(item("narrow_pipe")) && result.getCount() == 8, "Unexpected conversion result: " + result);
         }
         h.succeed();

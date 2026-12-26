@@ -33,6 +33,8 @@ public final class FlammableGas {
         "ethylene","propylene","ammonia_gas","vinyl_chloride","hydrogen_sulfide","hot_olefins","cooled_olefins",
         "pressurised_carbon_monoxide","ft_offgas","butadiene");
 
+    static final Set<String> SOLVENTS = Set.of("methanol", "acetone", "benzene", "ethylbenzene", "toluene", "xylene", "ethanol");
+
     private FlammableGas() { }
 
     public static boolean fuel(FluidStack fluid) {
@@ -40,7 +42,9 @@ public final class FlammableGas {
         if (net.createkombinat.mixture.MixtureHelper.isMixture(fluid)) return net.createkombinat.mixture.MixtureHelper.partsOrNone(fluid).stream().anyMatch(FlammableGas::fuel);
         if (net.createkombinat.chemistry.WasteGas.contaminated(fluid)) return (net.createkombinat.chemistry.WasteGas.of(fluid).hazards()&net.createkombinat.chemistry.WasteGas.FUEL)!=0;
         var id=BuiltInRegistries.FLUID.getKey(fluid.getFluid());
-        return id.getNamespace().equals(CreateKombinat.MOD_ID) && FUELS.contains(id.getPath().replace("flowing_",""));
+        String path=id.getPath().replace("flowing_","");
+        return id.getNamespace().equals(CreateKombinat.MOD_ID) && (FUELS.contains(path) || SOLVENTS.contains(path))
+            || id.getNamespace().equals("createdieselgenerators") && path.equals("ethanol");
     }
     public static boolean cloud(AreaEffectCloud cloud) { return cloud.getTags().contains(TAG); }
     public static FluidStack contents(AreaEffectCloud cloud) {
@@ -92,12 +96,23 @@ public final class FlammableGas {
         var at=cells.isEmpty() ? cloud.position() : new net.minecraft.world.phys.Vec3(x/count,y/count,z/count);
         cloud.discard();
         if (gas.isEmpty()) return;
-        explode(level,at,gas.getAmount());
+        explode(level,at,gas);
     }
 
-    private static void explode(ServerLevel level,net.minecraft.world.phys.Vec3 at,int amount) {
+    private static void explode(ServerLevel level,net.minecraft.world.phys.Vec3 at,FluidStack gas) {
+        int amount=gas.getAmount();
         float radius=(float)Math.clamp(2*Math.cbrt(amount/1000d),1,12);
-        if (TransportConfig.GAS_EXPLOSIONS.get()) level.explode(null,at.x,at.y,at.z,radius,true,Level.ExplosionInteraction.BLOCK);
+        if (TransportConfig.GAS_EXPLOSIONS.get()) {
+            level.explode(null,at.x,at.y,at.z,radius,true,Level.ExplosionInteraction.BLOCK);
+            boolean hydrogen=BuiltInRegistries.FLUID.getKey(gas.getFluid()).getPath().contains("hydrogen")
+                && !BuiltInRegistries.FLUID.getKey(gas.getFluid()).getPath().contains("sulfide");
+            int count=Math.min(56, 12 + (int)(radius * 7));
+            level.sendParticles(ParticleTypes.FLASH,at.x,at.y,at.z,1,0,0,0,0);
+            level.sendParticles(hydrogen ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
+                at.x,at.y,at.z,count,radius*.23,radius*.12,radius*.23,hydrogen ? .24 : .12);
+            level.sendParticles(hydrogen ? ParticleTypes.CLOUD : ParticleTypes.LARGE_SMOKE,
+                at.x,at.y+radius*.4,at.z,count/2,radius*.32,radius*.22,radius*.32,.06);
+        }
         else level.sendParticles(ParticleTypes.FLAME,at.x,at.y,at.z,24,1,1,1,.02);
     }
 
@@ -121,6 +136,6 @@ public final class FlammableGas {
     public static void ignite(AreaEffectCloud cloud) {
         if (!(cloud.level() instanceof ServerLevel level) || !cloud(cloud) || !cloud.isAlive()) return;
         var gas=contents(cloud);var at=cloud.position();cloud.discard();
-        if (!gas.isEmpty()) explode(level,at,gas.getAmount());
+        if (!gas.isEmpty()) explode(level,at,gas);
     }
 }

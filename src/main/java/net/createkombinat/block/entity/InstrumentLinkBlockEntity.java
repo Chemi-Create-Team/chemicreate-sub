@@ -76,7 +76,7 @@ public class InstrumentLinkBlockEntity extends SmartBlockEntity implements IHave
             var up = face.getAxis().isVertical() ? (face == Direction.UP
                 ? Direction.SOUTH : Direction.NORTH) : Direction.UP;
             var right = face.getAxis().isVertical() ? Direction.WEST : face.getCounterClockWise();
-            return new Vec3(.5,.5,.5).relative(face, -3.99/16)
+            return new Vec3(.5,.5,.5).relative(face, -3.99/16 + InstrumentLinkBlock.offset(level, pos, state))
                 .relative(up, -3.5/16).relative(right, (left ? -3 : 3)/16d);
         }
     }

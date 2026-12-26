@@ -24,7 +24,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
         }
     }
     private static final Parts STEEL = new Parts(""), GLASS = new Parts("glass_");
-    private static final PartialModel PUMP = part("pump");
+    private static final PartialModel PUMP = part("pump"), GLASS_PUMP = part("glass_pump");
 
     private static Parts parts(NarrowBE be, int i) {
         return switch (be.material(i)) {
@@ -132,7 +132,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
                 if (span > 0) draw(be,ms,vc,light,joint ? parts(be,i).collar : parts(be,i).arm,d,start,span/4);
                 if (exposed) draw(be,ms,vc,light,parts(be,i).flange,d,length,1);
             }
-            draw(be,ms,vc,light,pump ? PUMP : parts(be,i).core,front,0,1);
+            draw(be,ms,vc,light,pump ? (parts(be,i) == GLASS ? GLASS_PUMP : PUMP) : parts(be,i).core,front,0,1);
             if (be.material(i) == NarrowMaterial.GLASS) {
                 var fluid = be.tanks[i].isEmpty() ? be.flowing(i) : be.tanks[i].getFluid();
                 if (!fluid.isEmpty()) {

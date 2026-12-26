@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "create_kombinat:stainless_steel_encased_pipe",
+    "create_kombinat:corrosion_resistant_encased_pipe",
     "create_kombinat:charred_wood"
   ]
 }

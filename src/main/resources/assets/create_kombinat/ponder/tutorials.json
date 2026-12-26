@@ -67,7 +67,7 @@
       "cooling_fan",
       "shrouded_cooling_fan",
       "iron_tank",
-      "stainless_steel_pipe"
+      "corrosion_resistant_pipe"
     ],
     "steps": [
       {
@@ -141,7 +141,7 @@
       "cooling_fan",
       "shrouded_cooling_fan",
       "iron_tank",
-      "stainless_steel_pipe"
+      "corrosion_resistant_pipe"
     ],
     "steps": [
       {
@@ -190,7 +190,7 @@
       "cooling_fan",
       "shrouded_cooling_fan",
       "iron_tank",
-      "stainless_steel_pipe"
+      "corrosion_resistant_pipe"
     ],
     "steps": [
       {
@@ -2351,7 +2351,7 @@
     "size": 11,
     "height": 3,
     "components": [
-      "stainless_steel_pipe",
+      "corrosion_resistant_pipe",
       "glass_pipe"
     ],
     "steps": [
@@ -2535,9 +2535,7 @@
     "height": 5,
     "scale": 0.55,
     "components": [
-      "cryogenic_tank",
-      "cryogenic_tank_2x2",
-      "cryogenic_tank_3x3"
+      "cryogenic_tank"
     ],
     "steps": [
       {
@@ -2572,7 +2570,7 @@
           3,
           5
         ],
-        "item": "create_kombinat:cryogenic_tank_2x2"
+        "item": "create_kombinat:cryogenic_tank"
       },
       {
         "key": "step_2",
@@ -2589,7 +2587,7 @@
           3,
           9
         ],
-        "item": "create_kombinat:cryogenic_tank_3x3"
+        "item": "create_kombinat:cryogenic_tank"
       },
       {
         "key": "step_3",
@@ -2615,7 +2613,7 @@
     "height": 5,
     "scale": 0.5,
     "components": [
-      "stainless_steel_pipe"
+      "corrosion_resistant_pipe"
     ],
     "steps": [
       {
@@ -2698,7 +2696,7 @@
     "size": 10,
     "height": 4,
     "components": [
-      "stainless_steel_pipe",
+      "corrosion_resistant_pipe",
       "cryogenic_tank",
       "gas_holder"
     ],
@@ -2881,7 +2879,7 @@
     "size": 7,
     "height": 4,
     "components": [
-      "stainless_steel_pipe",
+      "corrosion_resistant_pipe",
       "stainless_steel_pump"
     ],
     "steps": [

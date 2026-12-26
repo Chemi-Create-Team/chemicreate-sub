@@ -100,7 +100,7 @@ public class GroundGasGameTests {
         });
     }
 
-    @GameTest(template = "test_pressure_infrastructure", batch = "ground_gas_corridor", timeoutTicks = 650)
+    @GameTest(template = "test_pressure_infrastructure", batch = "ground_gas_corridor", timeoutTicks = 1100)
     public static void dilutionUsesElapsedTimeAndShelter(GameTestHelper h) {
         var outdoors = new BlockPos(6, 20, 4);
         var sheltered = outdoors.south(8);
@@ -129,7 +129,8 @@ public class GroundGasGameTests {
             h.assertTrue(open > .15f && roofed > .35f,
                 "Gas should move beyond the old effective limit (open " + open + ", roofed " + roofed + ")");
         });
-        h.runAfterDelay(560, () -> {
+        h.runAfterDelay(560, () -> h.assertTrue(concentration(h, outdoors.east(32)) > .1f, "Dense gas still pools after 27 seconds"));
+        h.runAfterDelay(960, () -> {
             h.assertTrue(concentration(h, outdoors.east(32)) == 0 && concentration(h, sheltered.east(32)) > .35f,
                 "Gas should clear outdoors and linger under the roof after the same time");
             h.succeed();

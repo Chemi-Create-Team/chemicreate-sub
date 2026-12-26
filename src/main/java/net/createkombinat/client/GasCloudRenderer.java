@@ -129,13 +129,22 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
         void kombinat$start(Vec3 flow, int rise, float opacity);
     }
 
-    private static int jetBudget = 12;
+    // Stop at full opaque cells only. Windows, partial blocks and the pipe mouth stay visible.
+    public static boolean visible(ClientLevel level, Vec3 point) {
+        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        return net.minecraft.world.level.BlockGetter.traverseBlocks(eye, point, level, (world, pos) -> {
+            var state = world.getBlockState(pos);
+            return state.isSolidRender(world, pos) ? Boolean.FALSE : null;
+        }, world -> Boolean.TRUE);
+    }
+
+    private static int jetBudget = 12, visibilityBudget = 32;
 
     public static void jet(PipeJet jet) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || jetBudget == 0) return;
         double distance = mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(jet.mouth());
-        if (distance > 32 * 32) return;
+        if (distance > 32 * 32 || !visible(mc.level, jet.mouth().relative(jet.face(), .03))) return;
         var random = mc.level.random;
         var axis = Vec3.atLowerCornerOf(jet.face().getNormal());
         int count = Math.min(jetBudget, distance > 16 * 16 ? 1 : jet.narrow() ? 3 : 5);
@@ -177,6 +186,7 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
         var ground = GROUND.computeIfAbsent(level, ignored -> new HashMap<>());
         long time = level.getGameTime();
         jetBudget = MAX_PARTICLES;
+        visibilityBudget = 32;
         int budget = MAX_PARTICLES;
         var rising = new ArrayList<GasCloud>();
         for (var entity : level.entitiesForRendering()) {
@@ -241,10 +251,14 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
                                 List<GroundDraw> pooled, GroundDraw draw) {
         double distance = pos.distToCenterSqr(camera);
         if (distance > 32 * 32 || level.random.nextFloat() > Math.max(.15f, opacity) * (distance > 16 * 16 ? .25 : 1)) return false;
+        var point = new Vec3(pos.getX() + level.random.nextDouble(), pos.getY() + height, pos.getZ() + level.random.nextDouble());
+        if (visibilityBudget == 0) return false;
+        visibilityBudget--;
+        if (!visible(level, point)) return false;
         if (draw != null) color = mixedColor(pooled, draw, pos, height, level.getGameTime());
         var option = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, color);
         var particle = Minecraft.getInstance().particleEngine.createParticle(option,
-            pos.getX() + level.random.nextDouble(), pos.getY() + height, pos.getZ() + level.random.nextDouble(), 0, 0, 0);
+            point.x, point.y, point.z, 0, 0, 0);
         if (particle == null) return false;
         particle.setParticleSpeed(0, speed, 0);
         particle.setLifetime(18);

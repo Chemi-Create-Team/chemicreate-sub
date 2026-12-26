@@ -24,6 +24,7 @@ public final class PlantTankModels {
     public static void wrap(ModelEvent.ModifyBakingResult event) {
         horizontal(event,CETransport.STAINLESS_BOILER.get(),SEPARATOR_TANK[0],SEPARATOR_TANK[1],SEPARATOR_TANK[2]);
         wrap(event,CETransport.REACTION_TOWER.get(),REACTION);
+        wrap(event,CETransport.RESISTANT_TANK.get(),IRON);
         wrap(event,CETransport.IRON_TANK.get(),IRON);
         wrap(event,net.createkombinat.registry.CEGasBell.TANK.get(),GAS_HOLDER);
         for (var state:java.util.stream.Stream.of(CETransport.STIRRED_TANK.get(),CETransport.COVERED_STIRRED_TANK.get()).flatMap(block->block.getStateDefinition().getPossibleStates().stream()).toList())

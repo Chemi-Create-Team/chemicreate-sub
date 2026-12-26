@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_kombinat:stainless_steel_pipe"
+          "name": "create_kombinat:corrosion_resistant_pipe"
         }
       ],
       "conditions": [
