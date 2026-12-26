@@ -1,5 +1,5 @@
 """Java block model of the reversible centrifugal gas compressor: one volute casing, nothing else. Its axial eye opens on the front face, a
-Create shaft joins the flat back face at the rotor centre, and a small foot stands it on the ground.
+Create shaft joins the flat back face at the rotor centre.
 Built from cubes turned in 22.5 degree steps, like Create's crushing wheel, so they are plain block model jsons.
 
 The models belong to the centre block of the 3x3x1 footprint (pixels relative to that block, 16 per block, -16..32 on x and y, 0..16 on z):
@@ -99,8 +99,6 @@ def build():
     volute(8, -1)
     disc('z', (AX, AY, 13.25), 4.5, 1.25, 'alloy')                   # back boss
     disc('z', (AX, AY, 15.25), 6.5, .75, 'alloy')                    # and its flange, flush with the face the Create shaft joins
-    cube((1, -16, 1), (15, -14, 15), 'casing')                       # the foot's pad on the ground
-    cube((4, -14, 3), (12, -12, 13), 'casing')                       # its neck up to the volute's lowest flat
     boxes = [bounds(e) for e in elements]
     for e in elements:
         for v in e['from'] + e['to']:

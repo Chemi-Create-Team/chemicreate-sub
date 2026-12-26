@@ -1778,8 +1778,6 @@
   "chemical_ui.create_kombinat.catalyst_take": "[Shift + 右键] 取出催化剂",
   "chemical_ui.create_kombinat.feed_insert": "[右键] 装入原料",
   "chemical_ui.create_kombinat.feed_take": "[Shift + 右键] 取回内容物",
-  "chemical_ui.create_kombinat.drain": "[扳手 / Shift + 右键] 排空残液",
-  "chemical_ui.create_kombinat.purged": "已排出 %s  %s mB",
   "chemical_ui.create_kombinat.hazard.flammable": "易燃",
   "chemical_ui.create_kombinat.hazard.corrosive": "腐蚀性",
   "chemical_ui.create_kombinat.hazard.toxic": "有毒",

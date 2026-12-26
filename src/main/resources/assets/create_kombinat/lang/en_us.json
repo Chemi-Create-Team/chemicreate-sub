@@ -1784,8 +1784,6 @@
   "chemical_ui.create_kombinat.catalyst_take": "[Shift + Right-click] Recover catalyst",
   "chemical_ui.create_kombinat.feed_insert": "[Right-click] Load feed",
   "chemical_ui.create_kombinat.feed_take": "[Shift + Right-click] Recover contents",
-  "chemical_ui.create_kombinat.drain": "[Wrench / Shift + Right-click] Purge liquid",
-  "chemical_ui.create_kombinat.purged": "Purged %s  %s mB",
   "chemical_ui.create_kombinat.hazard.flammable": "Flammable",
   "chemical_ui.create_kombinat.hazard.corrosive": "Corrosive",
   "chemical_ui.create_kombinat.hazard.toxic": "Toxic",

@@ -135,7 +135,7 @@ public final class ChemicalUiGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void aBareHandPurgesOnlyAnExposedDrain(GameTestHelper h) {
+    public static void manualInteractionLeavesDrainContentsIntact(GameTestHelper h) {
         var relative = new BlockPos(5, 4, 5);
         var pos = h.absolutePos(relative);
         h.setBlock(relative, CETransport.COVERED_STIRRED_TANK.get());
@@ -152,7 +152,12 @@ public final class ChemicalUiGameTests {
         h.setBlock(relative.below(), Blocks.AIR);
         var exposed = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit);
         ProcessPortInteraction.use(exposed);
-        h.assertTrue(exposed.isCanceled() && vessel.getTankInventory().isEmpty(), "An exposed drain clears the real liquid precisely once");
+        h.assertTrue(!exposed.isCanceled() && vessel.getTankInventory().getFluidAmount() == 700, "An exposed drain keeps its liquid");
+        player.setShiftKeyDown(false);
+        player.setItemInHand(InteractionHand.MAIN_HAND, com.simibubi.create.AllItems.WRENCH.asStack());
+        var wrench = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit);
+        ProcessPortInteraction.use(wrench);
+        h.assertTrue(!wrench.isCanceled() && vessel.getTankInventory().getFluidAmount() == 700, "Wrench does not purge liquid");
         h.succeed();
     }
 }

@@ -1,29 +1,20 @@
 package net.createkombinat.event;
 
 import com.simibubi.create.AllItems;
-import com.simibubi.create.AllParticleTypes;
-import com.simibubi.create.content.fluids.particle.FluidParticleData;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.ProcessPorts;
 import net.createkombinat.block.entity.GasifierBlockEntity;
 import net.createkombinat.block.entity.TankCasingBlockEntity;
-import net.createkombinat.chemistry.ChemicalReadout;
-import net.createkombinat.thermal.FluidMaterials;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 @EventBusSubscriber(modid = CreateKombinat.MOD_ID)
@@ -42,23 +33,6 @@ public final class ProcessPortInteraction {
         var held = event.getItemStack();
         boolean emptyHands = held.isEmpty() && player.getOffhandItem().isEmpty();
         var kind = ProcessPorts.at(be, face);
-        if ((kind == ProcessPorts.Kind.DRAIN || kind == ProcessPorts.Kind.OUTLET)
-            && (held.is(AllItems.WRENCH.get()) || player.isShiftKeyDown() && emptyHands) && exposed(be, face)) {
-            FluidStack drain = purge(be, face, FluidAction.SIMULATE);
-            if (drain.isEmpty()) return;
-            if (!level.isClientSide && level instanceof ServerLevel server) {
-                var removed = purge(be, face, FluidAction.EXECUTE);
-                if (!removed.isEmpty()) {
-                    var position = Vec3.atCenterOf(be.getBlockPos()).relative(face, .65);
-                    var particles = new FluidParticleData(AllParticleTypes.FLUID_PARTICLE.get(), removed.copyWithAmount(1));
-                    server.sendParticles(particles, position.x, position.y, position.z, 16, .14, .15, .14, .08);
-                    server.playSound(null, be.getBlockPos(), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, .8f, .85f);
-                    player.displayClientMessage(Component.translatable(ChemicalReadout.KEY + "purged", ChemicalReadout.name(removed), removed.getAmount()), true);
-                }
-            }
-            consume(event);
-            return;
-        }
         if (kind != ProcessPorts.Kind.HATCH) return;
         var handler = ProcessPorts.items(be, face);
         if (handler == null) return;
@@ -87,25 +61,6 @@ public final class ProcessPortInteraction {
         if (be instanceof GasifierBlockEntity gasifier) return gasifier.takeIdleFeed(face, simulate);
         if (be instanceof TankCasingBlockEntity casing && casing.clarifier() != null) return casing.clarifier().takeFlocculant(simulate);
         return ItemStack.EMPTY;
-    }
-
-    public static boolean exposed(BlockEntity be, Direction face) {
-        var adjacent = be.getBlockPos().relative(face);
-        var level = be.getLevel();
-        if (!level.hasChunkAt(adjacent) || !level.getBlockState(adjacent).getCollisionShape(level, adjacent).isEmpty()) return false;
-        return com.simibubi.create.content.fluids.FluidPropagator.getPipe(level, adjacent) == null;
-    }
-
-    public static FluidStack purge(BlockEntity be, Direction face, FluidAction action) {
-        var handler = ProcessPorts.fluid(be, face);
-        if (handler == null) return FluidStack.EMPTY;
-        for (int slot = 0; slot < handler.getTanks(); slot++) {
-            var stack = handler.getFluidInTank(slot);
-            if (stack.isEmpty() || net.createkombinat.thermal.FluidState.gas(stack)) continue;
-            var drained = handler.drain(stack.copy(), action);
-            if (!drained.isEmpty()) return drained;
-        }
-        return FluidStack.EMPTY;
     }
 
     private static void consume(PlayerInteractEvent.RightClickBlock event) {

@@ -1784,8 +1784,6 @@
   "chemical_ui.create_kombinat.catalyst_take": "[Shift＋右クリック] 触媒を回収",
   "chemical_ui.create_kombinat.feed_insert": "[右クリック] 原料を投入",
   "chemical_ui.create_kombinat.feed_take": "[Shift＋右クリック] 内容物を回収",
-  "chemical_ui.create_kombinat.drain": "[レンチ / Shift＋右クリック] 残留液をパージ",
-  "chemical_ui.create_kombinat.purged": "%s を %s mB パージしました",
   "chemical_ui.create_kombinat.hazard.flammable": "可燃性",
   "chemical_ui.create_kombinat.hazard.corrosive": "腐食性",
   "chemical_ui.create_kombinat.hazard.toxic": "有毒",

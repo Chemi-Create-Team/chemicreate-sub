@@ -33,11 +33,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class CentrifugalTurbomachineBlock extends KineticBlock implements IBE<CentrifugalTurbomachineBlockEntity> {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final ThreadLocal<Boolean> REMOVING = ThreadLocal.withInitial(() -> false);
-    /** Solid parts of the model as pixel boxes x0,y0,z0,x1,y1,z1 around the centre cell, facing north: the volute, eye, discharge duct, back boss and flange, and the foot. */
+    /** Solid parts of the model as pixel boxes x0,y0,z0,x1,y1,z1 around the centre cell, facing north: the volute, eye, discharge duct, back boss and flange. */
     private static final double[][] MODEL = {
         {-12, -2, 3.7, 28, 18, 12.3}, {-2, -12, 3.7, 18, 28, 12.3}, {-8, -8, 3.7, 24, 24, 12.3},
         {3, 3, 0, 13, 13, 4}, {20, 8, 4, 28, 32, 12}, {19, 30, 3, 29, 32, 13},
-        {3.5, 3.5, 12, 12.5, 12.5, 14.5}, {1.5, 1.5, 14.5, 14.5, 14.5, 16}, {1, -16, 1, 15, -14, 15}, {4, -14, 3, 12, -12, 13}};
+        {3.5, 3.5, 12, 12.5, 12.5, 14.5}, {1.5, 1.5, 14.5, 14.5, 14.5, 16}};
     private final boolean expands;
     private static final VoxelShape[][][] SHAPES = {shapes(false), shapes(true)};
 

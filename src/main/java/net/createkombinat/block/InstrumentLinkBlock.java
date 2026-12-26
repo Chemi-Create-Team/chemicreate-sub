@@ -45,10 +45,23 @@ public class InstrumentLinkBlock extends WrenchableDirectionalBlock implements I
         Block.box(3,12,10.75,13,22,11.25));
     private static final net.createmod.catnip.math.VoxelShaper SHAPE =
         net.createmod.catnip.math.VoxelShaper.forDirectional(CASE, Direction.NORTH);
+    // Blockstate rotations about X put the aerial south on floors and north on ceilings.
+    private static final VoxelShape FLOOR = Shapes.or(
+        Block.box(2,0,2,14,1,14), Block.box(1,1,1,15,4,15),
+        Block.box(5,4,8,11,6,12), Block.box(3,4.75,12,13,5.25,22));
+    private static final VoxelShape CEILING = Shapes.or(
+        Block.box(2,15,2,14,16,14), Block.box(1,12,1,15,15,15),
+        Block.box(5,10,4,11,12,8), Block.box(3,10.75,-6,13,11.25,4));
+
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {
         var side = state.getValue(FACING);
         double shift = offset(level, pos, state);
-        return SHAPE.get(side).move(side.getStepX() * shift, side.getStepY() * shift, side.getStepZ() * shift);
+        var shape = switch (side) {
+            case UP -> FLOOR;
+            case DOWN -> CEILING;
+            default -> SHAPE.get(side);
+        };
+        return shape.move(side.getStepX() * shift, side.getStepY() * shift, side.getStepZ() * shift);
     }
 
     public static double offset(BlockGetter level, BlockPos pos, BlockState state) {
@@ -56,9 +69,11 @@ public class InstrumentLinkBlock extends WrenchableDirectionalBlock implements I
         var support = pos.relative(side.getOpposite());
         var target = level.getBlockState(support);
         if (target.getBlock() instanceof SmartControlPipeBlock) {
-            var shape = target.getShape(level, support);
-            if (!shape.isEmpty()) return side.getAxisDirection() == Direction.AxisDirection.POSITIVE
-                ? shape.max(side.getAxis()) - 1 : -shape.min(side.getAxis());
+            // The actuator dish sits outside the valve body. Only its own face touches it.
+            var axis = target.getValue(SmartControlPipeBlock.AXIS);
+            if (side.getAxis() == axis) return 0;
+            Direction actuator = axis == Direction.Axis.Y ? Direction.NORTH : Direction.UP;
+            return (side == actuator ? 10 : -2.5) / 16d;
         }
         return TowerSurface.offset(level, support, level.getBlockState(support), side) / 16d;
     }

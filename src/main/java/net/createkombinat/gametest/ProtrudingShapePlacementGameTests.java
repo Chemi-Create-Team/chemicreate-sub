@@ -137,11 +137,23 @@ public class ProtrudingShapePlacementGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void recessedLinkCanBeCheckedOnEveryPipeFace(GameTestHelper h) {
+        var center = BASE.above(2);
         for (var axis : Direction.Axis.values()) {
-            h.setBlock(BASE, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(AxisPipeBlock.AXIS, axis));
+            h.setBlock(center, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(AxisPipeBlock.AXIS, axis));
             for (var face : Direction.values()) {
-                place(h, new ItemStack(CEHeating.INSTRUMENT_LINK.get()), BASE, face);
-                h.setBlock(BASE.relative(face), Blocks.AIR);
+                var result = place(h, new ItemStack(CEHeating.INSTRUMENT_LINK.get()), center, face);
+                var pos = h.absolutePos(center.relative(face));
+                var state = h.getLevel().getBlockState(pos);
+                h.assertTrue(result.consumesAction() && state.is(CEHeating.INSTRUMENT_LINK.get()), "Mount " + axis + "/" + face);
+                var shape = state.getShape(h.getLevel(), pos);
+                double back = face.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                    ? shape.min(face.getAxis()) : 1 - shape.max(face.getAxis());
+                var dish = axis == Direction.Axis.Y ? Direction.NORTH : Direction.UP;
+                double expected = face.getAxis() == axis ? 0 : face == dish ? 10 : -2.5;
+                h.assertTrue(Math.abs(back * 16 - expected) < .001, "Flush " + axis + "/" + face);
+                if (face == Direction.UP) h.assertTrue(shape.max(Direction.Axis.Z) == 22/16d, "Floor aerial south");
+                if (face == Direction.DOWN) h.assertTrue(shape.min(Direction.Axis.Z) == -6/16d, "Ceiling aerial north");
+                h.setBlock(center.relative(face), Blocks.AIR);
             }
         }
         h.succeed();
