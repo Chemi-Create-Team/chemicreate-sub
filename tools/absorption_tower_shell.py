@@ -100,30 +100,39 @@ def stub():
 
 def textures():
     folder = A / 'textures/block'
-    from plant_steel import cladding, panel as plate_tone
-    palette = cladding()
-    dark, edge, shadow, steel, light, glint = (palette[i] for i in (1, 2, 4, 5, 7, 8))
+    from generate_column_textures import SILVER as palette
+    from tower_decks import lid_texture
+    dark, edge, shadow, steel, light, glint = (palette[i] for i in (2, 4, 6, 7, 9, 10))
     shell = Image.new('RGB', (32, 32), steel)
     draw = ImageDraw.Draw(shell)
 
-    for start, width in ((0, 16), (16, 12)):
+    # A broad reflection on the flats, with a darker return on the chamfers.
+    for start, ramp in ((0, '4678899998887764'), (16, '467778889874')):
         for y in range(16):
-            for x in range(width):
-                tone = plate_tone(x, y, width)
+            for x, value in enumerate(ramp):
+                tone = int(value)
                 if y in (2, 13):
                     tone -= 1
-                draw.point((start + x, y), palette[tone])
+                elif (4 <= x <= 6 and 3 <= y <= 8 and not start) or (x == 8 and 7 <= y <= 11 and start):
+                    tone += 1
+                elif 9 <= x <= 11 and 9 <= y <= 12 and not start:
+                    tone += 1
+                draw.point((start+x, y), palette[tone])
+        for x, y, length, delta in ((3,4,3,8),(7,6,3,-7),(2,9,4,7),(6,11,2,8),(4,12,3,-6)):
+            for u in range(x, x+length):
+                pos = (start+u, y if not start else 15-y)
+                draw.point(pos, tuple(c+delta for c in shell.getpixel(pos)))
 
     # Separate the 17 px flats and 12 px chamfers. The wider foot uses one extra texel.
     for start, width, bolts in ((0, 17, (3, 13)), (18, 12, (2, 9))):
         for x in range(width + 1):
             d = min(x, width - 1 - x)
-            face = 2 if d <= 0 else 4 if d >= width // 3 else 3
-            for y, tone in enumerate((face + 2, face, face - 1, 1), 16):
+            face = 4 if d <= 0 else 7 if d >= width // 3 else 6
+            for y, tone in enumerate((face + 2, face, face - 1, 3), 16):
                 draw.point((start + x, y), palette[tone])
         for x in bolts:
-            draw.point((start + x, 17), light)
-            draw.point((start + x, 18), palette[0])
+            draw.point((start + x, 17), glint)
+            draw.point((start + x, 18), palette[2])
 
     for y, color in enumerate((light, shadow, steel, edge), 20):
         draw.line((0, y, 19, y), color)
@@ -144,7 +153,7 @@ def textures():
             dx, dz = abs(x - 15.5), abs(y - 15.5)
             inset = min(16 - max(dx, dz), (24 - dx - dz) / math.sqrt(2))
             if inset < 1:
-                draw.point((x, y), glint if x + y < 15 else light)
+                draw.point((x, y), palette[7] if x + y < 15 else palette[6])
             elif inset < 2:
                 draw.point((x, y), shadow)
             elif 5 <= x <= 7 or 22 <= x <= 23:
@@ -162,6 +171,7 @@ def textures():
             elif x == 15 and 26 <= y <= 27:
                 draw.point((x, y), edge)
     deck.save(folder / 'absorption_tower/deck.png')
+    lid_texture(folder / 'absorption_tower')
 
 
 def models():

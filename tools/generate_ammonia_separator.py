@@ -15,37 +15,39 @@ TEXTURES = {'shell': NS + f'block/{ID}/shell', 'cap': NS + f'block/{ID}/cap',
 
 
 def textures():
-    from plant_steel import cladding, rolled, sheet
-
-    palette = cladding(-3, 0, 2)
+    from generate_column_textures import SILVER as palette
+    from plant_steel import sheet
+    from tower_decks import lid_texture
 
     def shell(x, y):
-        # Each 24 px octagon flat samples columns 3 through 12.
-        if x == 3:
-            return 6
-        if x == 12:
-            return 2
-        if x in (4, 11) and y in (2, 3, 12, 13):
-            return 8 if y in (2, 12) else 1
-        return rolled(x, y, '2346456665542345')
+        tone = int('3454677887654345'[x])
+        if x in (6, 7) and 3 <= y <= 9:
+            tone += 1
+        elif x in (8, 9) and 10 <= y <= 13:
+            tone += 1
+        if x in (4, 11) and y in (2, 3):
+            return 3 if y == 2 else 8
+        return tone
 
     def frame(x, y):
-        # Paired collar edges and the smaller square port flanges.
         if y in (0, 4, 11, 15):
-            return int(('2345676655544321' if y in (0, 4) else '1122333322222111')[x])
-        if x in (6, 9):
-            return 5 if x == 6 else 2
-        return rolled(x, y, '1234455554433221')
+            return int(('3456788888776543' if y in (0, 4) else '2233445555443322')[x])
+        return 8 if x == 6 else 4
 
     folder = A / f'textures/block/{ID}'
     folder.mkdir(parents=True, exist_ok=True)
-    sheet(f'{ID}/shell', 16, palette, shell)
+    panel = sheet(f'{ID}/shell', 16, palette, shell)
+    for x, y, length, delta in ((7,2,3,7),(5,5,2,8),(9,7,3,-6),(4,10,3,-6),(7,12,2,8)):
+        for u in range(x, x+length):
+            panel.putpixel((u, y), tuple(c+delta for c in panel.getpixel((u, y))))
+    panel.save(folder / 'shell.png')
+    lid_texture(folder)
     sheet(f'{ID}/frame', 16, palette, frame)
-    sheet(f'{ID}/cap', 16, palette, lambda x, y: rolled(x, y, '2234455665544332'))
+    sheet(f'{ID}/cap', 16, palette, lambda x, y: int('3345567787765443'[x]))
     sheet(f'{ID}/recess', 16, [(34, 46, 55), (59, 82, 96), (85, 113, 125)],
           lambda x, y: 0 if y in (1, 5, 10, 14) else 1 + int(x == 7))
     glass = Image.new('RGBA', (16, 16))
-    for y in (3, 8, 13):
+    for y in (4, 11):
         glass.putpixel((7, y), (214, 236, 240, 255))
         glass.putpixel((8, y - 1), (151, 189, 203, 255))
     glass.save(folder / 'glass.png')
@@ -110,7 +112,7 @@ def model(bottom, top):
     o = 8 - SHELL - .5  # the sight glass sits on the north flat, standing only half a pixel proud of the shell
     elements += [box([6, low, o], [7, high, o + 1], 'frame'), box([9, low, o], [10, high, o + 1], 'frame'),
                  box([7, low, o], [9, low + 1, o + 1], 'frame'), box([7, high - 1, o], [9, high, o + 1], 'frame'),
-                 box([7, low + 1, o + .94], [9, high - 1, o + 1], 'recess'), box([7, low + 1, o], [9, high - 1, o + .94], 'glass')]
+                 box([7, low + 1, o + .375], [9, high - 1, o + 1], 'recess'), box([7, low + 1, o], [9, high - 1, o + .375], 'glass')]
     # The gauge ends are inside the flange.
     for e in elements[-6:]:
         if e["to"][1] in (low+1, high): e['faces'].pop('up', None)

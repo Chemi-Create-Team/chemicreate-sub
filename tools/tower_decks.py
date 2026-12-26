@@ -20,9 +20,9 @@ def lid_texture(folder):
     if folder.name == 'fractionating_column':
         from generate_column_textures import lid
         return lid()
-    source = 'shell'
-    with Image.open(folder / (source + '.png')) as shell:
-        palette = sorted(color for _, color in shell.convert('RGB').getcolors())[-8:]
+    from generate_column_textures import SILVER
+    levels = (2, 4, 5, 6, 7, 8, 9, 10) if folder.name == 'absorption_tower' else (1, 3, 4, 5, 6, 7, 8, 9)
+    palette = [SILVER[i] for i in levels]
     lid = Image.new('RGB', (32, 32))
     for j in range(32):
         for i in range(32):
