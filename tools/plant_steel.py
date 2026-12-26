@@ -52,7 +52,7 @@ def column():
 
     from generate_column_textures import plates
     plates()
-    for part, ramp in [('edge', '1356643223456541'), ('steel', '2345566655554432'),
+    for part, ramp in [('steel', '2345566655554432'),
                        ('frame', '1356643223455541')]:
         sheet('fractionating_column/' + part, 16, palette,
               lambda x, y: rolled(x, y, ramp) if 1 < x < 14 else int(ramp[x]))

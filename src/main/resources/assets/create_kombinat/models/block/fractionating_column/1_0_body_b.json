@@ -1,6 +1,9 @@
 {
   "parent": "create_kombinat:block/fractionating_column/1_0_body",
   "textures": {
-    "plate": "create_kombinat:block/fractionating_column/plate_b"
+    "plate": "create_kombinat:block/fractionating_column/plate_b",
+    "plate_b": "create_kombinat:block/fractionating_column/plate_c",
+    "plate_c": "create_kombinat:block/fractionating_column/plate_d",
+    "plate_d": "create_kombinat:block/fractionating_column/plate"
   }
 }

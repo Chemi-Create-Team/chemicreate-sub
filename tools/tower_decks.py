@@ -17,7 +17,10 @@ def flat_lid(radius, y):
 def lid_texture(folder):
     from PIL import Image
 
-    source = 'plate' if folder.name == 'fractionating_column' else 'shell'
+    if folder.name == 'fractionating_column':
+        from generate_column_textures import lid
+        return lid()
+    source = 'shell'
     with Image.open(folder / (source + '.png')) as shell:
         palette = sorted(color for _, color in shell.convert('RGB').getcolors())[-8:]
     lid = Image.new('RGB', (32, 32))

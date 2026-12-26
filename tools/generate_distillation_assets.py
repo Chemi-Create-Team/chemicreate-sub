@@ -24,7 +24,7 @@ def textures():
                     radius=math.hypot(x-7.5,y-7.5);color=(42,47,50) if radius<4 else (172,181,185) if radius<5 else color
                 p[x,y]=(*color,255)
         dest=A/'textures/block/fractionating_column'/f'{name}.png';dest.parent.mkdir(parents=True,exist_ok=True);im.save(dest)
-    for name,base in {'edge':(145,155,162),'deck':(69,79,86)}.items():
+    for name,base in {'deck':(69,79,86)}.items():
         im=Image.new('RGBA',(16,16));p=im.load()
         for y in range(16):
             for x in range(16):
@@ -88,10 +88,12 @@ def octagon_column(section):
     return parts
 def octagon_model(section):
     elements=[];textures=set()
+    panels=iter(PLATES)
     for (lo,hi,faces,angle),tex in octagon_column(section):
-        el={'from':[round(v,4) for v in lo],'to':[round(v,4) for v in hi],'faces':{f:{'uv':[0,0,16,16] if tex=='plate' else face_uv(f,lo,hi),'texture':'#'+tex} for f in faces}}
+        material=next(panels) if tex=='plate' else tex
+        el={'from':[round(v,4) for v in lo],'to':[round(v,4) for v in hi],'faces':{f:{'uv':[0,0,16,16] if tex=='plate' else face_uv(f,lo,hi),'texture':'#'+material} for f in faces}}
         if angle:el['rotation']={'origin':[C,8,C],'axis':'y','angle':angle,'rescale':False}
-        elements.append(el);textures.add(tex)
+        elements.append(el);textures.add(material)
     if section in ('single','base'):
         elements.append(deck(OCT_R,OCT_R*math.tan(math.pi/8),0,'down','frame'))
         textures.add('frame')
@@ -141,10 +143,11 @@ def column_apply(section):
 def column_walls():
     for section in SECTIONS:
         column_model(section)
-    for plate in PLATES[1:]:
+    for shift,plate in enumerate(PLATES[1:],1):
         path=A/'models/block/fractionating_column'/('1_0_body'+plate.removeprefix('plate')+'.json')
         write(path,{'parent':NS+'block/fractionating_column/1_0_body',
-                    'textures':{'plate':NS+'block/fractionating_column/'+plate}})
+                    'textures':{key:NS+'block/fractionating_column/'+value
+                                for key,value in zip(PLATES,PLATES[shift:]+PLATES[:shift])}})
 
 
 def column_rims(multipart):

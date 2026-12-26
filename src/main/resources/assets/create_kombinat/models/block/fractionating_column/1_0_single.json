@@ -12,6 +12,9 @@
       "textures": {
         "frame": "create_kombinat:block/fractionating_column/frame",
         "plate": "create_kombinat:block/fractionating_column/plate",
+        "plate_b": "create_kombinat:block/fractionating_column/plate_b",
+        "plate_c": "create_kombinat:block/fractionating_column/plate_c",
+        "plate_d": "create_kombinat:block/fractionating_column/plate_d",
         "ladder": "create:block/ladder_brass",
         "particle": "create_kombinat:block/fractionating_column/steel",
         "lid": "create_kombinat:block/fractionating_column/lid"
@@ -68,7 +71,7 @@
                 16,
                 16
               ],
-              "texture": "#plate"
+              "texture": "#plate_b"
             },
             "south": {
               "uv": [
@@ -77,7 +80,7 @@
                 16,
                 16
               ],
-              "texture": "#plate"
+              "texture": "#plate_b"
             }
           }
         },
@@ -100,7 +103,7 @@
                 16,
                 16
               ],
-              "texture": "#plate"
+              "texture": "#plate_c"
             },
             "west": {
               "uv": [
@@ -109,7 +112,7 @@
                 16,
                 16
               ],
-              "texture": "#plate"
+              "texture": "#plate_c"
             }
           },
           "rotation": {
@@ -142,7 +145,7 @@
                 16,
                 16
               ],
-              "texture": "#plate"
+              "texture": "#plate_d"
             },
             "west": {
               "uv": [
@@ -151,7 +154,7 @@
                 16,
                 16
               ],
-              "texture": "#plate"
+              "texture": "#plate_d"
             }
           },
           "rotation": {
