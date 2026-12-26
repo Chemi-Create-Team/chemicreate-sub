@@ -1,0 +1,1 @@
+0.71.24 4f6f9e00 PipeJetで通常管・細管の開口座標から6tick間隔で通知。GasParticleMixinは16tickで初速を減衰し軽い粒子を90tickで消去。GasCloudRendererは地表の有色ガスを局所濃度で加重平均。危険判定と地表滞留は既存仕様。GameTest 49件通過。GasMixtureGameTestsの吸収塔窒素排出1件は変更前でも失敗。クライアントの描画・音の位置は実機要確認。
