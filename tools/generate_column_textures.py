@@ -33,6 +33,36 @@ HAIRLINES = (
 )
 
 
+# Low-contrast warm and neutral facets. Leave the seams and fasteners alone.
+GRAIN = (
+    '...++...---.',
+    'bb..+++..--.',
+    '.b......aa..',
+    '...--..aaa.+',
+    '++..---....+',
+    '.++....bb...',
+    '....aa.b..--',
+    '--.aaa...--.',
+    '.--...+++...',
+    '...bb..+..aa',
+    '++.bbb...aaa',
+    '.+....--....',
+)
+TINTS = {'+': (8, 7, 5), '-': (-8, -7, -5), 'a': (4, 2, -2), 'b': (-4, -2, 2)}
+
+
+def finish_panel(image, left, width, variant=0):
+    inset = (16-width)//2
+    for y, row in enumerate(GRAIN, 2):
+        for x in range(2, width-2):
+            u = x+inset-2
+            mark = row[11-u if variant & 1 else u]
+            pos = (left+x, 15-y if variant & 2 else y)
+            color = image.getpixel(pos)
+            if mark in TINTS and 96 <= color[0] <= 216:
+                image.putpixel(pos, tuple(c+d for c, d in zip(color, TINTS[mark])))
+
+
 def brushed_plate(rows, index):
     pixels = [[SILVER[tone] for tone in row] for row in rows]
     for x, y, length, delta in HAIRLINES:
@@ -45,9 +75,11 @@ def brushed_plate(rows, index):
     return pixels
 
 
-def sheet(name, rows, palette=SILVER):
+def sheet(name, rows, palette=SILVER, variant=None):
     image = Image.new('RGB', (len(rows[0]), len(rows)))
     image.putdata([palette[v] if palette else v for row in rows for v in row])
+    if variant is not None:
+        finish_panel(image, 0, 16, variant)
     image.save(DEST / (name + '.png'))
 
 
@@ -66,8 +98,8 @@ def plates():
             for y in (3, 26):
                 rows[y][x], rows[y+1][x] = 2, 9
         pixels = brushed_plate(rows, index)
-        sheet(name + '_upper', pixels[:16], None)
-        sheet(name, pixels[16:], None)
+        sheet(name + '_upper', pixels[:16], None, index)
+        sheet(name, pixels[16:], None, index ^ 3)
 
     # The horizontal rings sample row 4. Corner folds sample columns 1,5,8,7.
     edges = [[3,4,6,7,8,7,6,4,5,6,7,7,7,6,5,3] for _ in range(16)]

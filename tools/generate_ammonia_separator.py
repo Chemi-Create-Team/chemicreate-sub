@@ -15,7 +15,7 @@ TEXTURES = {'shell': NS + f'block/{ID}/shell', 'cap': NS + f'block/{ID}/cap',
 
 
 def textures():
-    from generate_column_textures import SILVER as palette
+    from generate_column_textures import SILVER as palette, finish_panel
     from plant_steel import sheet
     from tower_decks import lid_texture
 
@@ -40,6 +40,7 @@ def textures():
     for x, y, length, delta in ((7,2,3,7),(5,5,2,8),(9,7,3,-6),(4,10,3,-6),(7,12,2,8)):
         for u in range(x, x+length):
             panel.putpixel((u, y), tuple(c+delta for c in panel.getpixel((u, y))))
+    finish_panel(panel, 3, 10, 3)
     panel.save(folder / 'shell.png')
     lid_texture(folder)
     sheet(f'{ID}/frame', 16, palette, frame)

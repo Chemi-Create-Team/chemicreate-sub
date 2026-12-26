@@ -100,7 +100,7 @@ def stub():
 
 def textures():
     folder = A / 'textures/block'
-    from generate_column_textures import SILVER as palette
+    from generate_column_textures import SILVER as palette, finish_panel
     from tower_decks import lid_texture
     dark, edge, shadow, steel, light, glint = (palette[i] for i in (2, 4, 6, 7, 9, 10))
     shell = Image.new('RGB', (32, 32), steel)
@@ -143,6 +143,8 @@ def textures():
         for y in (21, 29):
             draw.point((x, y), dark)
             draw.point((x, y + 1), glint)
+    finish_panel(shell, 0, 16, 1)
+    finish_panel(shell, 16, 12, 2)
     shell.save(folder / 'absorption_tower/shell.png')
 
     # Planar UVs wrap each octagonal lip. Leave the centre clear for the stepped inlet.
