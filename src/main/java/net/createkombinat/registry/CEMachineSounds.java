@@ -44,6 +44,7 @@ public final class CEMachineSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> KNOCK = SOUNDS.register("machine.knock", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.knock"), 24));
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGE = SOUNDS.register("machine.surge", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.surge"), 24));
     public static final DeferredHolder<SoundEvent, SoundEvent> VENT = SOUNDS.register("machine.vent", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.vent"), 24));
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_VENT = SOUNDS.register("machine.steam_vent", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.steam_vent"), 16));
     public static final DeferredHolder<SoundEvent, SoundEvent> RELIEF = SOUNDS.register("machine.relief", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.relief"), 40));
     public static final DeferredHolder<SoundEvent, SoundEvent> BURST = SOUNDS.register("machine.burst", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.burst"), 48));
     public static final DeferredHolder<SoundEvent, SoundEvent> NARROW = SOUNDS.register("machine.narrow", () -> SoundEvent.createFixedRangeEvent(CreateKombinat.location("machine.narrow"), 6));

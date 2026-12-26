@@ -534,7 +534,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
             if(open()) {
                 var top=top();
                 ((ServerLevel)level).sendParticles(ParticleTypes.CLOUD,top.getX()+.5,top.getY()+1,top.getZ()+.5,Math.min(12,1+steam/20),.3,.2,.3,.04);
-                if(now%10==0)level.playSound(null,top,SoundEvents.FIRE_EXTINGUISH,SoundSource.BLOCKS,.3f,1.4f);
+                net.createkombinat.registry.PlantWarnings.steam((ServerLevel)level,top,.18f);
             } else {
                 storeSteam(steam);
                 // The steam raises the pressure and with it the boiling point, so the next pass boils at the new one.

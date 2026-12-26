@@ -17,7 +17,10 @@ RATE, SECONDS = 22050, 6
 SHORT_SECONDS = 4
 COMPRESSOR_SECONDS = .12
 # Fundamental, tone strength, airflow strength, pulse rate, pulse depth and optional sound texture.
+JET_SECONDS = {name + suffix: duration for name, duration in
+               [('vent', 1.02), ('steam_vent', 1.02), ('relief', 1.43)] for suffix in ('_1', '_2')}
 PROFILES = {
+    **dict.fromkeys(JET_SECONDS),
     'reactor_circulation': (70, .32, .36, 3, .10),
     'compressor': None,
     'agitator': (80, .31, .22, 2, .28),
@@ -50,7 +53,45 @@ class Info(ctypes.Structure):
                 ('sections', ctypes.c_int), ('seekable', ctypes.c_int)]
 
 
+def pressure_jet(name):
+    """Band-limited turbulent jet with a decaying nozzle resonance and a spring pop on relief."""
+    rng = random.Random(name)
+    kind = name[:-2]
+    duration = JET_SECONDS[name]
+    # Low cutoff, high cutoff, body mix, nozzle frequency and target RMS.
+    low, high, body, nozzle, rms = {
+        'vent': (960, 5900, .18, 2780, .077),
+        'steam_vent': (310, 3950, .58, 1480, .088),
+        'relief': (165, 4900, .82, 1070, .118),
+    }[kind]
+    nozzle *= rng.uniform(.92, 1.08)
+    a, b, c = (1 - math.exp(-math.tau * f / RATE) for f in (low, high, 340))
+    bass = mid = air = flutter = phase = 0.
+    data = []
+    for i in range(round(RATE * duration)):
+        t = i / RATE
+        noise = rng.uniform(-1, 1)
+        air += b * (noise - air)
+        mid += a * (air - mid)
+        bass += c * (mid - bass)
+        flutter += .005 * (rng.uniform(-1, 1) - flutter)
+        phase += math.tau * nozzle * (1.06 - .16 * t / duration + .16 * flutter) / RATE
+        jet = (air - mid + body * bass) * (1 + 1.8 * flutter)
+        jet += .022 * math.sin(phase) * math.exp(-3 * t)
+        # Equal-power shoulders for successive releases at 16 or 24 ticks.
+        fade = math.sin(math.pi / 2 * min(1, t / .09, (duration - t) / .22))
+        sample = jet * fade * (1.11 - .28 * t / duration)
+        if kind == 'relief':
+            for hz, gain in ((124, 1.5), (396, .65), (1115, .28)):
+                sample += gain * math.sin(math.tau * hz * t) * min(1, t / .004) * math.exp(-38 * t)
+        data.append(sample)
+    scale = rms / math.sqrt(math.fsum(x*x for x in data) / len(data))
+    return [x * scale for x in data]
+
+
 def samples(name, profile):
+    if name in JET_SECONDS:
+        return pressure_jet(name)
     if name == 'compressor':
         return compressor_stroke()
     frequency, tone, air, pulse, depth, *texture = profile

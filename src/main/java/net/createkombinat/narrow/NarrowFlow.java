@@ -72,7 +72,7 @@ public final class NarrowFlow {
                 if (!CETransport.gas(stack)) return 0;
                 if (action.execute()) {
                     GasClouds.release(level,pos,stack.copy());
-                    net.createkombinat.registry.PlantWarnings.discharge(level,pos,false);
+                    net.createkombinat.registry.PlantWarnings.vent(level,pos,stack);
                 }
                 return stack.getAmount();
             }

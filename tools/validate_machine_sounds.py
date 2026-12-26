@@ -12,7 +12,7 @@ import json
 import math
 from pathlib import Path
 import resource_roots
-from generate_machine_sounds import COMPRESSOR_SECONDS, PROFILES, RATE, SECONDS, SHORT_SECONDS
+from generate_machine_sounds import COMPRESSOR_SECONDS, JET_SECONDS, PROFILES, RATE, SECONDS, SHORT_SECONDS
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMESPACE = 'create_kombinat'
@@ -108,6 +108,12 @@ def definitions(profiles, required):
             assert profile in profiles, (event, 'Unrecognised machine loop', profile)
             matched.add(profile)
             machine_files.append(name)
+        # Electrolysis uses vanilla bubble columns in place of the generated loop.
+        if event == 'machine.electrolysis' and not machine_files:
+            names = [sound['name'] for sound in references]
+            assert names == [f'minecraft:block/bubble_column/upwards_ambient{i}' for i in range(1, 6)], names
+            matched.add('electrolysis')
+            machine_files = names
         if not machine_files:
             continue
         subtitle = spec.get('subtitle')
@@ -136,7 +142,7 @@ def main():
     failures = []
     for name, path in sorted(files.items()):
         try:
-            seconds = COMPRESSOR_SECONDS if name == 'compressor' else SHORT_SECONDS if len(PROFILES[name]) == 6 else SECONDS
+            seconds = JET_SECONDS[name] if name in JET_SECONDS else COMPRESSOR_SECONDS if name == 'compressor' else SHORT_SECONDS if len(PROFILES[name]) == 6 else SECONDS
             metrics = signal_metrics(decode(lib, path, seconds)) | {'bytes': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
             report['loops'][name] = metrics
             failures.extend(name + ': ' + check for check, passed in metrics['checks'].items() if not passed)

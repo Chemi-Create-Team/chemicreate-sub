@@ -30,8 +30,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -104,7 +102,7 @@ public class GasHolderBlockEntity extends FluidTankBlockEntity implements IContr
     public void purge() {
         if (!live() || level.isClientSide) return;
         var out=gas().drain(gas().getFluidAmount(),IFluidHandler.FluidAction.EXECUTE);
-        if (!out.isEmpty()) {ToxicGas.release(level,worldPosition,out);level.playSound(null,worldPosition,SoundEvents.FIRE_EXTINGUISH,SoundSource.BLOCKS,.8f,.7f);}
+        if (!out.isEmpty()) {ToxicGas.release(level,worldPosition,out);net.createkombinat.registry.PlantWarnings.vent((ServerLevel)level,worldPosition,out);}
         failed=false;reason="";pending=true;dirty=true;sendDataImmediately();
     }
     public void breakHolder() { var owner=getControllerBE();if (owner!=null) owner.fail("removed"); }

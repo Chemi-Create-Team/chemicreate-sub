@@ -63,7 +63,7 @@ public class BoilerSafetyValveBlockEntity extends SmartBlockEntity implements IH
         if (level.getGameTime() - lastBurst >= 8) {
             lastBurst = level.getGameTime();
             server.blockEvent(worldPosition, getBlockState().getBlock(), 1, 0);
-            net.createkombinat.registry.PlantWarnings.discharge(server, worldPosition, true);
+            net.createkombinat.registry.PlantWarnings.relief(server, worldPosition);
             var at = Vec3.atCenterOf(worldPosition).relative(face, .75);
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
                 at.x, at.y, at.z, 10, .08, .08, .08, .06);

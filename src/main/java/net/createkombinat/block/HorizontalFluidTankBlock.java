@@ -57,7 +57,7 @@ public class HorizontalFluidTankBlock extends FluidTankBlock {
     @Override public void onRemove(BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, BlockState next, boolean moving) {
         if (!state.is(next.getBlock()) && level instanceof net.minecraft.server.level.ServerLevel server && level.getBlockEntity(pos) instanceof net.createkombinat.block.entity.HorizontalTankBlockEntity tank && !tank.steam().isEmpty()) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5, 12, .2, .3, .2, .03);
-            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, .6f, .8f);
+            net.createkombinat.registry.PlantWarnings.steam(server, pos, .6f);
         }
         super.onRemove(state, level, pos, next, moving);
     }

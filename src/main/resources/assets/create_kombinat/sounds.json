@@ -13,11 +13,24 @@
   },
   "machine.vent": {
     "subtitle": "subtitles.create_kombinat.machine.vent",
-    "sounds": [{ "name": "minecraft:random/fizz", "attenuation_distance": 24 }]
+    "sounds": [
+      { "name": "create_kombinat:machine/vent_1", "attenuation_distance": 24 },
+      { "name": "create_kombinat:machine/vent_2", "attenuation_distance": 24 }
+    ]
+  },
+  "machine.steam_vent": {
+    "subtitle": "subtitles.create_kombinat.machine.steam_vent",
+    "sounds": [
+      { "name": "create_kombinat:machine/steam_vent_1", "attenuation_distance": 16 },
+      { "name": "create_kombinat:machine/steam_vent_2", "attenuation_distance": 16 }
+    ]
   },
   "machine.relief": {
     "subtitle": "subtitles.create_kombinat.machine.relief",
-    "sounds": [{ "name": "minecraft:random/fizz", "attenuation_distance": 40 }]
+    "sounds": [
+      { "name": "create_kombinat:machine/relief_1", "attenuation_distance": 40 },
+      { "name": "create_kombinat:machine/relief_2", "attenuation_distance": 40 }
+    ]
   },
   "machine.burst": {
     "subtitle": "subtitles.create_kombinat.machine.burst",

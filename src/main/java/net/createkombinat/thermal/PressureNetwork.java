@@ -52,7 +52,7 @@ public final class PressureNetwork {
     /** Posts {@link NetworkOverpressureEvent} for a vessel above its design pressure; true when a listener cancelled it, meaning the pressure is being relieved. */
     public static boolean relieved(Level level,BlockPos pos,IPressureFluidNode node) {
         boolean relieved = NeoForge.EVENT_BUS.post(new NetworkOverpressureEvent(level,pos,node)).isCanceled();
-        if (relieved && level instanceof ServerLevel server) net.createkombinat.registry.PlantWarnings.discharge(server,pos,true);
+        if (relieved && level instanceof ServerLevel server) net.createkombinat.registry.PlantWarnings.relief(server,pos);
         return relieved;
     }
 

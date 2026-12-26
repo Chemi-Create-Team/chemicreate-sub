@@ -8,6 +8,7 @@ TEXTS = {
     'strain': ('Metal creaks', '金属がきしむ', '金属嘎吱作响'),
     'knock': ('Damaged equipment rattles', '傷んだ設備が異音を立てる', '受损设备发出异响'),
     'surge': ('Compressor pulsates', '圧縮機が脈動する', '压缩机脉动'),
+    'steam_vent': ('Steam escapes', '蒸気が噴き出す', '蒸汽喷出'),
     'vent': ('Gas escapes', 'ガスが噴き出す', '气体泄漏'),
     'relief': ('Pressure is relieved', '圧力が解放される', '压力释放'),
     'burst': ('Equipment ruptures', '設備が破裂する', '设备破裂'),
