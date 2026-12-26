@@ -10,7 +10,7 @@ def unit():
     scene.block(3, 1, 2, NS + 'stainless_steel_basin', axis='z',
                 **{side: str(side == 'up').lower() for side in p.DIRECTIONS})
     scene.block(3, 2, 2, NS + 'electrolysis_electrode_head', axis='z')
-    scene.block(0, 1, 2, NS + 'iron_tank', bottom='true', top='true', shape='window')
+    scene.block(0, 1, 2, NS + 'corrosion_resistant_tank', bottom='true', top='true', shape='window')
     scene.block(1, 1, 2, NS + 'stainless_steel_pump', facing='east', waterlogged='false')
     scene.block(2, 1, 2, NS + 'stainless_steel_straight_pipe', axis='x', waterlogged='false',
                 **{side: str(side in ('west', 'east')).lower() for side in p.DIRECTIONS})

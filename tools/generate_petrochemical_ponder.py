@@ -138,7 +138,7 @@ class Structure:
     def tank(self, x, y, z):
         if y > 1:
             self.block(x, y-1, z, 'minecraft:smooth_stone')
-        self.block(x, y, z, NS + 'iron_tank', bottom='true', top='true', shape='window')
+        self.block(x, y, z, NS + 'corrosion_resistant_tank', bottom='true', top='true', shape='window')
 
     def save(self, name):
         palette = []

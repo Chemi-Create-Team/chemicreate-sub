@@ -14,7 +14,7 @@ s = Structure(7, 2)
 s.block(2, 1, 3, NS + 'lead_acid_battery', facing='north', double='false', second_reversed='false', mount='up', flip='false')
 s.block(3, 1, 3, NS + 'stainless_steel_pipe', **{side: str(side in ('east', 'west')).lower() for side in DIRECTIONS}, waterlogged='false')
 s.block(4, 1, 3, NS + 'stainless_steel_pump', facing='west', waterlogged='false')
-s.block(5, 1, 3, NS + 'iron_tank', bottom='true', top='true', shape='window')
+s.block(5, 1, 3, NS + 'corrosion_resistant_tank', bottom='true', top='true', shape='window')
 s.block(4, 1, 2, 'create:creative_motor', facing='south')
 s.save(ID)
 (A / f'ponder/plant/{ID}.nbt').write_bytes((OUT / f'{ID}.nbt').read_bytes())
@@ -29,9 +29,9 @@ TEXTS = {
     'step_3': ('Right-click the exposed top of the same support with a second battery. The click position sets its side and polarity.',
         '2台目を持ち、同じ台座の上面が見えている部分を右クリックします。クリック位置で2台目の配置と極性が決まります。',
         '手持第二个蓄电池，右击同一底座露出的顶面。点击位置决定第二个蓄电池的位置和极性。'),
-    'step_4': ('Pump dilute sulfuric acid from the iron tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.',
-        '鉄のタンクからステンレス製のポンプと配管で希硫酸を送ります。1台に500 mB、2台で合計1,000 mB必要です。',
-        '用不锈钢泵和管道从铁罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。'),
+    'step_4': ('Pump dilute sulfuric acid from the corrosion-resistant tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.',
+        '耐食タンクからステンレス製のポンプと配管で希硫酸を送ります。1台に500 mB、2台で合計1,000 mB必要です。',
+        '用不锈钢泵和管道从耐腐蚀储罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。'),
     'step_5': ('Use two 250 mB bottles of dilute sulfuric acid on one empty battery or a full bucket on two. An iron spout can fill a freshly crafted battery before placement.', '手で注ぐ場合は空の1台に希硫酸の瓶を2本、空の2台にはバケツ1杯を使います。クラフト直後なら鉄の注液器でも充填できます。', '一个空电池可用两瓶稀硫酸，两个空电池可用一整桶。刚合成的电池还可用铁制注液器注液。'),
     'step_6': ('For series wiring, connect the black post of one battery to the red post of the other with a CEE wire. Use the remaining posts for the circuit.',
         '直列接続では、片方の黒い端子ともう片方の赤い端子をCEEの電線でつなぎます。残る2本を外部回路につなぎます。',

@@ -102,7 +102,7 @@ public class CECreativeModeTabs {
     /** Equipment groups in display order. */
     private static final List<List<String>> EQUIPMENT_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
         List.of("corrosion_resistant_pipe", "corrosion_resistant_straight_pipe", "glass_pipe", "stainless_steel_pump", "narrow_pipe", "glass_narrow_pipe", "narrow_pump", "glass_narrow_pump", "glass_pump", "pressure_reducing_valve", "smart_control_pipe"),
-        List.of("iron_tank", "corrosion_resistant_tank", "tank_casing", "gas_holder", "cryogenic_tank"),
+        List.of("corrosion_resistant_tank", "tank_casing", "gas_holder", "cryogenic_tank"),
         List.of("iron_spout", "iron_item_drain", "agricultural_sprayer"),
         List.of("reciprocating_compressor", "centrifugal_compressor", "large_flywheel"),
         List.of("stainless_boiler", "boiler_safety_valve", "flare_tip", "fluid_heat_exchanger", "closed_cooling_tower_layer", "open_cooling_tower_layer", "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),

@@ -93,10 +93,8 @@ public final class CETransport {
     public static final Supplier<BlockEntityType<net.createkombinat.block.entity.ReactionTowerBlockEntity>> REACTION_TOWER_ENTITY=TYPES.register("reaction_tower",()->
         BlockEntityType.Builder.of(net.createkombinat.block.entity.ReactionTowerBlockEntity::new,REACTION_TOWER.get()).build(null));
     // Any liquid or gas: the vacuum-jacketed cryogenic tank keeps its contents' temperature.
-    public static final DeferredBlock<PlantFluidTankBlock> IRON_TANK=tank("iron_tank",()->CETransport.IRON_TANK_ENTITY.get(),stack->true);
-    public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> IRON_TANK_ENTITY=tankEntity("iron_tank",IRON_TANK);
-    public static final DeferredBlock<PlantFluidTankBlock> RESISTANT_TANK=tank("corrosion_resistant_tank",()->CETransport.RESISTANT_TANK_ENTITY.get(),stack->true);
-    public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> RESISTANT_TANK_ENTITY=tankEntity("corrosion_resistant_tank",RESISTANT_TANK);
+    public static final DeferredBlock<PlantFluidTankBlock> IRON_TANK=tank("corrosion_resistant_tank",()->CETransport.IRON_TANK_ENTITY.get(),stack->true);
+    public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> IRON_TANK_ENTITY=tankEntity("corrosion_resistant_tank",IRON_TANK);
     /** A cryogenic tank of section span x span, the octagonal vessel centred on one row of blocks. */
     private static DeferredBlock<net.createkombinat.block.SizedCryogenicTankBlock> cryogenic(String name,int span,Supplier<? extends BlockEntityType<? extends com.simibubi.create.content.fluids.tank.FluidTankBlockEntity>> type) {
         var block=BLOCKS.registerBlock(name,p->new net.createkombinat.block.SizedCryogenicTankBlock(p,span,type),BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK));

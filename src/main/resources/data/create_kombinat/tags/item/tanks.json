@@ -2,6 +2,6 @@
   "values": [
     "create:fluid_tank",
     "create_kombinat:cryogenic_tank",
-    "create_kombinat:iron_tank"
+    "create_kombinat:corrosion_resistant_tank"
   ]
 }

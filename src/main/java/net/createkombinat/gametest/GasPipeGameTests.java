@@ -30,7 +30,7 @@ public final class GasPipeGameTests {
         ((net.createkombinat.thermal.GradeFluidTank)tank.getTankInventory()).setCapacity((int)Math.floor(cubicMetres/net.createkombinat.api.fluid.ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET));
         return gas;
     }
-    /** Hydrogen at 20 bar, the iron tank's rating and the pipes' high-pressure threshold. */
+    /** Hydrogen at 20 bar, the corrosion-resistant tank's rating and the pipes' high-pressure threshold. */
     private static FluidStack highPressure(int mb){return highPressure(mb,20e5);}
     private static FluidStack highPressure(int mb,double pascal){return FluidState.with(new FluidStack(CEFluids.HYDROGEN_GAS.get(),mb),293.15,pascal);}
     private static CreativeMotorBlockEntity pump(GameTestHelper h,BlockPos at){

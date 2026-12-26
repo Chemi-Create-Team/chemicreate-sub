@@ -66,7 +66,7 @@
       "open_cooling_tower_layer",
       "cooling_fan",
       "shrouded_cooling_fan",
-      "iron_tank",
+      "corrosion_resistant_tank",
       "corrosion_resistant_pipe"
     ],
     "steps": [
@@ -140,7 +140,7 @@
       "open_cooling_tower_layer",
       "cooling_fan",
       "shrouded_cooling_fan",
-      "iron_tank",
+      "corrosion_resistant_tank",
       "corrosion_resistant_pipe"
     ],
     "steps": [
@@ -189,7 +189,7 @@
       "open_cooling_tower_layer",
       "cooling_fan",
       "shrouded_cooling_fan",
-      "iron_tank",
+      "corrosion_resistant_tank",
       "corrosion_resistant_pipe"
     ],
     "steps": [
@@ -2284,7 +2284,7 @@
           3
         ],
         "key": "step_1",
-        "item": "create_kombinat:iron_tank",
+        "item": "create_kombinat:corrosion_resistant_tank",
         "reveal": [
           2,
           1,
@@ -2435,7 +2435,7 @@
     "height": 4,
     "components": [
       "cryogenic_tank",
-      "iron_tank",
+      "corrosion_resistant_tank",
       "gas_holder"
     ],
     "steps": [

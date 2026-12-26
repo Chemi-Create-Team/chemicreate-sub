@@ -28,7 +28,6 @@ public class PlantFluidTankBlockEntity extends FluidTankBlockEntity {
 
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        register(event,CETransport.RESISTANT_TANK_ENTITY.get());
         register(event,CETransport.IRON_TANK_ENTITY.get());AmmoniaSeparatorBlockEntity.register(event);ReactionTowerBlockEntity.register(event);StirredTankBlockEntity.register(event);
     }
     private static void register(RegisterCapabilitiesEvent event,BlockEntityType<PlantFluidTankBlockEntity> type) {

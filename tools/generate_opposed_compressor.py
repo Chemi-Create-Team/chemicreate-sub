@@ -112,7 +112,7 @@ def textures():
             used.update(colors)
         image.save(TEXTURES / (name + '.png'))
         print(f'{name}.png: {size[0]}x{size[1]}, {len(colors)} colors')
-    print(f'Iron tank opaque casing palette: {len(iron_palette)} colors; used: {len(used)}')
+    print(f'Corrosion-resistant tank opaque casing palette: {len(iron_palette)} colors; used: {len(used)}')
 
 
 def box(start, end, material, **overrides):

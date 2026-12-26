@@ -57,7 +57,7 @@ public final class TankGradeGameTests {
         for(var block:List.of(AllBlocks.FLUID_TANK.get(),CETransport.IRON_TANK.get(),CETransport.CRYOGENIC_TANK.get())) {
             var be=tank(h,block);var inventory=be.getTankInventory();
             var acid=new FluidStack(CEFluids.NITRIC_ACID.get(),1000);var hot=FluidState.with(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(1000),1073.15,1e5);
-            h.assertTrue(TankGrade.of(be).accepts(acid)==(block==CETransport.IRON_TANK.get()) && inventory.fill(acid,EXECUTE)==1000,"Only the iron tank resists the acid among these tanks: "+block);
+            h.assertTrue(TankGrade.of(be).accepts(acid)==(block==CETransport.IRON_TANK.get()) && inventory.fill(acid,EXECUTE)==1000,"Only the corrosion-resistant tank resists the acid among these tanks: "+block);
             inventory.setFluid(FluidStack.EMPTY);
             h.assertTrue(!TankGrade.of(be).accepts(hot) && inventory.fill(hot,EXECUTE)==1000,"A tank still takes a very hot gas, which wears it: "+block);
             inventory.setFluid(FluidStack.EMPTY);

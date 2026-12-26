@@ -1445,9 +1445,9 @@
     "zh_cn": "耐压罐储存最高高温、高压的液体，拒绝气体和腐蚀性流体。"
   },
   "guide.tank_materials.step_5": {
-    "en_us": "Create and iron tanks accept gases up to 2 bar. Check temperature and corrosion limits too.",
-    "ja_jp": "Createのタンクと鉄のタンクには2 barまでの気体を入れられます。温度と耐食性も確認しましょう。",
-    "zh_cn": "机械动力的储罐和铁储罐可储存不超过 2 bar 的气体。请同时检查温度和耐腐蚀性。"
+    "en_us": "Create and corrosion-resistant tanks accept gases up to 2 bar. Check temperature and corrosion limits too.",
+    "ja_jp": "Createのタンクと耐食タンクには2 barまでの気体を入れられます。温度と耐食性も確認しましょう。",
+    "zh_cn": "机械动力的储罐和耐腐蚀储罐可储存不超过 2 bar 的气体。请同时检查温度和耐腐蚀性。"
   },
   "guide.tank_materials.step_6": {
     "en_us": "The gas holder takes gas at about 1.02 bar: about its own volume at ambient, less when the gas is hot.",
@@ -3390,9 +3390,9 @@
     "zh_cn": "请使用专用搅拌槽来搅拌原料。"
   },
   "vessel_internals.install": {
-    "ja_jp": "ケース入りファンの周囲に鉄のタンクを8個置くと密閉型、上段中央を空けると開放型です。どちらも撹拌翼を内蔵しています。",
-    "en_us": "Surround an encased fan with eight iron tanks for a covered tank. Leave the top middle slot empty for an open tank. Both include impellers.",
-    "zh_cn": "用八个铁储罐围住鼓风机可制作密闭式搅拌槽。上排中间留空则为开放式。两种都自带叶轮。"
+    "ja_jp": "ケース入りファンの周囲に耐食タンクを8個置くと密閉型、上段中央を空けると開放型です。どちらも撹拌翼を内蔵しています。",
+    "en_us": "Surround an encased fan with eight corrosion-resistant tanks for a covered tank. Leave the top middle slot empty for an open tank. Both include impellers.",
+    "zh_cn": "用八个耐腐蚀储罐围住鼓风机可制作密闭式搅拌槽。上排中间留空则为开放式。两种都自带叶轮。"
   },
   "vessel_basin.impeller": {
     "ja_jp": "2段以上の槽の天面中央に回転を伝えます。開放型は支えの隙間から原料を入れられます。",
@@ -4100,9 +4100,9 @@
     "zh_cn": "手持第二个蓄电池，右击同一底座露出的顶面。点击位置决定第二个蓄电池的位置和极性。"
   },
   "guide.battery_bank.step_4": {
-    "en_us": "Pump dilute sulfuric acid from the iron tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.",
-    "ja_jp": "鉄のタンクからステンレス製のポンプと配管で希硫酸を送ります。1台に500 mB、2台で合計1,000 mB必要です。",
-    "zh_cn": "用不锈钢泵和管道从铁罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。"
+    "en_us": "Pump dilute sulfuric acid from the corrosion-resistant tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.",
+    "ja_jp": "耐食タンクからステンレス製のポンプと配管で希硫酸を送ります。1台に500 mB、2台で合計1,000 mB必要です。",
+    "zh_cn": "用不锈钢泵和管道从耐腐蚀储罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。"
   },
   "guide.battery_bank.step_5": {
     "en_us": "Use two 250 mB bottles of dilute sulfuric acid on one empty battery or a full bucket on two. An iron spout can fill a freshly crafted battery before placement.",
@@ -4491,13 +4491,13 @@
   },
   "guide.iron_handling.step_5": {
     "ja_jp": "酸などで銅製の機器は腐食します。鉄製は鉄タンクと同じ耐食性です。",
-    "en_us": "Acids can corrode copper equipment. Iron versions have the corrosion resistance of an iron tank.",
-    "zh_cn": "酸等流体会腐蚀铜制设备。铁制设备的耐腐蚀性与铁罐相同。"
+    "en_us": "Acids can corrode copper equipment. Iron versions have the corrosion resistance of an corrosion-resistant tank.",
+    "zh_cn": "酸等流体会腐蚀铜制设备。铁制设备的耐腐蚀性与耐腐蚀储罐相同。"
   },
   "guide.tank_materials.step_8": {
-    "ja_jp": "鉄のタンクは銅製と同じ温度・圧力定格で、ステンレス製と同じ耐食性です。隣に並べて大きくできます。",
-    "en_us": "Iron tanks share copper temperature and pressure limits and stainless corrosion resistance. Place them together to expand capacity.",
-    "zh_cn": "铁罐的温度和压力额定值与铜罐相同，耐腐蚀性与不锈钢罐相同。相邻放置可扩容。"
+    "ja_jp": "耐食タンクは銅製と同じ温度・圧力定格で、ステンレス製と同じ耐食性です。隣に並べて大きくできます。",
+    "en_us": "Corrosion-resistant tanks share copper temperature and pressure limits and stainless corrosion resistance. Place them together to expand capacity.",
+    "zh_cn": "耐腐蚀储罐的温度和压力额定值与铜罐相同，耐腐蚀性与不锈钢罐相同。相邻放置可扩容。"
   },
   "guide.manufacturing_lead.title": {
     "en_us": "From raw lead to lead ingots",

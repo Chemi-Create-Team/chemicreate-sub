@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "create_kombinat:iron_tank"
+      "item": "create_kombinat:corrosion_resistant_tank"
     }
   ],
   "result": {

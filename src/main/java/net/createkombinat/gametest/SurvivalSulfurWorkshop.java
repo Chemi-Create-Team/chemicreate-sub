@@ -98,7 +98,7 @@ final class SurvivalSulfurWorkshop {
             wet.pressTick();
             works.release(pressGate, AllItems.IRON_SHEET.get());
             if (sulfurChest == null) return false;
-            // Three two-layer closed vessels use 48 iron tanks and six fans.
+            // Three two-layer closed vessels use 48 corrosion-resistant tanks and six fans.
             int smelted = chestCount(ironChest, Items.IRON_INGOT);
             if (smelted < 5 || chestCount(ironSheets, AllItems.IRON_SHEET.get()) < 121
                     || chestCount(plateChest, CEItems.STAINLESS_STEEL_SHEET.get()) < 96

@@ -106,7 +106,6 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEForcedDraftCooler.ENTITY.get(), net.createkombinat.client.ForcedDraftCoolerRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.PIPE.get(), ctx -> new net.createkombinat.client.GlassPipeRenderer());
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(), com.simibubi.create.content.fluids.pipes.TransparentStraightPipeRenderer::new);
-        event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.RESISTANT_TANK_ENTITY.get(), com.simibubi.create.content.fluids.tank.FluidTankRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.IRON_TANK_ENTITY.get(), com.simibubi.create.content.fluids.tank.FluidTankRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.STAINLESS_BOILER_ENTITY.get(), net.createkombinat.client.HorizontalTankRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.STIRRED_TANK_ENTITY.get(), net.createkombinat.client.StirredTankRenderer::new);

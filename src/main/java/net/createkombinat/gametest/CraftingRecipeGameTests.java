@@ -99,7 +99,7 @@ public class CraftingRecipeGameTests {
         }
         for (String name : List.of("stirred_tank", "large_absorption_tower"))
             h.assertTrue(BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(name)), "The current vessel, internal, tower or heat exchanger remains registered: " + name);
-        h.assertTrue(manager.byKey(CreateKombinat.location("iron_tank")).isPresent() && manager.byKey(CreateKombinat.location("stirred_tank")).isPresent()
+        h.assertTrue(manager.byKey(CreateKombinat.location("corrosion_resistant_tank")).isPresent() && manager.byKey(CreateKombinat.location("stirred_tank")).isPresent()
             && manager.byKey(CreateKombinat.location("stirred_tank_from_stainless_tank")).isEmpty(), "Iron and stirred tanks have their own recipes");
         h.succeed();
     }
@@ -113,10 +113,10 @@ public class CraftingRecipeGameTests {
         }
         var steel = item("stainless_steel_sheet").getDefaultInstance();
         var iron = AllItems.IRON_SHEET.asStack();
-        var tank = item("iron_tank").getDefaultInstance();
+        var tank = item("corrosion_resistant_tank").getDefaultInstance();
         var fan = AllBlocks.ENCASED_FAN.asStack();
         var empty = ItemStack.EMPTY;
-        checkTankRecipe(h, "iron_tank", List.of(
+        checkTankRecipe(h, "corrosion_resistant_tank", List.of(
             empty, steel, empty,
             iron, Items.BARREL.getDefaultInstance(), iron,
             empty, steel, empty));
@@ -249,7 +249,7 @@ public class CraftingRecipeGameTests {
         // The tower comes from iron, glass and bars, so sulfuric acid, and with it the chromium and stainless steel of
         // later equipment, never waits for nitric acid.
         List<String> bootstrap = List.of(
-            "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_from_ferrochrome",
+            "large_absorption_tower", "corrosion_resistant_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_from_ferrochrome",
             "pressing/lead_plate", "pressure_reaction/iron_oxide_red", "mixing/cobalt", "mixing/zeolite", "mixing/ferrochrome",
             "pressure_reaction/sulfur_dioxide");
         var manager = h.getLevel().getRecipeManager();
