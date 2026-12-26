@@ -209,7 +209,7 @@ public class NarrowBE extends KineticBlockEntity {
 
     public ItemStack laneItem(int i, boolean contents) {
         if (!occupied(i)) return ItemStack.EMPTY;
-        ItemStack stack = new ItemStack(pump(i) ? (materials[i] == NarrowMaterial.GLASS ? NarrowRegistry.GLASS_PUMP : NarrowRegistry.PUMP).get() : materials[i].item.get());
+        ItemStack stack = new ItemStack(pump(i) ? NarrowRegistry.PUMP.get() : materials[i].item.get());
         if (contents && !tanks[i].isEmpty() && level != null) {
             CompoundTag tag = new CompoundTag();
             tag.put("NarrowFluid", tanks[i].getFluid().save(level.registryAccess()));
@@ -440,7 +440,6 @@ public class NarrowBE extends KineticBlockEntity {
             lane.putInt("Corner", corners[i]);
             lane.putInt("AutoStraight", autoStraight[i]);
             lane.putBoolean("Pump", pumps[i]);
-            if (materials[i] == NarrowMaterial.GLASS) lane.putBoolean("Glass", true);
             lane.putBoolean("Reversed", reversals[i]);
             lane.put("Tank", tanks[i].writeToNBT(lookup, new CompoundTag()));
             if (packet && level != null) {
@@ -464,8 +463,7 @@ public class NarrowBE extends KineticBlockEntity {
             masks[i] = lane.getInt("Mask") & 63;
             corners[i] = lane.getInt("Corner") & 7;
             pumps[i] = lane.getBoolean("Pump");
-            materials[i] = lane.getBoolean("Glass") ? NarrowMaterial.GLASS
-                : NarrowMaterial.STEEL;
+            materials[i] = NarrowMaterial.STEEL;
             int base = lane.contains("AutoStraight") ? lane.getInt("AutoStraight") : masks[i];
             autoStraight[i] = !pumps[i] && isStraight(base) ? base : 0;
             groups[i] = i;

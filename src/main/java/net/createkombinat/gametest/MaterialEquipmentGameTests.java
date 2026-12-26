@@ -30,10 +30,9 @@ public class MaterialEquipmentGameTests {
             "Pressure valves keep their acid-proof trim");
         var chlorine = FluidHazards.of(new net.neoforged.neoforge.fluids.FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(), 1000));
         var caustic = FluidHazards.named("caustic_soda_solution");
-        h.assertTrue(chlorine.gas() && chlorine.corrosion() == Corrosion.HALOGEN && PipeMaterial.STAINLESS.incompatibility(chlorine).equals("corrosion")
-            && PipeMaterial.GLASS.incompatibility(chlorine).equals("safe"),
-            "Chlorine gas pits stainless steel but passes glass");
-        h.assertTrue(caustic.corrosion() == Corrosion.BASE && PipeMaterial.GLASS.incompatibility(caustic).equals("corrosion")
+        h.assertTrue(chlorine.gas() && chlorine.corrosion() == Corrosion.HALOGEN && PipeMaterial.STAINLESS.incompatibility(chlorine).equals("safe"),
+            "Resistant pipes carry chlorine");
+        h.assertTrue(caustic.corrosion() == Corrosion.BASE
             && PipeMaterial.STAINLESS.incompatibility(caustic).equals("safe"), "Only stainless steel resists caustic soda");
         h.succeed();
     }

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/create_kombinat'
 NS = 'create_kombinat:'
 
-ROWS = {1: 'create:fluid_pipe', 3: NS + 'stainless_steel_pipe', 4: NS + 'stainless_steel_pipe', 5: NS + 'glass_pipe'}
+ROWS = {1: 'create:fluid_pipe', 3: NS + 'corrosion_resistant_pipe', 4: NS + 'corrosion_resistant_pipe', 5: NS + 'corrosion_resistant_pipe'}
 s = Structure(11, 3)
 for z, pipe in ROWS.items():
     for x in range(2, 9):
@@ -31,7 +31,7 @@ for y in (1, 2):
     for x, tank in ((1, 'create:fluid_tank'), (6, 'create:fluid_tank'), (8, NS + 'cryogenic_tank')):
         b.block(x, y, 4, tank, bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='plain' if tank == NS + 'gas_holder' else 'window')
 b.block(2, 1, 4, 'create:mechanical_pump', facing='east', waterlogged='false')
-for x in (3, 5): b.block(x, 1, 4, NS + 'stainless_steel_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
+for x in (3, 5): b.block(x, 1, 4, NS + 'corrosion_resistant_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
 b.block(4, 1, 4, 'create:fluid_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
 b.save('pressure_basics')
 (A / 'ponder/plant/pressure_basics.nbt').write_bytes((OUT / 'pressure_basics.nbt').read_bytes())
@@ -40,9 +40,9 @@ b.save('pressure_basics')
 TEXTS = {
     'title': ('Choosing a pipe for the fluid', '流体に合う配管を選ぶ', '根据流体选择管道'),
     'step_1': ('Copper pipe: ambient to hot, atmospheric, no corrosive fluids.', '銅管：常温〜高温・常圧。腐食性の流体は不可。', '铜管：常温至高温、常压，不可用于腐蚀性流体。'),
-    'step_3': ('Stainless steel pipe: cryogenic to very hot, high pressure, acids and alkalis.', 'ステンレスパイプ：極低温〜超高温・高圧、酸と塩基。', '不锈钢管：极低温至超高温、高压，耐酸和碱。'),
-    'step_4': ('Use stainless steel for alkalis. Keep chlorine out of this line.', 'アルカリにはステンレス管を使い、塩素は別の配管に通します。', '碱液使用不锈钢管，氯气另走管道。'),
-    'step_5': ('Pale blue glass pipes show the flow inside. They resist chlorine and hydrochloric acid but break down in alkalis.', '淡い水色のガラス管は中の流れが見えます。塩素や塩酸に耐え、アルカリで壊れます。', '浅蓝色玻璃管可见内部流动，耐氯气和盐酸，遇碱会破裂。'),
+    'step_3': ('Corrosion-resistant pipes handle high pressures and a wide temperature range.', '耐食パイプは極低温から超高温・高圧まで対応します。', '耐腐蚀管道适用于低温、高温及高压。'),
+    'step_4': ('Use corrosion-resistant pipes for acids and alkalis.', '酸やアルカリの輸送には耐食パイプを使います。', '使用耐腐蚀管道输送酸和碱。'),
+    'step_5': ('Both standard and narrow corrosion-resistant pipes carry chlorine and hydrochloric acid.', '塩素や塩酸は耐食パイプでも細管でも運べます。', '耐腐蚀管道和细管都可以输送氯气和盐酸。'),
     'step_6': ('Ratings apply to liquids and gases alike.', '対応範囲は液体にも気体にも適用されます。', '额定范围同样适用于气体。'),
 }
 STEPS = [([5, 1, z], {'key': f'step_{z}'}) for z in (1, 3, 4, 5)] + [([5, 1, 3], {'key': 'step_6'})]
@@ -104,12 +104,12 @@ raw = path.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else 
 data = json.loads(raw)
 entries = [
     {'id': 'pipe_materials', 'size': 11, 'height': 3,
-     'components': ['stainless_steel_pipe', 'glass_pipe'],
+     'components': ['corrosion_resistant_pipe'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(STEPS)]},
     {'id': 'tank_materials', 'size': 11, 'height': 4, 'components': ['cryogenic_tank', 'gas_holder'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(TANK_STEPS)]},
     {'id': 'pressure_basics', 'size': 10, 'height': 4,
-     'components': ['stainless_steel_pipe', 'cryogenic_tank', 'gas_holder'],
+     'components': ['corrosion_resistant_pipe', 'cryogenic_tank', 'gas_holder'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(BASICS_STEPS)]},
 ]
 for entry in entries:

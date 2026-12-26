@@ -35,7 +35,7 @@ public final class TransportQualityGameTests {
         for (var m:PipeMaterial.values()) for (var f:new Fluid[]{Fluids.WATER,Fluids.LAVA,CEPetroFluids.CRUDE_OIL.get(),CEPetroFluids.GASOLINE.get()})
             h.assertTrue(m.carries(new FluidStack(f,1000)),"Unclassified liquids have no invented hazard: "+m+" / "+f);
         var acid=FluidHazards.of(new FluidStack(CEFluids.NITRIC_ACID.get(),1000));
-        h.assertTrue(PipeMaterial.COPPER.incompatibility(acid).equals("corrosion") && PipeMaterial.GLASS.incompatibility(acid).equals("safe"),"Cool nitric acid requires a corrosion-resistant material");
+        h.assertTrue(PipeMaterial.COPPER.incompatibility(acid).equals("corrosion") && PipeMaterial.STAINLESS.incompatibility(acid).equals("safe"),"Cool nitric acid requires a corrosion-resistant material");
         h.assertTrue(PipeMaterial.COPPER.incompatibility(FluidHazards.named("pressurised_water")).equals("pressure"),"Liquid pressure still matters for copper");
         // Gases obey the same temperature, pressure and corrosion ratings as liquids.
         h.assertTrue(PipeMaterial.COPPER.carries(FluidForm.STEAM.stack(1000)),"Ordinary steam fits copper's hot, atmospheric rating");
@@ -61,7 +61,7 @@ public final class TransportQualityGameTests {
     public static void itemsListOnlyTheResistedCorrosionAndGogglesShowOnlyTheScale(GameTestHelper h) {
         var pipe=new java.util.ArrayList<net.minecraft.network.chat.Component>();
         PipeMaterial.STAINLESS.tooltip(pipe,true);
-        h.assertTrue(pipe.size()==2 && resisted(pipe.getLast()).equals(java.util.List.of("acid","base")),"Stainless steel lists acids and alkalis only: "+pipe);
+        h.assertTrue(pipe.size()==2 && resisted(pipe.getLast()).equals(java.util.List.of("acid","halogen","base")),"Stainless steel lists all corrosive families: "+pipe);
         var tank=new java.util.ArrayList<net.minecraft.network.chat.Component>();
         var stainless=net.createkombinat.thermal.TankGrade.STAINLESS;
         stainless.tooltip(tank,true);
@@ -78,8 +78,7 @@ public final class TransportQualityGameTests {
         net.createkombinat.thermal.TankGrade.of(AllBlocks.FLUID_TANK.get()).describe(goggles,chlorine,false);
         h.assertTrue(goggles.size()==5 && goggles.stream().filter(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents key && key.getKey().endsWith(".rating")).count()==1 && goggles.stream().noneMatch(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents key && key.getKey().endsWith(".resistance")),
             "Goggles show the scales, the fluid's state against each and the tank kind, never the resistance");
-        h.assertTrue(PipeMaterial.STAINLESS.attacking(chlorine)==FluidHazards.Corrosion.HALOGEN && PipeMaterial.GLASS.attacking(chlorine)==FluidHazards.Corrosion.NONE,
-            "Chlorine attacks stainless steel as a halogen and spares glass");
+        h.assertTrue(PipeMaterial.STAINLESS.attacking(chlorine)==FluidHazards.Corrosion.NONE, "Chlorine is compatible");
         h.succeed();
     }
     private static java.util.List<String> resisted(net.minecraft.network.chat.Component line) {
@@ -99,7 +98,7 @@ public final class TransportQualityGameTests {
         h.succeed();
     }
     @GameTest(template="test_petrochemical",timeoutTicks=300)
-    public static void chlorineBurstsWornStainlessPipe(GameTestHelper h) {
+    public static void chlorineLeavesWornPipeIntact(GameTestHelper h) {
         h.setBlock(SOURCE,AllBlocks.FLUID_TANK.get());h.setBlock(TARGET,AllBlocks.FLUID_TANK.get());
         h.setBlock(PIPE,straight(CETransport.STAINLESS_PIPE.get().defaultBlockState()));
         h.setBlock(PUMP,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST));
@@ -114,8 +113,7 @@ public final class TransportQualityGameTests {
             h.assertTrue(wear.wear() == ContainmentWear.LIFETIME - 10, "Idle stainless pipe retains its damage");
             fluids(h,SOURCE).fill(new FluidStack(CEChlorAlkali.CHLORINE.get(),8000),IFluidHandler.FluidAction.EXECUTE);
         });
-        h.succeedWhen(() -> h.assertTrue(h.getBlockState(PIPE).isAir() && h.getBlockState(PUMP).is(AllBlocks.MECHANICAL_PUMP.get()),
-            "Only the worn pipe bursts when chlorine starts flowing"));
+        h.runAfterDelay(90, () -> { h.assertTrue(h.getBlockState(PIPE).is(CETransport.STAINLESS_PIPE.get()) && fluids(h,TARGET).getFluidInTank(0).getAmount()>0, "Worn pipe transports chlorine"); h.succeed(); });
     }
     @GameTest(template="test_petrochemical",timeoutTicks=300)
     public static void aPipeAndPumpCarryAFluidTheyAreNotRatedForAndWear(GameTestHelper h) {
@@ -174,11 +172,11 @@ public final class TransportQualityGameTests {
         });
     }
     @GameTest(template="test_petrochemical",timeoutTicks=250)
-    public static void glassPipeCarriesAcid(GameTestHelper h) {
-        var glass=PipeMaterial.GLASS;
-        h.assertTrue(glass.incompatibility(FluidHazards.named("iron_sulfate_solution")).equals("safe"),"glass carries sulfate liquors");
+    public static void resistantPipeCarriesAcid(GameTestHelper h) {
+        var resistant=PipeMaterial.STAINLESS;
+        h.assertTrue(resistant.incompatibility(FluidHazards.named("iron_sulfate_solution")).equals("safe"),"resistant carries sulfate liquors");
         h.assertTrue(PipeMaterial.STAINLESS.incompatibility(FluidHazards.named("pressurised_water")).equals("safe"),"Stainless carries high-pressure liquids");
-        transfer(h,straight(CETransport.GLASS_PIPE.get().defaultBlockState()),CESharedChemicals.SULFURIC_ACID.get(),false,false);
+        transfer(h,straight(CETransport.STAINLESS_PIPE.get().defaultBlockState()),CESharedChemicals.SULFURIC_ACID.get(),false,false);
     }
     @GameTest(template="test_petrochemical",timeoutTicks=250)
     public static void stainlessPipeCarriesLikeCreatesPipe(GameTestHelper h) {
@@ -242,8 +240,8 @@ public final class TransportQualityGameTests {
         transfer(h,straight(CETransport.STAINLESS_PIPE.get().defaultBlockState()),net.createkombinat.thermal.FluidForm.COMPRESSED_HYDROGEN,false,false);
     }
     @GameTest(template="test_petrochemical",timeoutTicks=250)
-    public static void glassPipeCarriesNitricAcidWithNoUnnecessaryDamage(GameTestHelper h) {
-        transfer(h,straight(CETransport.GLASS_PIPE.get().defaultBlockState()),CEFluids.NITRIC_ACID.get(),false,false);
+    public static void resistantPipeCarriesNitricAcidWithNoUnnecessaryDamage(GameTestHelper h) {
+        transfer(h,straight(CETransport.STAINLESS_PIPE.get().defaultBlockState()),CEFluids.NITRIC_ACID.get(),false,false);
     }
     private static BlockState straight(BlockState state) {
         for(var p:PipeBlock.PROPERTY_BY_DIRECTION.values())state=state.setValue(p,false);

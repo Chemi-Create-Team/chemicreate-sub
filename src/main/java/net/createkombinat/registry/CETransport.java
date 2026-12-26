@@ -7,10 +7,8 @@ import net.createkombinat.block.StainlessEncasedPipeBlock;
 import net.createkombinat.block.StainlessPipeBlock;
 import net.createkombinat.block.StainlessGlassPipeBlock;
 import net.createkombinat.block.StainlessStraightPipeBlock;
-import net.createkombinat.block.MaterialPipeBlock;
 import net.createkombinat.block.PlantFluidTankBlock;
 import net.createkombinat.block.entity.GasOnlyFluidHandler;
-import net.createkombinat.block.entity.MaterialPipeBlockEntity;
 import net.createkombinat.block.entity.PlantFluidTankBlockEntity;
 import net.createkombinat.transport.PipeMaterial;
 import net.minecraft.core.registries.Registries;
@@ -28,7 +26,6 @@ public final class CETransport {
     private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(CreateKombinat.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CreateKombinat.MOD_ID);
-    public static final DeferredBlock<MaterialPipeBlock> GLASS_PIPE=pipe("glass_pipe",PipeMaterial.GLASS,BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).noOcclusion());
     public static final DeferredBlock<com.simibubi.create.content.fluids.spout.SpoutBlock> IRON_SPOUT =
         BLOCKS.registerBlock("iron_spout", com.simibubi.create.content.fluids.spout.SpoutBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
@@ -41,12 +38,10 @@ public final class CETransport {
     }
     public static final java.util.List<DeferredBlock<net.createkombinat.block.MaterialPumpBlock>> MATERIAL_PUMPS=
         java.util.List.of(
-            pump("glass", PipeMaterial.GLASS), pump("stainless_steel", PipeMaterial.STAINLESS));
+            pump("stainless_steel", PipeMaterial.STAINLESS));
     public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pump.PumpBlockEntity>> MATERIAL_PUMP_ENTITY=TYPES.register("material_pump",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pump.PumpBlockEntity(CETransport.MATERIAL_PUMP_ENTITY.get(),pos,state),
             MATERIAL_PUMPS.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
-    public static final Supplier<BlockEntityType<MaterialPipeBlockEntity>> PIPE=TYPES.register("material_pipe",()->
-        BlockEntityType.Builder.of(MaterialPipeBlockEntity::new,GLASS_PIPE.get()).build(null));
     // Create's fluid pipe, encased pipe and glass pipe in stainless steel: Create's shapes and behaviour with their own material.
     public static final DeferredBlock<StainlessPipeBlock> STAINLESS_PIPE=BLOCKS.registerBlock("corrosion_resistant_pipe",StainlessPipeBlock::new,stainlessPipe().forceSolidOff());
     public static final DeferredBlock<StainlessEncasedPipeBlock> STAINLESS_ENCASED_PIPE=BLOCKS.registerBlock("corrosion_resistant_encased_pipe",StainlessEncasedPipeBlock::new,
@@ -119,13 +114,6 @@ public final class CETransport {
         BlockEntityType.Builder.of((pos,state)->new net.createkombinat.block.entity.StirredTankBlockEntity(CETransport.COVERED_STIRRED_TANK_ENTITY.get(),pos,state),COVERED_STIRRED_TANK.get()).build(null));
     /** Legacy storable gases and every process gas flagged in the transport table. */
     public static boolean gas(FluidStack stack) { return net.createkombinat.thermal.FluidState.gas(stack); }
-    private static DeferredBlock<MaterialPipeBlock> pipe(String id,PipeMaterial material) {
-        return pipe(id,material,BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
-    }
-    private static DeferredBlock<MaterialPipeBlock> pipe(String id,PipeMaterial material,BlockBehaviour.Properties properties) {
-        var block=BLOCKS.registerBlock(id,p->new MaterialPipeBlock(p,material),properties);
-        ITEMS.registerSimpleBlockItem(block);return block;
-    }
     private static DeferredBlock<net.createkombinat.block.MaterialPumpBlock> pump(String id,PipeMaterial material) {
         var block=BLOCKS.registerBlock(id+"_pump",properties->new net.createkombinat.block.MaterialPumpBlock(properties,material),
             BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
@@ -145,6 +133,13 @@ public final class CETransport {
         return TYPES.register(id,()->BlockEntityType.Builder.of(PlantFluidTankBlockEntity::new,block.get()).build(null));
     }
     public static void register(IEventBus bus) {
+        for (String kind : java.util.List.of("pipe", "pump")) {
+            var old = CreateKombinat.location("glass_" + kind);
+            var target = CreateKombinat.location(kind.equals("pipe") ? "corrosion_resistant_pipe" : "stainless_steel_pump");
+            BLOCKS.addAlias(old, target);
+            ITEMS.addAlias(old, target);
+        }
+        TYPES.addAlias(CreateKombinat.location("material_pipe"), CreateKombinat.location("corrosion_resistant_pipe"));
         BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);
         bus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent event) -> {
             event.modify(com.simibubi.create.AllBlockEntityTypes.SPOUT.get(), IRON_SPOUT.get());

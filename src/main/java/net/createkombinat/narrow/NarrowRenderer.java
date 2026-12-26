@@ -23,13 +23,12 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
             this(part(prefix+"core"),part(prefix+"collar"),part(prefix+"arm"),part(prefix+"flange"),part(prefix+"link"));
         }
     }
-    private static final Parts STEEL = new Parts(""), GLASS = new Parts("glass_");
-    private static final PartialModel PUMP = part("pump"), GLASS_PUMP = part("glass_pump");
+    private static final Parts STEEL = new Parts("");
+    private static final PartialModel PUMP = part("pump");
 
     private static Parts parts(NarrowBE be, int i) {
         return switch (be.material(i)) {
             case STEEL -> STEEL;
-            case GLASS -> GLASS;
         };
     }
 
@@ -112,7 +111,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
         NarrowBeltRenderer.render(be, ms, buffers, light, overlay);
         for (int i=0;i < NarrowBE.CELLS;i++) {
             if (!be.occupied(i)) continue;
-            var vc = buffers.getBuffer(be.material(i)==NarrowMaterial.GLASS ? RenderType.translucent() : RenderType.solid());
+            var vc = buffers.getBuffer(RenderType.solid());
             if (be.group(i)!=i) bridge(be,i,ms,vc,light);
             int c = be.corner(i);
             boolean pump = be.pump(i);
@@ -132,24 +131,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
                 if (span > 0) draw(be,ms,vc,light,joint ? parts(be,i).collar : parts(be,i).arm,d,start,span/4);
                 if (exposed) draw(be,ms,vc,light,parts(be,i).flange,d,length,1);
             }
-            draw(be,ms,vc,light,pump ? (parts(be,i) == GLASS ? GLASS_PUMP : PUMP) : parts(be,i).core,front,0,1);
-            if (be.material(i) == NarrowMaterial.GLASS) {
-                var fluid = be.tanks[i].isEmpty() ? be.flowing(i) : be.tanks[i].getFluid();
-                if (!fluid.isEmpty()) {
-                    for (var face : Direction.values()) {
-                        if (!NarrowFlow.open(be,i,face)) continue;
-                        ms.pushPose();
-                        // Create draws half a block per face. Full-length lanes can extend across the next cell.
-                        float span = be.length(i,face) / 8f;
-                        var axis = face.getAxis();
-                        ms.scale(axis == Direction.Axis.X ? span : .5f, axis == Direction.Axis.Y ? span : .5f,
-                            axis == Direction.Axis.Z ? span : .5f);
-                        ms.translate(-.5, -.5, -.5);
-                        com.simibubi.create.foundation.fluid.FluidRenderer.renderFluidStream(fluid, face, .25f, 1, false, buffers, ms, light);
-                        ms.popPose();
-                    }
-                }
-            }
+            draw(be,ms,vc,light,pump ? PUMP : parts(be,i).core,front,0,1);
             ms.popPose();
         }
     }

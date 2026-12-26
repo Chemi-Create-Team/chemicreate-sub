@@ -45,7 +45,6 @@ public final class StainlessPipeModels {
     /** Create's glass pipe layer, casing join and fluid visual, registered for the stainless variants as Create registers its own. */
     @SuppressWarnings("deprecation")
     public static void setup() {
-        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(CETransport.GLASS_PIPE.get(), RenderType.translucent());
         net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(CETransport.STAINLESS_GLASS_PIPE.get(), RenderType.cutoutMipped());
         CreateClient.CASING_CONNECTIVITY.make(CETransport.STAINLESS_ENCASED_PIPE.get(), AllSpriteShifts.COPPER_CASING,
             (state, face) -> !state.getValue(EncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(face)));
@@ -64,21 +63,10 @@ public final class StainlessPipeModels {
         Map<BakedQuad, BakedQuad> cache = new ConcurrentHashMap<>();
         var casing = new EncasedCTBehaviour(AllSpriteShifts.COPPER_CASING);
         wrap(event, CETransport.STAINLESS_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
-        wrapAlloy(event, sprites, CETransport.GLASS_PIPE.get(), "glass");
         wrap(event, CETransport.STAINLESS_GLASS_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
         wrap(event, CETransport.STAINLESS_STRAIGHT_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
         wrap(event, CETransport.STAINLESS_ENCASED_PIPE.get(),
             model -> new Retextured(PipeAttachmentModel.withAO(new CTModel(model, casing)), swap, particle, cache));
-    }
-
-    private static void wrapAlloy(ModelEvent.ModifyBakingResult event, Function<Material, TextureAtlasSprite> sprites, Block block, String suffix) {
-        Map<TextureAtlasSprite, TextureAtlasSprite> swap = new IdentityHashMap<>();
-        for (String name : List.of("pipes", "pipes_connected"))
-            swap.put(sprite(sprites, ResourceLocation.fromNamespaceAndPath("create", "block/" + name)),
-                sprite(sprites, CreateKombinat.location("block/transport/stainless_steel_" + name + "_" + suffix)));
-        var particle = sprite(sprites, CreateKombinat.location("block/transport/stainless_steel_pipes_" + suffix));
-        Map<BakedQuad, BakedQuad> cache = new ConcurrentHashMap<>();
-        wrap(event, block, model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
     }
 
     private static TextureAtlasSprite sprite(Function<Material, TextureAtlasSprite> sprites, ResourceLocation location) {

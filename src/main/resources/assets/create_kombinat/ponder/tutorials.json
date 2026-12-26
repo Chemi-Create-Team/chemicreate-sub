@@ -2351,8 +2351,7 @@
     "size": 11,
     "height": 3,
     "components": [
-      "corrosion_resistant_pipe",
-      "glass_pipe"
+      "corrosion_resistant_pipe"
     ],
     "steps": [
       {

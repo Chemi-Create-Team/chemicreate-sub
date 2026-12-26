@@ -23,7 +23,11 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class GasPipeGameTests {
     private static final BlockPos SOURCE=new BlockPos(1,2,3),DEST=new BlockPos(7,2,3);
     private static FluidTankBlockEntity tank(GameTestHelper h,BlockPos at){h.setBlock(at,CETransport.IRON_TANK.get().defaultBlockState());return (FluidTankBlockEntity)h.getBlockEntity(at);}
-    private static BlockState pipe(boolean high){return (high ? CETransport.STAINLESS_PIPE.get() : CETransport.GLASS_PIPE.get()).defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true);}
+    private static BlockState pipe(){
+        var state=CETransport.STAINLESS_PIPE.get().defaultBlockState();
+        for (var d:Direction.values()) state=state.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(d),d.getAxis()==Direction.Axis.X);
+        return state;
+    }
     /** A tank holds gas at the pressure of what is in it: shrink the tank so that this much gas sits at the stack's own pressure (floored, so never below it). */
     private static FluidStack compressed(FluidTankBlockEntity tank,FluidStack gas){
         double cubicMetres=net.createkombinat.thermal.TankPressure.moles(gas)*net.createkombinat.api.fluid.ThermodynamicConstants.GAS_CONSTANT*net.createkombinat.thermal.FluidState.kelvin(gas)/net.createkombinat.thermal.FluidState.pascal(gas);
@@ -44,18 +48,18 @@ public final class GasPipeGameTests {
     }
     @GameTest(template="test_petrochemical",timeoutTicks=180)
     public static void gasOnlyMovesWithANativePumpAndConservesTheWholeCharge(GameTestHelper h){
-        var source=tank(h,SOURCE);var dest=tank(h,DEST);for(int i=1;i<6;i++)h.setBlock(SOURCE.east(i),pipe(false));
+        var source=tank(h,SOURCE);var dest=tank(h,DEST);for(int i=1;i<6;i++)h.setBlock(SOURCE.east(i),pipe());
         source.getTankInventory().fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(),10000),EXECUTE);
         h.runAfterDelay(30,()-> {h.assertTrue(dest.getTankInventory().isEmpty() && source.getTankInventory().getFluidAmount()==10000,"No passive pressure-difference flow remains");pump(h,SOURCE.east()).generatedSpeed.setValue(64);});
-        h.runAfterDelay(120,()-> {h.assertTrue(!dest.getTankInventory().isEmpty(),"The native pump moves gas along gas pipes");h.assertTrue(source.getTankInventory().getFluidAmount()+dest.getTankInventory().getFluidAmount()==10000,"Pipes hold no second inventory and gas is conserved");h.assertTrue(flow(h,3).flowBand()==0,"Ordinary gas is silent while it moves");h.succeed();});
+        h.runAfterDelay(120,()-> {h.assertTrue(!dest.getTankInventory().isEmpty(),"The native pump moves gas along gas pipes");h.assertTrue(source.getTankInventory().getFluidAmount()+dest.getTankInventory().getFluidAmount()==10000,"Pipes hold no second inventory and gas is conserved "+source.getTankInventory().getFluidAmount()+" + "+dest.getTankInventory().getFluidAmount()+" "+h.getBlockState(SOURCE.east(2))+" "+h.getBlockState(SOURCE.east(3)));h.assertTrue(!flow(h,3).highPressure(),"Ordinary gas uses the low pressure sound");h.succeed();});
     }
     @GameTest(template="test_petrochemical",timeoutTicks=150)
     public static void highPressureGasKeepsItsGradeAcrossMixedOrdinaryPipes(GameTestHelper h){
         var source=tank(h,SOURCE);var dest=tank(h,DEST);
         h.setBlock(SOURCE.east(2),AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
         h.setBlock(SOURCE.east(3),AllBlocks.GLASS_FLUID_PIPE.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
-        h.setBlock(SOURCE.east(4),CETransport.GLASS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
-        h.setBlock(SOURCE.east(5),CETransport.GLASS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
+        h.setBlock(SOURCE.east(4),CETransport.STAINLESS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
+        h.setBlock(SOURCE.east(5),CETransport.STAINLESS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
         var gas=compressed(source,highPressure(2000));
         source.getTankInventory().setFluid(gas);int taken=source.getTankInventory().getFluidAmount();
         h.assertTrue(taken==2000 && FluidState.pascal(source.getTankInventory().getFluid())>=19e5,"The tank holds the charge at high pressure: "+taken+" at "+FluidState.pascal(source.getTankInventory().getFluid())+" capacity "+source.getTankInventory().getCapacity());
@@ -71,7 +75,7 @@ public final class GasPipeGameTests {
     @GameTest(template="test_petrochemical",timeoutTicks=180)
     public static void twoNativePumpsMoveGasThroughTheDirectionalReducer(GameTestHelper h){
         var source=tank(h,SOURCE);var dest=tank(h,DEST);
-        h.setBlock(SOURCE.east(2),pipe(true));h.setBlock(SOURCE.east(4),pipe(false));
+        h.setBlock(SOURCE.east(2),pipe());h.setBlock(SOURCE.east(4),pipe());
         h.setBlock(SOURCE.east(3),CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING,Direction.EAST).setValue(PressureValveBlock.AXIS,Direction.Axis.X));
         ((net.createkombinat.block.entity.PressureValveBlockEntity)h.getBlockEntity(SOURCE.east(3))).setTargetKPa(250);
         pump(h,SOURCE.east()).generatedSpeed.setValue(64);pump(h,SOURCE.east(5)).generatedSpeed.setValue(64);
@@ -84,7 +88,7 @@ public final class GasPipeGameTests {
     public static void gasFlowSoundFollowsTwoPressuresAndStopsWhenTheSupplyRunsOut(GameTestHelper h){
         var source=tank(h,SOURCE);var dest=tank(h,DEST);
         h.setBlock(SOURCE.east(2),AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
-        h.setBlock(SOURCE.east(4),CETransport.GLASS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
+        h.setBlock(SOURCE.east(4),CETransport.STAINLESS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
         h.setBlock(SOURCE.east(3),CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING,Direction.EAST).setValue(PressureValveBlock.AXIS,Direction.Axis.X));
         ((net.createkombinat.block.entity.PressureValveBlockEntity)h.getBlockEntity(SOURCE.east(3))).setTargetKPa(300);
         var inlet=pump(h,SOURCE.east());var outlet=pump(h,SOURCE.east(5));

@@ -1,8 +1,0 @@
-{
-  "render_type": "minecraft:translucent",
-  "parent": "create_kombinat:item/corrosion_resistant_pipe",
-  "textures": {
-    "1": "create_kombinat:block/transport/stainless_steel_pipes_glass",
-    "particle": "create_kombinat:block/transport/stainless_steel_pipes_glass"
-  }
-}

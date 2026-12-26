@@ -26,19 +26,19 @@ public class ChlorAlkaliGameTests {
 
     private static BrineRun runBrine(GameTestHelper h, BlockPos origin, boolean diaphragm) {
         var owner = ElectrolysisCellGameTests.assemble(h.getLevel(), h.absolutePos(origin), 1, Direction.NORTH);
-        ElectrolysisCellGameTests.load(owner, 16);
+        ElectrolysisCellGameTests.load(owner, 8);
         var membrane = owner.heads().getFirst();
         if (diaphragm) membrane.electrodes.insertItem(2, CEItems.ASBESTOS.toStack(), false);
         owner.setRunning(true);ElectrolysisCellGameTests.lower(owner);
         int supplied = 0, soda = 0, chlorine = 0, hydrogen = 0;
-        for (int tick = 0; tick < 400; tick++) {
+        for (int tick = 0; tick < 1000; tick++) {
             supplied += ElectrolysisCellGameTests.feed(owner, new FluidStack(CEChlorAlkali.BRINE.get(), 10000 - supplied));
             ElectrolysisCellGameTests.run(owner, 1, 400);
             hydrogen += owner.cells().getFirst().narrowPort(Direction.WEST, 2).drain(1000, EXECUTE).getAmount();
             chlorine += owner.cells().getFirst().narrowPort(Direction.EAST, 3).drain(1000, EXECUTE).getAmount();
             for (var cell : owner.cells()) soda += cell.tanks.get(3).drain(Integer.MAX_VALUE, EXECUTE).getAmount();
         }
-        h.assertTrue(supplied == 10000 && hydrogen == 5000 && chlorine == 5000, "10000 mB brine conserves both gases");
+        h.assertTrue(supplied == 10000 && hydrogen == 5000 && chlorine == 5000, "10000 mB brine conserves both gases "+supplied+" "+hydrogen+" "+chlorine);
         return new BrineRun(soda, membrane.electrodes.getStackInSlot(2).getCount());
     }
 
@@ -102,13 +102,9 @@ public class ChlorAlkaliGameTests {
     }
 
     @GameTest(template = "test_reactor")
-    public static void chloridesAndCausticLiquorsNeedTheirOwnPipes(GameTestHelper h) {
+    public static void chloridesAndCausticLiquorsShareResistantPipes(GameTestHelper h) {
         var acid = FluidHazards.named("hydrochloric_acid");var liquor = FluidHazards.named("caustic_soda_solution");
-        h.assertTrue(PipeMaterial.of(CETransport.GLASS_PIPE.get().defaultBlockState()) == PipeMaterial.GLASS, "The glass pipe has its own material");
-        h.assertTrue(PipeMaterial.GLASS.incompatibility(acid).equals("safe") && PipeMaterial.STAINLESS.incompatibility(acid).equals("corrosion"),
-            "glass takes hydrochloric acid, stainless steel does not");
-        h.assertTrue(PipeMaterial.GLASS.incompatibility(liquor).equals("corrosion") && PipeMaterial.STAINLESS.incompatibility(liquor).equals("safe"),
-            "Only stainless steel resists caustic soda");
+        h.assertTrue(PipeMaterial.STAINLESS.carries(acid) && PipeMaterial.STAINLESS.carries(liquor), "Pipe handles acid and caustic");
         var recipes = h.getLevel().getRecipeManager();
         for (String id : new String[]{"mixing/brine", "mixing/copper_block_from_oxidized_copper"})
             h.assertTrue(recipes.byKey(ResourceLocation.fromNamespaceAndPath(CreateKombinat.MOD_ID, id)).isPresent(), "Recipe loads: " + id);

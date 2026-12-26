@@ -24,22 +24,11 @@
           }
         ]
       }
-    },
-    "glass_pipe": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_kombinat:glass_pipe"
-          }
-        ]
-      }
     }
   },
   "requirements": [
     [
-      "corrosion_resistant_pipe",
-      "glass_pipe"
+      "corrosion_resistant_pipe"
     ]
   ]
 }

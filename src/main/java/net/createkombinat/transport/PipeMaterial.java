@@ -2,7 +2,6 @@ package net.createkombinat.transport;
 
 import java.util.EnumSet;
 import java.util.Set;
-import net.createkombinat.block.MaterialPipeBlock;
 import net.createkombinat.thermal.FluidState;
 import net.createkombinat.thermal.Rating;
 import net.createkombinat.transport.FluidHazards.Corrosion;
@@ -10,9 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public enum PipeMaterial {
     COPPER(283.15,773.15,2e5),
-    /** Austenitic stainless stays tough down to cryogenic temperatures and resists acids and alkalis, but not chlorine. */
-    STAINLESS(0,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.BASE),
-    GLASS(253.15,473.15,16e5,Corrosion.ACID,Corrosion.HALOGEN),
+    STAINLESS(0,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.HALOGEN,Corrosion.BASE),
     /** The pressure valves: an alloy body with acid-proof trim. */
     VALVE(0,FluidState.MAX_K,FluidState.MAX_PA,Corrosion.ACID,Corrosion.BASE);
 
@@ -95,7 +92,6 @@ public enum PipeMaterial {
         return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
     }
     public static PipeMaterial of(BlockState state) {
-        if (state.getBlock() instanceof MaterialPipeBlock pipe) return pipe.material;
         if (state.getBlock() instanceof net.createkombinat.block.PressureValveBlock) return VALVE;
         if (state.getBlock() instanceof net.createkombinat.block.StainlessPipeBlock || state.getBlock() instanceof net.createkombinat.block.StainlessGlassPipeBlock
             || state.getBlock() instanceof net.createkombinat.block.StainlessEncasedPipeBlock) return STAINLESS;

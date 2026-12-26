@@ -5,8 +5,7 @@ import net.createkombinat.transport.PipeMaterial;
 import net.minecraft.world.item.Item;
 
 enum NarrowMaterial {
-    STEEL(PipeMaterial.STAINLESS, () -> NarrowRegistry.PIPE.get()),
-    GLASS(PipeMaterial.GLASS, () -> NarrowRegistry.GLASS_PIPE.get());
+    STEEL(PipeMaterial.STAINLESS, () -> NarrowRegistry.PIPE.get());
 
     final PipeMaterial pipe;
     final Supplier<Item> item;

@@ -35,7 +35,7 @@ public class NarrowGameTests {
         var be = pipe(h,3,3);
         var chlorine = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(),32);
         for (int i=0; i<4; i++) {
-            var material = i == 0 ? NarrowMaterial.STEEL : NarrowMaterial.GLASS;
+            var material = NarrowMaterial.STEEL;
             be.install(i,i,NS,false,material,null);
             var sample = i == 3 ? new FluidStack(net.createkombinat.registry.CEChlorAlkali.CAUSTIC_SODA.get(),32) : chlorine;
             h.assertTrue(be.tanks[i].fill(sample,EXECUTE)==32, "Every lane accepts the actual feed");
@@ -46,8 +46,8 @@ public class NarrowGameTests {
         for (int n=0;n<119;n++) be.checkWear();
         h.assertTrue(be.occupied(0) && be.occupied(3), "No premature failure");
         be.checkWear();
-        h.assertTrue(!be.occupied(0) && !be.occupied(3) && be.occupied(1) && be.occupied(2)
-            && be.tanks[1].getFluidAmount()==32 && be.tanks[2].getFluidAmount()==32, "Only incompatible lanes rupture");
+        h.assertTrue(be.occupied(0) && be.occupied(3) && be.occupied(1) && be.occupied(2)
+            && be.tanks[1].getFluidAmount()==32 && be.tanks[2].getFluidAmount()==32, "Chlorine and caustic lanes survive");
         h.succeed();
     }
 
@@ -64,9 +64,7 @@ public class NarrowGameTests {
             if (!be.install(i,i,NS,false,metals[i%metals.length],null)) throw new IllegalStateException("Cannot fill cell "+i);
         var chlorine = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(),32);
         var caustic = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CAUSTIC_SODA.get(),32);
-        var glass = be.tanks[NarrowMaterial.GLASS.ordinal()];
-        if (glass.fill(chlorine,EXECUTE)!=32 || NarrowMaterial.GLASS.pipe.carries(caustic))
-            throw new IllegalStateException("Glass compatibility");
+        if (be.tanks[0].fill(chlorine,EXECUTE)!=32 || !NarrowMaterial.STEEL.pipe.carries(caustic)) throw new IllegalStateException("Pipe compatibility");
         var saved = be.saveWithoutMetadata(lookup);
         var copy = new NarrowBE(be.getBlockPos(),be.getBlockState());
         copy.loadWithComponents(saved,lookup);
@@ -80,10 +78,10 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void glassPumpPreservesMaterial(GameTestHelper h) {
+    public static void steelPumpPreservesMaterial(GameTestHelper h) {
         var pump = pipe(h,3,3);
-        h.assertTrue(pump.install(0,0,NS,true,NarrowMaterial.GLASS,null), "Glass pump fits");
-        h.assertTrue(pump.material(0)==NarrowMaterial.GLASS && pump.laneItem(0,false).is(NarrowRegistry.GLASS_PUMP.get()), "Glass pump returns its own item");
+        h.assertTrue(pump.install(0,0,NS,true,NarrowMaterial.STEEL,null), "Steel pump fits");
+        h.assertTrue(pump.material(0)==NarrowMaterial.STEEL && pump.laneItem(0,false).is(NarrowRegistry.PUMP.get()), "Steel pump returns its own item");
         h.succeed();
     }
 
