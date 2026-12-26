@@ -189,7 +189,14 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
             int c = be.corner(i);
             double x = (c&1)==0?.25:.75, y = (c&2)==0?.25:.75, z = (c&4)==0?.25:.75;
             boolean middle = Math.abs(hit.x-x)<=.126 && Math.abs(hit.y-y)<=.126 && Math.abs(hit.z-z)<=.126;
-            if (be.pump(i) || !middle || !be.cycleGroups()) be.cycle(i);
+            if (middle && !be.pump(i) && be.cycleGroups()) return InteractionResult.SUCCESS;
+            for (var axis : Direction.Axis.values()) {
+                if (be.pump(i) || be.mask(i) != NarrowBE.straight(axis)) continue;
+                double offset = Math.abs(axis.choose(hit.x-x, hit.y-y, hit.z-z));
+                if (offset <= .126 && be.toggleWindow(i)) return InteractionResult.SUCCESS;
+                if (offset < .1875 && be.cycleGroups()) return InteractionResult.SUCCESS;
+            }
+            be.cycle(i);
         }
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
     }

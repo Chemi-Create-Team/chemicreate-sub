@@ -1,0 +1,178 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "steel": "create_kombinat:block/transport/stainless_steel_pipes",
+    "glass": "minecraft:block/glass",
+    "particle": "#steel"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        5
+      ],
+      "to": [
+        11,
+        11,
+        6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            2,
+            10,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            2,
+            10,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            2,
+            10,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            2,
+            10,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            2,
+            10,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        6
+      ],
+      "to": [
+        11,
+        11,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        10
+      ],
+      "to": [
+        11,
+        11,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            5,
+            10,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            5,
+            10,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            5,
+            10,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            5,
+            10,
+            6
+          ]
+        },
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            4,
+            2,
+            10,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

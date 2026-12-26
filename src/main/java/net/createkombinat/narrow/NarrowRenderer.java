@@ -24,7 +24,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
         }
     }
     private static final Parts STEEL = new Parts("");
-    private static final PartialModel PUMP = part("pump");
+    private static final PartialModel PUMP = part("pump"), WINDOW = part("window");
 
     private static Parts parts(NarrowBE be, int i) {
         return switch (be.material(i)) {
@@ -131,7 +131,18 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
                 if (span > 0) draw(be,ms,vc,light,joint ? parts(be,i).collar : parts(be,i).arm,d,start,span/4);
                 if (exposed) draw(be,ms,vc,light,parts(be,i).flange,d,length,1);
             }
-            draw(be,ms,vc,light,pump ? PUMP : parts(be,i).core,front,0,1);
+            if (be.window(i)) {
+                draw(be,ms,buffers.getBuffer(RenderType.cutout()),light,WINDOW,front,0,1);
+                var fluid = be.tanks[i].isEmpty() ? be.flowing(i) : be.tanks[i].getFluid();
+                if (!fluid.isEmpty()) {
+                    ms.pushPose();
+                    ms.scale(.375f,.375f,.375f);
+                    ms.translate(-.5,-.5,-.5);
+                    for (var face : new Direction[]{front, front.getOpposite()})
+                        com.simibubi.create.foundation.fluid.FluidRenderer.renderFluidStream(fluid, face, .33f, 1, false, buffers, ms, light);
+                    ms.popPose();
+                }
+            } else draw(be,ms,vc,light,pump ? PUMP : parts(be,i).core,front,0,1);
             ms.popPose();
         }
     }

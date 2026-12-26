@@ -233,6 +233,7 @@ public class NarrowBE extends KineticBlockEntity {
         wear[i] = 0;
         moving[i] = null;
         outlets[i] = 0;
+        windows[i] = false;
         masks[i] = 0;
         autoStraight[i] = 0;
         corners[i] = 0;
@@ -242,6 +243,18 @@ public class NarrowBE extends KineticBlockEntity {
         tanks[i].setFluid(FluidStack.EMPTY);
         topologyChanged();
         return stack;
+    }
+
+    private final boolean[] windows = new boolean[CELLS];
+
+    boolean window(int i) { return windows[i]; }
+
+    boolean toggleWindow(int i) {
+        if (pump(i) || !isStraight(mask(i))) return false;
+        windows[i] = !windows[i];
+        setChanged();
+        sendData();
+        return true;
     }
 
     private static boolean isStraight(int mask) {
@@ -334,6 +347,7 @@ public class NarrowBE extends KineticBlockEntity {
     }
 
     private void publishTopology() {
+        for (int i=0;i<CELLS;i++) if (!isStraight(mask(i))) windows[i] = false;
         setChanged();
         NarrowDrive.refresh(level,worldPosition);
         level.invalidateCapabilities(worldPosition);
@@ -436,6 +450,7 @@ public class NarrowBE extends KineticBlockEntity {
             if (!occupied(i)) continue;
             CompoundTag lane = new CompoundTag();
             if (wear[i] > 0) lane.putInt("Wear", wear[i]);
+            if (windows[i]) lane.putBoolean("Window", true);
             lane.putInt("Mask", masks[i]);
             lane.putInt("Corner", corners[i]);
             lane.putInt("AutoStraight", autoStraight[i]);
@@ -463,6 +478,7 @@ public class NarrowBE extends KineticBlockEntity {
             masks[i] = lane.getInt("Mask") & 63;
             corners[i] = lane.getInt("Corner") & 7;
             pumps[i] = lane.getBoolean("Pump");
+            windows[i] = !pump(i) && isStraight(mask(i)) && lane.getBoolean("Window");
             materials[i] = NarrowMaterial.STEEL;
             int base = lane.contains("AutoStraight") ? lane.getInt("AutoStraight") : masks[i];
             autoStraight[i] = !pumps[i] && isStraight(base) ? base : 0;

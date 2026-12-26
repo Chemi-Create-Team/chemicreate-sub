@@ -16,6 +16,28 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 @PrefixGameTestTemplate(false)
 public class NarrowGameTests {
     private static final int NS = (1 << Direction.NORTH.ordinal()) | (1 << Direction.SOUTH.ordinal());
+    @GameTest(template="test_fractionation")
+    public static void straightWindowIsLocalAndPersistent(GameTestHelper h) {
+        var be = pipe(h,3,3);
+        be.install(0,0,NS,false);
+        be.install(1,1,NS,false);
+        var pos = be.getBlockPos();
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(.25,.4375,.25),Direction.UP,pos,false);
+        var ctx = new net.minecraft.world.item.context.UseOnContext(h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL),net.minecraft.world.InteractionHand.MAIN_HAND,hit);
+        NarrowRegistry.BLOCK.get().onWrenched(be.getBlockState(),ctx);
+        var lookup = h.getLevel().registryAccess();
+        be.loadWithComponents(be.saveWithoutMetadata(lookup),lookup);
+        h.assertTrue(be.window(0) && !be.window(1) && be.mask(0)==NS && be.group(1)==1,"Only selected straight lane changes");
+        NarrowRegistry.BLOCK.get().onWrenched(be.getBlockState(),ctx);
+        h.assertFalse(be.window(0),"Second click removes window");
+        be.toggleWindow(0);
+        be.removeLane(0);
+        h.assertTrue(be.install(0,0,NS,true) && !be.window(0) && !be.toggleWindow(0),"Pump cannot inherit or fit a window");
+        be.removeLane(0);
+        h.assertTrue(be.install(0,0,NS | (1 << Direction.WEST.ordinal()),false) && !be.toggleWindow(0),"No window on a tee");
+        h.succeed();
+    }
+
     private static NarrowBE pipe(GameTestHelper h, int x, int z) {
         var pos = h.absolutePos(new BlockPos(x,2,z));
         h.getLevel().setBlockAndUpdate(pos,NarrowRegistry.BLOCK.get().defaultBlockState().setValue(NarrowBlock.AXIS,Direction.Axis.X));
