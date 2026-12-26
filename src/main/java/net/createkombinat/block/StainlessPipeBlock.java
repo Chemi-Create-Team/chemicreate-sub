@@ -1,6 +1,7 @@
 package net.createkombinat.block;
 
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
@@ -26,6 +27,12 @@ public class StainlessPipeBlock extends FluidPipeBlock {
 
     public StainlessPipeBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public net.minecraft.world.level.block.SoundType getSoundType(BlockState state,
+            net.minecraft.world.level.LevelReader level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
+        return AllBlocks.FLUID_PIPE.getDefaultState().getSoundType(level, pos, entity);
     }
 
     /** Create's wrench toggle, ending in the stainless glass pipe instead of Create's glass pipe. */

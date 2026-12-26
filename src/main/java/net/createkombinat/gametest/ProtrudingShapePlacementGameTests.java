@@ -160,14 +160,21 @@ public class ProtrudingShapePlacementGameTests {
         bus.addListener(listener);
         try {
             var blocks = java.util.List.of(net.createkombinat.registry.CETransport.IRON_TANK.get(),
-                net.createkombinat.registry.CEElectrolysis.CELL.get(), CEHeating.SMART_PIPE.get(), Blocks.STONE);
+                net.createkombinat.registry.CEElectrolysis.CELL.get(), CEHeating.SMART_PIPE.get(),
+                net.createkombinat.registry.CETransport.STAINLESS_PIPE.get(), Blocks.STONE);
             var references = java.util.List.of(AllBlocks.FLUID_TANK.getDefaultState(), AllBlocks.RAILWAY_CASING.getDefaultState(),
-                AllBlocks.FLUID_PIPE.getDefaultState(), Blocks.STONE.defaultBlockState());
+                AllBlocks.FLUID_PIPE.getDefaultState(), AllBlocks.FLUID_PIPE.getDefaultState(), Blocks.STONE.defaultBlockState());
             for (int i = 0; i < blocks.size(); i++) {
                 heard.clear();
                 var expected = references.get(i).getSoundType(h.getLevel(), at, null).getPlaceSound();
                 var result = place(h, new ItemStack(blocks.get(i)), BASE.below(), Direction.UP);
                 h.assertTrue(result.consumesAction(), "Place " + blocks.get(i));
+                if (blocks.get(i) == net.createkombinat.registry.CETransport.STAINLESS_PIPE.get()) {
+                    var pipe = AllBlocks.FLUID_PIPE.getDefaultState().getSoundType(h.getLevel(), at, null);
+                    var actual = h.getBlockState(BASE).getSoundType(h.getLevel(), at, null);
+                    h.assertTrue(actual == pipe && actual.getBreakSound() == pipe.getBreakSound(),
+                        "Use Create pipe sound type including break variants, volume and pitch");
+                }
                 h.assertTrue(heard.contains(expected), "Expected " + expected.getLocation() + " for " + blocks.get(i) + ", heard " + heard);
                 h.setBlock(BASE, Blocks.AIR);
             }
