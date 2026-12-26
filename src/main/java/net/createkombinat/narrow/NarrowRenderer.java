@@ -25,6 +25,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
     }
     private static final Parts STEEL = new Parts("");
     private static final PartialModel PUMP = part("pump"), WINDOW = part("window");
+    static final PartialModel PUMP_DRUM = part("pump_drum");
 
     private static Parts parts(NarrowBE be, int i) {
         return switch (be.material(i)) {

@@ -53,8 +53,8 @@ save('block/narrow/link',[cube([7,7,8],[9,9,12],'dark')])
 save('item/narrow_pipe',[cube([5,5,5],[11,11,11],'steel'),flange(4),flange(11)],True)
 save('block/narrow_pipe',[])
 
-# Create's pump side sprite includes the direction triangle.
-textures.update(pump='create:block/pump',wood='minecraft:block/dark_oak_log')
+# The stainless pump side sprite includes the direction triangle.
+textures.update(pump='create_kombinat:block/material_pump/stainless_steel_pump',wood='minecraft:block/dark_oak_log')
 def pump_end(y):
     end=cube([4.5,y,4.5],[11.5,y+3,11.5],'rim')
     for side in ('north','south','east','west'):
@@ -65,7 +65,17 @@ def pump_end(y):
 
 pump=[pump_end(0),pump_end(13)]
 save('block/narrow/pump',pump)
-drum=cube([5,3,5],[11,13,11],'wood')
-for face in drum['faces'].values():
-    face['uv']=[5,3,11,13]
-save('item/narrow_pump',pump+[drum],True)
+# Octagonal sleeve between the two solid end plates. Even at a corner
+# the radius stays below 3.5 px, and across flats it exceeds the 6 px pipe.
+r=3.225
+h=r*(2**0.5-1)
+drum=[]
+for angle in (0,45):
+    for dx,dz,sides in [(r,h,('west','east')),(h,r,('north','south'))]:
+        part=cube([8-dx,3,8-dz],[8+dx,13,8+dz],'wood')
+        part['faces']={side:dict(texture='#wood',uv=[6.5,3,9.5,13]) for side in sides}
+        if angle:
+            part['rotation']=dict(origin=[8,8,8],axis='y',angle=angle)
+        drum.append(part)
+save('block/narrow/pump_drum',drum)
+save('item/narrow_pump',pump+drum,True)

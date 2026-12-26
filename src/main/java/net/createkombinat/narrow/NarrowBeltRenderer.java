@@ -67,9 +67,10 @@ final class NarrowBeltRenderer {
         if (axis == Axis.X) ms.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-90));
         if (axis == Axis.Z) ms.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90));
         if (shaft != null) ms.mulPose(com.mojang.math.Axis.YP.rotation(KineticBlockEntityRenderer.getAngleForBe(shaft,shaft.getBlockPos(),axis)));
-        ms.scale(.68f,5f/6,.68f);
+        boolean onShaft = column < 0 || column > 16;
+        if (onShaft) ms.scale(.68f,5f/6,.68f);
         ms.translate(-.5,-.5,-.5);
-        CachedBuffers.partial(AllPartialModels.BELT_PULLEY,be.getBlockState()).light(light)
+        CachedBuffers.partial(onShaft ? AllPartialModels.BELT_PULLEY : NarrowRenderer.PUMP_DRUM,be.getBlockState()).light(light)
             .renderInto(ms,buffers.getBuffer(RenderType.solid()));
         ms.popPose();
     }
@@ -118,8 +119,8 @@ final class NarrowBeltRenderer {
             while (end <= start) end += Math.PI*2;
             for (int j = 0; j <= 3; j++) {
                 double angle = start + (end-start)*j/3;
-                inner.add(new Vector2f(p.x+.22f*(float)Math.cos(angle),p.y+.22f*(float)Math.sin(angle)));
-                path.add(new Vector2f(p.x+.86f*(float)Math.cos(angle),p.y+.86f*(float)Math.sin(angle)));
+                inner.add(new Vector2f(p.x+.36f*(float)Math.cos(angle),p.y+.36f*(float)Math.sin(angle)));
+                path.add(new Vector2f(p.x+.76f*(float)Math.cos(angle),p.y+.76f*(float)Math.sin(angle)));
             }
         }
         return new Track(path, inner);

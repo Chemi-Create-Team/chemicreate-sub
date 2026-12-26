@@ -8,7 +8,7 @@
     "body": "create_kombinat:block/transport/stainless_steel_pipes",
     "mark": "create_kombinat:block/chemical/paint_blue",
     "brass": "minecraft:block/gold_block",
-    "pump": "create:block/pump",
+    "pump": "create_kombinat:block/material_pump/stainless_steel_pump",
     "wood": "minecraft:block/dark_oak_log"
   },
   "elements": [
@@ -158,70 +158,148 @@
     },
     {
       "from": [
-        5,
+        4.775,
         3,
-        5
+        6.664161261346768
       ],
       "to": [
-        11,
+        11.225,
         13,
-        11
+        9.335838738653232
       ],
       "faces": {
-        "north": {
-          "texture": "#wood",
-          "uv": [
-            5,
-            3,
-            11,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#wood",
-          "uv": [
-            5,
-            3,
-            11,
-            13
-          ]
-        },
         "west": {
           "texture": "#wood",
           "uv": [
-            5,
+            6.5,
             3,
-            11,
+            9.5,
             13
           ]
         },
         "east": {
           "texture": "#wood",
           "uv": [
-            5,
+            6.5,
             3,
-            11,
-            13
-          ]
-        },
-        "up": {
-          "texture": "#wood",
-          "uv": [
-            5,
-            3,
-            11,
-            13
-          ]
-        },
-        "down": {
-          "texture": "#wood",
-          "uv": [
-            5,
-            3,
-            11,
+            9.5,
             13
           ]
         }
+      }
+    },
+    {
+      "from": [
+        6.664161261346768,
+        3,
+        4.775
+      ],
+      "to": [
+        9.335838738653232,
+        13,
+        11.225
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.775,
+        3,
+        6.664161261346768
+      ],
+      "to": [
+        11.225,
+        13,
+        9.335838738653232
+      ],
+      "faces": {
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            13
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        6.664161261346768,
+        3,
+        4.775
+      ],
+      "to": [
+        9.335838738653232,
+        13,
+        11.225
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            13
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
       }
     }
   ],

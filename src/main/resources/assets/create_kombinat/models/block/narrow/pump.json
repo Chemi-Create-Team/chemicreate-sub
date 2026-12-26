@@ -8,7 +8,7 @@
     "body": "create_kombinat:block/transport/stainless_steel_pipes",
     "mark": "create_kombinat:block/chemical/paint_blue",
     "brass": "minecraft:block/gold_block",
-    "pump": "create:block/pump",
+    "pump": "create_kombinat:block/material_pump/stainless_steel_pump",
     "wood": "minecraft:block/dark_oak_log"
   },
   "elements": [
