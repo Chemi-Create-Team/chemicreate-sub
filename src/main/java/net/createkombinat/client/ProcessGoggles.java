@@ -63,6 +63,17 @@ public final class ProcessGoggles {
         var hit = Minecraft.getInstance().hitResult;
         var face = hit instanceof BlockHitResult onBlock && hit.getType() == HitResult.Type.BLOCK
             && onBlock.getBlockPos().equals(source.getBlockPos()) ? onBlock.getDirection() : null;
+        if (!sneaking && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(source.getBlockState().getBlock())
+                .getNamespace().equals(net.createkombinat.CreateKombinat.MOD_ID)) {
+            int corner = 0;
+            if (face != null) {
+                var p = hit.getLocation().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(source.getBlockPos()));
+                corner = (p.x >= .5 ? 1 : 0) | (p.y >= .5 ? 2 : 0) | (p.z >= .5 ? 4 : 0);
+            }
+            if (!brief(source, lines, face, corner)) appendSummary(source, lines, false, face);
+            if (lines.size() > 4) lines.subList(4, lines.size()).clear();
+            return;
+        }
         appendSummary(source, lines, sneaking, face);
         var outlet = switch (source) {
             case ElectrolysisCellBlockEntity cell -> {
@@ -74,6 +85,60 @@ public final class ProcessGoggles {
             default -> null;
         };
         if (outlet != null) lines.addFirst(outlet);
+    }
+
+    public static boolean brief(BlockEntity source, List<Component> lines, Direction face, int corner) {
+        var title = source.getBlockState().getBlock().getName();
+        if (source instanceof ElectrolysisCellBlockEntity cell) {
+            var owner = cell.controller();
+            if (owner == null) return false;
+            var data = owner.readout();
+            int channel = cell.gasChannel(face, corner);
+            if (channel == 1 || channel == 2) {
+                var slot = data.tanks().get(channel);
+                GoggleSpec.brief(lines, data, cell.outletTooltip(face, corner));
+                lines.add(Component.literal("      " + GoggleSpec.amount(owner.stored(channel), true)
+                    + " / " + GoggleSpec.amount(slot.capacity(), true)));
+            } else {
+                GoggleSpec.brief(lines, data, title);
+                GoggleSpec.amountLine(lines, data.tanks().get(0));
+                GoggleSpec.amountLine(lines, data.tanks().get(3));
+            }
+            return true;
+        }
+        if (source instanceof ElectrodeHeadBlockEntity head) {
+            var data = head.readout();
+            GoggleSpec.brief(lines, data, title);
+            lines.add(data.items().getFirst());
+            lines.add(Component.literal(String.format(java.util.Locale.ROOT, "%.1f V  %.1f A", head.volts(), head.amps())));
+            return true;
+        }
+        var owner = MachineReadings.owner(source);
+        if (owner == null || source instanceof FluidPipeBlockEntity) return false;
+        var machine = GoggleSpec.source(owner);
+        var data = owner instanceof StirredTankBlockEntity v && !GoggleSpec.plain(v) ? GoggleSpec.vessel(v)
+            : machine != null ? machine.readout() : owner instanceof FluidTankBlockEntity t && !t.boiler.isActive() ? GoggleSpec.tank(t) : null;
+        if (data == null) return false;
+        var port = (machine instanceof FractionatingColumnBlockEntity || source instanceof ForcedDraftCoolerPortBlockEntity)
+            && !lines.isEmpty() ? lines.getLast() : null;
+        GoggleSpec.brief(lines, data, title);
+        if (port != null) lines.add(port);
+        var level = source.getLevel();
+        var handler = level == null || face == null ? null : level.getCapability(Capabilities.FluidHandler.BLOCK, source.getBlockPos(), face);
+        var stock = stockOf(handler);
+        if (stock != null) {
+            GoggleSpec.amountLine(lines, GoggleSpec.Slot.of(title, stock.fluid, stock.capacity, FluidStack.EMPTY));
+        } else if (port == null) {
+            int before = lines.size();
+            for (var slot : data.tanks()) {
+                if (slot.parts().stream().allMatch(FluidStack::isEmpty)) continue;
+                GoggleSpec.amountLine(lines, slot);
+                if (lines.size() == before + 2) break;
+            }
+            if (lines.size() == before && data.equipment() != null) lines.add(data.equipment());
+            if (lines.size() == 1) lines.add(GoggleSpec.stateLine(data));
+        }
+        return true;
     }
 
     private static void appendSummary(BlockEntity source, List<Component> lines, boolean sneaking, Direction face) {

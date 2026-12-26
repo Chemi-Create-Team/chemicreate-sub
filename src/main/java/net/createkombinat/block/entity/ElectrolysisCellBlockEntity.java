@@ -72,7 +72,7 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
         if (state != getBlockState()) level.setBlockAndUpdate(worldPosition, state);
     }
 
-    private int gasChannel(Direction side, int corner) {
+    public int gasChannel(Direction side, int corner) {
         if (side == null || !side.getAxis().isHorizontal() || (corner & 2) == 0) return 3;
         var owner = controller();
         if (owner == null) return -1;

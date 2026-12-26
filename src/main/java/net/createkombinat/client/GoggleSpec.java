@@ -294,19 +294,36 @@ public final class GoggleSpec {
         return owner instanceof Source source ? source : null;
     }
 
-    private static boolean plain(net.createkombinat.block.entity.ReactorMachineBlockEntity machine) {
+    static boolean plain(net.createkombinat.block.entity.ReactorMachineBlockEntity machine) {
         return machine instanceof StirredTankBlockEntity vessel && vessel.module() == net.createkombinat.chemistry.ReactorModule.NONE && !vessel.running() && !vessel.status().equals("heat");
     }
 
-    /** The same lines whatever the state: status, process, one line per tank, conditions, equipment, throughput and hint. */
-    public static void render(List<Component> lines, Readout readout, boolean shift) {
-        lines.clear();
+    static Component stateLine(Readout readout) {
         boolean standby = readout.status().equals("standby");
         var reason = readout.running() || standby ? null : classify(readout.status());
         var state = readout.running() ? State.RUNNING : standby || reason == Reason.FEED ? State.WAITING : State.STOPPED;
         var head = Component.translatable(K + state.key).withStyle(state.colour);
         if (reason != null) head.append(label(": ")).append(reasonText(reason, readout.statusText(), readout.superheat()).withStyle(state.colour));
-        lines.add(head);
+        return head;
+    }
+
+    static void brief(List<Component> lines, Readout data, Component title) {
+        lines.clear();
+        lines.add(title);
+        if (!data.running() && !data.status().equals("standby")) lines.add(stateLine(data));
+    }
+
+    static void amountLine(List<Component> lines, Slot slot) {
+        long total = slot.parts().stream().mapToLong(FluidStack::getAmount).sum();
+        var name = slot.parts().stream().filter(f -> !f.isEmpty()).findFirst()
+            .map(FluidStack::getHoverName).orElse(slot.label());
+        lines.add(Component.literal(INDENT).append(name).append("  ").append(count(total, slot.capacity(), true)));
+    }
+
+    /** The same lines whatever the state: status, process, one line per tank, conditions, equipment, throughput and hint. */
+    public static void render(List<Component> lines, Readout readout, boolean shift) {
+        lines.clear();
+        lines.add(stateLine(readout));
         var process = line(Component.translatable(K + "process").getString(), readout.process() == null ? dash() : readout.process().copy().withStyle(ChatFormatting.WHITE));
         if (readout.running() && readout.percent() >= 0) process.append(label(" (" + readout.percent() + "%)"));
         lines.add(process);
@@ -431,7 +448,7 @@ public final class GoggleSpec {
             thermal.frost() > 0 ? thermal.frostReading() : null, machine).shown(rows, null);
     }
 
-    private static Readout vessel(StirredTankBlockEntity vessel) {
+    static Readout vessel(StirredTankBlockEntity vessel) {
         boolean running = vessel.running();
         boolean open = vessel.open() && !vessel.bored();
         var reason = running ? Reason.OTHER : open ? Reason.HATCH : classify(vessel.status());

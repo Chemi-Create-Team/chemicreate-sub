@@ -161,6 +161,15 @@ public class ElectrolysisCellGameTests {
         last.tanks.get(3).setFluid(stored);
         outlet(h, last.outletTooltip(Direction.EAST, 0), "liquid", stored.getHoverName());
         var head = owner.heads().getFirst();
+        var summary = new java.util.ArrayList<net.minecraft.network.chat.Component>();
+        for (int corner : new int[]{2, 3, 6, 7}) {
+            net.createkombinat.client.ProcessGoggles.brief(last, summary, Direction.EAST, corner);
+            h.assertTrue(summary.getFirst().equals(last.outletTooltip(Direction.EAST, corner)) && summary.size() <= 3, "Only the targeted gas port");
+        }
+        net.createkombinat.client.ProcessGoggles.brief(last, summary, Direction.EAST, 0);
+        h.assertTrue(summary.getLast().getString().contains(stored.getHoverName().getString()), "Lower basin shows liquid");
+        net.createkombinat.client.ProcessGoggles.brief(head, summary, Direction.UP, 0);
+        h.assertTrue(summary.size() <= 4 && summary.getLast().getString().endsWith(" A"), "Head shows electrical readings");
         var metal = CEElectrolysis.Deposit.IRON.plate(false);
         head.deposits.setStackInSlot(0, metal);
         outlet(h, head.outletTooltip(Direction.UP), "metal", metal.getHoverName());
