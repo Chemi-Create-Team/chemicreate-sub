@@ -401,7 +401,7 @@ public final class ManufacturingPonderScenes {
 
     private static void electrolyzer(CreateSceneBuilder scene, ManufacturingRecipe recipe, BlockPos at, boolean complete) {
         if (recipe == null) return;
-        scene.world().modifyBlockEntity(at.above(), net.createkombinat.block.entity.ElectrolysisControllerBlockEntity.class, be -> {
+        scene.world().modifyBlockEntity(at.above(2), net.createkombinat.block.entity.ElectrolysisControllerBlockEntity.class, be -> {
             be.validate();
             if (be.cells().isEmpty()) return;
             for (var cell : be.cells()) for (var tank : cell.tanks) tank.setFluid(FluidStack.EMPTY);

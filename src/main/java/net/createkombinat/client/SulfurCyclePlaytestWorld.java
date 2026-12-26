@@ -82,7 +82,7 @@ public final class SulfurCyclePlaytestWorld {
     private static final int RPM = 256, PRODUCT_TARGET = 1_000, TIMEOUT = 12_000, GROUND = -60;
     private static final BlockPos TOWER = new BlockPos(0, -58, 0), TOP = TOWER.above(3);
     private static final BlockPos SO2_SUPPLY = TOWER.above().west(5), WATER_SUPPLY = TOP.above(3), OFF_GAS = TOP.west(2).north(3);
-    private static final BlockPos CELL = TOWER.south(8), PANEL = CELL.above(), HYDROGEN = CELL.west(3), ACID = CELL.south(3);
+    private static final BlockPos CELL = TOWER.south(8), PANEL = CELL.above(2), HYDROGEN = CELL.west(3), ACID = CELL.south(3);
     private static final BlockPos BRUSH = CELL.offset(4, 1, -3), ROTOR = BRUSH.east();
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     private static final List<BlockPos[]> PUMPS = new ArrayList<>();
@@ -174,7 +174,7 @@ public final class SulfurCyclePlaytestWorld {
         line(level, under.south(8), Direction.NORTH, Direction.UP);
 
         put(level, CELL, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
-        put(level, CELL.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
+        put(level, CELL.above(2), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
         // Hydrogen leaves the cathode side, sulfuric acid the far end.
         line(level, CELL.west(), Direction.EAST, Direction.WEST);
         pump(level, CELL.west(2), Direction.WEST, Direction.UP, Direction.WEST);
@@ -220,7 +220,7 @@ public final class SulfurCyclePlaytestWorld {
             if (serverTicks == 20) start(level);
             if (serverTicks < 20) return;
             var tower = (AbsorptionTowerBlockEntity) level.getBlockEntity(TOWER);
-            var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(CELL.above());
+            var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(CELL.above(2));
             require(tower != null && cell != null, "The generated world was left before the checks finished");
             peakVolts = Math.max(peakVolts, cell.volts());
             int sulfurous = amount(level, TOWER.west(), Direction.WEST, CESharedChemicals.SULFUROUS_ACID.get());
@@ -262,8 +262,8 @@ public final class SulfurCyclePlaytestWorld {
     private static void start(ServerLevel level) {
         supply(level, SO2_SUPPLY, new FluidStack(CESharedChemicals.SULFUR_DIOXIDE.get(), 1_000));
         supply(level, WATER_SUPPLY, new FluidStack(Fluids.WATER, 1_000));
-        var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(CELL.above());
-        var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, CELL.above(), Direction.UP);
+        var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(CELL.above(2));
+        var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, CELL.above(2), Direction.UP);
         require(rack != null && rack.insertItem(1, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack(), false).isEmpty(), "The stainless steel plate fits the head");
         require(cell.validate(), "The stainless steel basin forms: " + cell.status());
         var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));

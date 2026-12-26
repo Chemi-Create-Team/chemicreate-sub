@@ -17,12 +17,13 @@ public record ElectrolysisStructure(BlockPos panel, Direction facing, BlockPos m
         if (!first.is(CEElectrolysis.HEAD.get())) return null;
         var axis = first.getValue(ElectrodeHeadBlock.AXIS);
         var face = axis == Direction.Axis.X ? Direction.WEST : Direction.NORTH;
-        var start = candidate.below();
+        if (!level.isEmptyBlock(candidate.below())) return null;
+        var start = candidate.below(2);
         if (!cell(level, start, axis)) return null;
         return new ElectrolysisStructure(candidate, face, start, 1, List.of(start), List.of(candidate), List.of(candidate));
     }
 
-    public static List<BlockPos> heads(List<BlockPos> cells) { return cells.stream().map(BlockPos::above).toList(); }
+    public static List<BlockPos> heads(List<BlockPos> cells) { return cells.stream().map(pos -> pos.above(2)).toList(); }
     public BlockPos terminal() { return panel; }
 
     private static boolean head(Level level, BlockPos at, Direction.Axis axis) {
@@ -37,7 +38,7 @@ public record ElectrolysisStructure(BlockPos panel, Direction facing, BlockPos m
 
     public boolean intact(Level level) {
         for (var at : cells) if (!cell(level, at, facing.getAxis())) return false;
-        for (var at : heads) if (!head(level, at, facing.getAxis())) return false;
+        for (var at : heads) if (!level.isEmptyBlock(at.below()) || !head(level, at, facing.getAxis())) return false;
         return true;
     }
 

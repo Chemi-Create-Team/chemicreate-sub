@@ -157,7 +157,7 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
             tanks.get(index).readFromNBT(lookup, tag.getCompound("Tank" + index));
             if (tanks.get(index).getFluidAmount() > CAPACITY) tanks.get(index).setFluid(tanks.get(index).getFluid().copyWithAmount(CAPACITY));
         }
-        controller = worldPosition.above();
+        controller = worldPosition.above(2);
     }
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         if (controller() == null) tooltip.add(Component.translatable("electrolysis.status.structure"));

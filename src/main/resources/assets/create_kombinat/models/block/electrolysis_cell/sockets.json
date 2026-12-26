@@ -1,0 +1,151 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_kombinat:block/electrolysis_cell/head_band",
+    "band": "create_kombinat:block/electrolysis_cell/head_band",
+    "rim": "create_kombinat:block/electrolysis_cell/head_lid",
+    "0": "create_kombinat:block/accumulator"
+  },
+  "elements": [
+    {
+      "from": [
+        16,
+        7,
+        7
+      ],
+      "to": [
+        18,
+        9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            2,
+            8.5,
+            1
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            2,
+            10.5,
+            1
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            2,
+            8.5,
+            1
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            2,
+            10.5,
+            1
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            2,
+            10.5,
+            4
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            2,
+            10.5,
+            4
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        -2,
+        7,
+        7
+      ],
+      "to": [
+        0,
+        9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            2,
+            8.5,
+            1
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            2,
+            10.5,
+            1
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            2,
+            8.5,
+            1
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            2,
+            10.5,
+            1
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            2,
+            10.5,
+            4
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            2,
+            10.5,
+            4
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

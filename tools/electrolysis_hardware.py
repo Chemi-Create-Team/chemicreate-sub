@@ -252,6 +252,14 @@ def press_models(assets, write):
     for post in battery['elements'][-2:]:
         x = 2 if post['from'][0] < 8 else 14
         parts.append({'from':[x-1,3,7],'to':[x+1,4,9],'faces':post['faces']})
+    sockets = []
+    for post in battery['elements'][-2:]:
+        x = -1 if post['from'][0] < 8 else 17
+        sockets.append({'from':[x-1,7,7],'to':[x+1,9,9],'faces':post['faces']})
+    write(models/'sockets.json', {'parent':'minecraft:block/block','textures':textures,'elements':sockets})
+    cable = {'from': [7.5,0,7.5], 'to': [8.5,16,8.5],
+             'faces': {side:{'texture':'#wire','uv':[0,0,1,16]} for side in SIDES}}
+    write(models/'lead.json', {'parent':'minecraft:block/block','textures':{'wire':'minecraft:block/black_concrete'},'elements':[cable]})
     write(models/'lid.json', {'parent':'minecraft:block/block','textures':textures,'elements':parts})
     write(assets/'models/item/electrolysis_electrode_head.json', {
         'parent':'minecraft:block/block','loader':'neoforge:composite',

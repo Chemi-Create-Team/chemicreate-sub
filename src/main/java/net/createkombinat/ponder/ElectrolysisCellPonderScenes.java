@@ -30,7 +30,7 @@ public final class ElectrolysisCellPonderScenes {
     private ElectrolysisCellPonderScenes() { }
 
     private static final BlockPos CELL = new BlockPos(3, 1, 2);
-    private static final BlockPos HEAD = CELL.above();
+    private static final BlockPos HEAD = CELL.above(2);
     private static final BlockPos POWER = CELL.south(2).east();
     private static final BlockPos TANK = CELL.west(3);
 
@@ -110,7 +110,7 @@ public final class ElectrolysisCellPonderScenes {
     }
 
     private static Vec3 terminal(int node) {
-        return Vec3.atLowerCornerOf(HEAD).add(.25 + .5 * node, 1.06, .5);
+        return Vec3.atLowerCornerOf(HEAD).add((-1 + 18 * node) / 16d, .5, .5);
     }
 
     public static void outlets(SceneBuilder builder, SceneBuildingUtil util) {

@@ -69,7 +69,7 @@ public final class CEElectrolysis {
     public static final DeferredBlock<ElectrolysisCellBlock> CELL = BLOCKS.registerBlock("stainless_steel_basin", ElectrolysisCellBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<ElectrodeHeadBlock> HEAD = BLOCKS.registerBlock("electrolysis_electrode_head", ElectrodeHeadBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().dynamicShape());
+        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final Supplier<BlockEntityType<ElectrolysisCellBlockEntity>> CELL_ENTITY = TYPES.register("stainless_steel_basin",
         () -> BlockEntityType.Builder.of(ElectrolysisCellBlockEntity::new, CELL.get()).build(null));
     public static final Supplier<BlockEntityType<ElectrodeHeadBlockEntity>> HEAD_ENTITY = TYPES.register("electrolysis_electrode_head",

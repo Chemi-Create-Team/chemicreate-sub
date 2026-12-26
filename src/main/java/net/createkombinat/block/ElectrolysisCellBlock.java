@@ -108,7 +108,7 @@ public class ElectrolysisCellBlock extends Block implements IBE<ElectrolysisCell
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         var shape = shapes.get(state);
-        if (level.getBlockEntity(pos.above()) instanceof net.createkombinat.block.entity.ElectrodeHeadBlockEntity head) {
+        if (level.getBlockEntity(pos.above(2)) instanceof net.createkombinat.block.entity.ElectrodeHeadBlockEntity head) {
             double bottom = 10.75 - 6 * head.position(1);
             double top = Math.min(16, bottom + 10.5);
             for (int i = 0; i < head.plates(); i++) {

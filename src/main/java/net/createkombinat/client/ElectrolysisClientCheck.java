@@ -23,7 +23,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 /** Opt-in integrated-world fixture. All material and circuit mutations run on the server thread. */
 final class ElectrolysisClientCheck {
-    private static final BlockPos MINIMUM = new BlockPos(0, 80, 0), OWNER = MINIMUM.above(), MOTOR = MINIMUM.offset(0, 2, 7);
+    private static final BlockPos MINIMUM = new BlockPos(0, 80, 0), OWNER = MINIMUM.above(2), MOTOR = MINIMUM.offset(0, 2, 7);
     private static final Map<String, Object> readings = new LinkedHashMap<>();
     private static volatile Throwable failure;
     private static volatile boolean built, wired;
@@ -44,7 +44,7 @@ final class ElectrolysisClientCheck {
                 for (int x = -4; x <= 5; x++) for (int z = -3; z <= 10; z++) level.setBlockAndUpdate(new BlockPos(x, 79, z), Blocks.SMOOTH_STONE.defaultBlockState());
                 for (int z = 0; z < 8; z++) {
                     level.setBlockAndUpdate(MINIMUM.offset(0, 0, z), CEElectrolysis.CELL.get().defaultBlockState());
-                    level.setBlockAndUpdate(MINIMUM.offset(0, 1, z), CEElectrolysis.HEAD.get().defaultBlockState());
+                    level.setBlockAndUpdate(MINIMUM.offset(0, 2, z), CEElectrolysis.HEAD.get().defaultBlockState());
                 }
                 level.setBlockAndUpdate(MOTOR, com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.DOWN));
                 var comparison = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "fluid_tank"));
@@ -71,7 +71,7 @@ final class ElectrolysisClientCheck {
                 ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(MOTOR)).generatedSpeed.setValue(64);
                 var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
                 var wires = InfrastructureSavedData.load(level);
-                for (int node = 0; node < 2; node++) wires.connect(new InWorldNode(node, battery), new InWorldNode(node, MINIMUM.above()), copper);
+                for (int node = 0; node < 2; node++) wires.connect(new InWorldNode(node, battery), new InWorldNode(node, MINIMUM.above(2)), copper);
                 wired = true;
             } catch (Throwable error) { failure = error; }
         });

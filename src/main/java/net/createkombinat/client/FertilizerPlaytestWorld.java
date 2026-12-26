@@ -397,7 +397,7 @@ public final class FertilizerPlaytestWorld {
     /** An electrolysis cell along Z with its head, a controller panel on the north, and a motor-driven alternator to the east. */
     private static void cell(ServerLevel level, BlockPos cell) {
         put(level, cell, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
-        put(level, cell.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
+        put(level, cell.above(2), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
         BlockPos brush = cell.offset(4, 1, -3), rotor = brush.east();
         plant.motor(brush.west(), Direction.EAST, 256);
         put(level, brush, CEEBlocks.ALTERNATOR_BRUSHES.getDefaultState().setValue(BlockStateProperties.FACING, Direction.WEST).setValue(AlternatorBrushesBlock.ROLL, true));
@@ -414,10 +414,10 @@ public final class FertilizerPlaytestWorld {
         var player = FakePlayerFactory.getMinecraft(level);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         for (BlockPos[] pair : CELLS) {
-            BlockPos cell = pair[0], brush = pair[1], panel = cell.above();
-            var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, cell.above(), Direction.UP);
+            BlockPos cell = pair[0], brush = pair[1], panel = cell.above(2);
+            var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, cell.above(2), Direction.UP);
             PlaytestPlant.require(rack != null && rack.insertItem(1, new ItemStack(CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.get(), 8), false).isEmpty(), "Eight stainless steel plates fill the head");
-            var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(cell.above());
+            var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(cell.above(2));
             PlaytestPlant.require(controller.validate(), "The electrolysis cell forms: " + controller.status());
             for (int terminal = 0; terminal < 2; terminal++) wiring.connect(new InWorldNode(terminal, brush), new InWorldNode(terminal, panel), copper);
             level.getBlockState(panel).useWithoutItem(level, player, new BlockHitResult(Vec3.atLowerCornerOf(panel).add(.75, .21, 0), Direction.NORTH, panel, false));
@@ -485,7 +485,7 @@ public final class FertilizerPlaytestWorld {
                     LOG.info("{} vessel {} status={} formed={} items={} fluids={}", TAG, at.toShortString(), vessel.status(), vessel.formed(), held, fluids);
                 }
                 for (BlockPos[] pair : CELLS) {
-                    var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(pair[0].above());
+                    var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(pair[0].above(2));
                     LOG.info("{} cell {} status={} V={} feed={}", TAG, pair[0].toShortString(), cell.status(), Math.round(cell.volts()), cell.stored(0));
                 }
                 var tower = (net.createkombinat.block.entity.AbsorptionTowerBlockEntity) level.getBlockEntity(SO2_TOWER);

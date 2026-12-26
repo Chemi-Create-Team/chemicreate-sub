@@ -21,6 +21,8 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
     private static final PartialModel PLATE = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/plate"));
     private static final PartialModel RAILS = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/rails"));
     private static final PartialModel LID = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/lid"));
+    private static final PartialModel SOCKETS = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/sockets"));
+    private static final PartialModel LEAD = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/lead"));
     private static final PartialModel PRESS = PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "block/mechanical_press/block"));
     private static final PartialModel RAM = PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "block/mechanical_press/head"));
     public static void init() { }
@@ -30,8 +32,20 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
         var state = be.getBlockState();var solid = buffers.getBuffer(RenderType.solid());
         pose.pushPose();
         if (state.getValue(ElectrodeHeadBlock.AXIS) == Direction.Axis.X) { pose.translate(.5, 0, .5);pose.mulPose(Axis.YP.rotationDegrees(90));pose.translate(-.5, 0, -.5); }
-        CachedBuffers.partial(PRESS, state).translate(0, 1, 0).light(light).renderInto(pose, solid);
-        pose.translate(0, ElectrodeHeadBlock.lift(be.position(partialTicks)) / 16, 0);
+        CachedBuffers.partial(PRESS, state).light(light).renderInto(pose, solid);
+        CachedBuffers.partial(SOCKETS, state).light(light).renderInto(pose, solid);
+        if (!be.getLevel().isEmptyBlock(be.getBlockPos().below())) {
+            pose.popPose();
+            return;
+        }
+        double lid = ElectrodeHeadBlock.lift(be.position(partialTicks)) - 16;
+        // Captive leads are visual only. Keep the bend outside the housing until below its lower edge.
+        for (int side = -1; side <= 1; side += 2) {
+            double bend = (lid + 4) * .45;
+            lead(state, pose, solid, light, 8 + side * 6, lid + 4, side * 9, bend);
+            lead(state, pose, solid, light, 8 + side * 9, bend, side * 9, 8);
+        }
+        pose.translate(0, lid / 16, 0);
         CachedBuffers.partial(LID, state).light(light).renderInto(pose, solid);
         pose.pushPose();
         pose.translate(0, .125 / 16, 0);
@@ -54,6 +68,18 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
         pose.popPose();
     }
 
+    private static void lead(net.minecraft.world.level.block.state.BlockState state, PoseStack pose,
+        com.mojang.blaze3d.vertex.VertexConsumer solid, int light, double x, double y, double endOffset, double endY) {
+        double dx = 8 + endOffset - x, dy = endY - y;
+        pose.pushPose();
+        pose.translate(x / 16, y / 16, .5);
+        pose.mulPose(Axis.ZP.rotation((float) -Math.atan2(dx, dy)));
+        pose.scale(1, (float) ((Math.hypot(dx, dy) + .5) / 16), 1);
+        pose.translate(-.5, 0, -.5);
+        CachedBuffers.partial(LEAD, state).light(light).renderInto(pose, solid);
+        pose.popPose();
+    }
+
     private static void renderPlate(net.minecraft.world.level.block.state.BlockState state, PoseStack pose,
         com.mojang.blaze3d.vertex.VertexConsumer solid, int light, int index, int color) {
         pose.pushPose();
@@ -64,5 +90,5 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
     }
 
     /** The plates reach a block down into the cell. */
-    @Override public AABB getRenderBoundingBox(ElectrodeHeadBlockEntity be) { return new AABB(be.getBlockPos()).expandTowards(0, -1, 0).expandTowards(0, 2, 0); }
+    @Override public AABB getRenderBoundingBox(ElectrodeHeadBlockEntity be) { return new AABB(be.getBlockPos()).inflate(.125, 0, .125).expandTowards(0, -2, 0).expandTowards(0, 1, 0); }
 }

@@ -366,7 +366,7 @@ final class GunpowderPlant {
     /** An electrolysis cell along Z with its head, a controller panel on the north, and a motor-driven alternator to the east. */
     static void cell(BlockPos at) {
         plant.put(at, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
-        plant.put(at.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
+        plant.put(at.above(2), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
         BlockPos brush = at.offset(4, 1, -3), rotor = brush.east();
         if (dieselDriven) plant.put(brush.west(), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         else plant.motor(brush.west(), Direction.EAST, 256);
@@ -383,10 +383,10 @@ final class GunpowderPlant {
         var wiring = InfrastructureSavedData.load(level);
         var player = FakePlayerFactory.getMinecraft(level);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        BlockPos at = cell[0], brush = cell[1], panel = at.above();
-        var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, at.above(), Direction.UP);
+        BlockPos at = cell[0], brush = cell[1], panel = at.above(2);
+        var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, at.above(2), Direction.UP);
         PlaytestPlant.require(rack != null && rack.insertItem(1, new ItemStack(CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.get(), 8), false).isEmpty(), "Eight stainless steel plates fill the head");
-        var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(at.above());
+        var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(at.above(2));
         PlaytestPlant.require(controller.validate(), "The electrolysis cell forms: " + controller.status());
         for (int terminal = 0; terminal < 2; terminal++) wiring.connect(new InWorldNode(terminal, brush), new InWorldNode(terminal, panel), copper);
         level.getBlockState(panel).useWithoutItem(level, player, new BlockHitResult(Vec3.atLowerCornerOf(panel).add(.75, .21, 0), Direction.NORTH, panel, false));

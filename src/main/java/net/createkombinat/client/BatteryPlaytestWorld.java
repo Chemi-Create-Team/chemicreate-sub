@@ -256,13 +256,13 @@ public final class BatteryPlaytestWorld {
     /** A stainless steel basin with its head, controller and panel; the stainless steel plate and START are pressed later, as a player would. */
     private static void cell(ServerLevel level, BlockPos cell, double volts, BlockPos battery) {
         plant.put(cell, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
-        plant.put(cell.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
-        var panel = cell.above();
+        plant.put(cell.above(2), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
+        var panel = cell.above(2);
         wire(battery, panel, volts);
         LATER.add(new Object[] {"ステンレス鉢の始動 " + cell.toShortString(), (Part) l -> {
-            var rack = l.getCapability(Capabilities.ItemHandler.BLOCK, cell.above(), Direction.UP);
+            var rack = l.getCapability(Capabilities.ItemHandler.BLOCK, cell.above(2), Direction.UP);
             if (rack == null || !rack.insertItem(1, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack(), false).isEmpty()) throw new IllegalStateException("The stainless steel plate does not fit the head");
-            var owner = (ElectrolysisControllerBlockEntity) l.getBlockEntity(cell.above());
+            var owner = (ElectrolysisControllerBlockEntity) l.getBlockEntity(cell.above(2));
             if (!owner.validate()) throw new IllegalStateException("The stainless steel basin does not form: " + owner.status());
             var player = FakePlayerFactory.getMinecraft(l);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

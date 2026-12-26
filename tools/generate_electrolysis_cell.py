@@ -56,7 +56,7 @@ def main():
         'electrolysis.status.lowering': ('Lowering the electrode plates', '電極板を下ろしています', '正在降下电极'),
         'electrolysis.status.plates': ('Waiting for electrode plates: load them into the raised heads', '電極板待ち：上がっているヘッドに入れてください', '等待电极：装入升起的吊架'),
         'electrolysis.status.feed': ('Waiting for feed solution', '原料溶液待ち', '等待原料溶液'),
-        'electrolysis.status.power': ('Check both CEE wires on each electrode head', '電力不足：各電極ヘッド上面のCEE配線を確認してください', '检查每个电极吊架顶部的两根CEE电线'),
+        'electrolysis.status.power': ('Check both CEE wires on each electrode head', '電力不足：各電極ヘッド側面のCEE配線を確認してください', '检查每个电极吊架侧面的两根CEE电线'),
         'electrolysis.status.output': ('Product buffer full: pump out both gases and soda', '製品満杯：両方の気体と苛性ソーダを搬出してください', '产物满载：排出两路气体及烧碱'),
         'electrolysis.status.idle': ('Batch complete', 'バッチ完了', '批次完成'),
         'electrolysis.electric': ('%s V · %s A · %s kW', '%s V・%s A・%s kW', '%s V · %s A · %s kW'),

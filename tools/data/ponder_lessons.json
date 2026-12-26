@@ -2130,9 +2130,9 @@
     "zh_cn": "从空气分离工业气体"
   },
   "guide.manufacturing_hydrogen.step_1": {
-    "en_us": "Place a head on each basin and insert plates. Wire both terminals on each electrode head.",
-    "ja_jp": "各鉢に電極ヘッドを載せて極板を入れます。各電極ヘッド上面の2端子に配線します。",
-    "zh_cn": "每个盆上放吊架并装入极板，再给每个电极吊架顶部两端子接线。"
+    "en_us": "Leave a block of air above the basin, then place the head. Insert plates and wire both side terminals.",
+    "ja_jp": "鉢の上を１マス空けてヘッドを置き、極板を入れて側面の２端子に配線します。",
+    "zh_cn": "盆上方留一格再放吊架并装入极板，再给每个电极吊架侧面两端子接线。"
   },
   "guide.manufacturing_hydrogen.step_2": {
     "en_us": "Pump water into any basin face and right-click the head empty-handed. Amounts are per plate per 100 ticks.\n%s → %s",
@@ -2755,9 +2755,9 @@
     "zh_cn": "不锈钢盆电解槽"
   },
   "electrolysis_cell.shape": {
-    "en_us": "Pair one stainless basin with one electrode head.",
-    "ja_jp": "ステンレス鉢1個と電極ヘッド1個で独立した電解槽になります。",
-    "zh_cn": "每个不锈钢盆与一个电极吊架组成独立电解槽。"
+    "en_us": "Leave one air block between the stainless basin and the head above it.",
+    "ja_jp": "ステンレス鉢の真上に１ブロック空けて電極ヘッドを置きます。",
+    "zh_cn": "在不锈钢盆正上方留一格空气，再放置电极吊架。"
   },
   "electrolysis_cell.extend": {
     "en_us": "Adjacent basins stay separate. Feed and wire each cell individually.",
@@ -2790,9 +2790,9 @@
     "zh_cn": "任意面均可进液。下半部细管回收液体产物。"
   },
   "electrolysis_cell.wire": {
-    "en_us": "Wire both terminals on top of each electrode head to CEE. At 400 V each plate uses 1 kW, or 700 W for stainless steel.",
-    "ja_jp": "各電極ヘッド上面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ステンレス鋼は700 Wです。",
-    "zh_cn": "将每个电极吊架顶部两个端子接入CEE。400 V时普通极板每片消耗1 kW，不锈钢极板700 W。"
+    "en_us": "Wire both terminals on the sides of each electrode head to CEE. At 400 V each plate uses 1 kW, or 700 W for stainless steel.",
+    "ja_jp": "各電極ヘッド側面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ステンレス鋼は700 Wです。",
+    "zh_cn": "将每个电极吊架侧面两个端子接入CEE。400 V时普通极板每片消耗1 kW，不锈钢极板700 W。"
   },
   "electrolysis_cell.run": {
     "en_us": "Right-click a head empty-handed to start. Current flows once all electrodes are down.",
@@ -4585,9 +4585,9 @@
     "zh_cn": "用泵将盐水送入盆中。任何面都可以进液。"
   },
   "electrolysis_cell.connect": {
-    "ja_jp": "ワイヤーを持ち、電源の両極をヘッドの端子に１本ずつつなぎます。",
-    "en_us": "Use the wire spool to connect each supply pole to a separate terminal on the head.",
-    "zh_cn": "用线轴将电源两极分别接到电极头的两个端子。"
+    "ja_jp": "電源の両極を本体側面の端子につなぎます。蓋までは配線済みです。",
+    "en_us": "Wire each pole to a side terminal. The lid is already wired.",
+    "zh_cn": "将电源两极分别接到侧面端子。盖板已预接线。"
   },
   "electrolysis_cell.plus": {
     "ja_jp": "鉢の上半分に細管を接続します。＋端子側に出るのは塩素です。",

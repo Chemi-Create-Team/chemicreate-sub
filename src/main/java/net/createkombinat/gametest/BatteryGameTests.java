@@ -60,10 +60,10 @@ public class BatteryGameTests {
         boolean enabled = owner.enabled();
         for (int pin = 0; pin < 2; pin++) {
             var source = new InWorldNode(pin, battery);
-            var target = new InWorldNode(pin, at.above());
+            var target = new InWorldNode(pin, at.above(2));
             for (int click = 0; click < 2; click++) {
                 boolean head = click != pin;
-                var pos = head ? at.above() : battery;
+                var pos = head ? at.above(2) : battery;
                 var hit = new BlockHitResult((head ? target : source).getPosition(level), Direction.UP, pos, false);
                 var result = level.getBlockState(pos).useItemOn(spool, level, player, hand, hit);
                 if (head) h.assertTrue(result == net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION, "Skip plate lift");

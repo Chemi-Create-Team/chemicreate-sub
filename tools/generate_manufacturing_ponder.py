@@ -363,7 +363,7 @@ route('air', ('Separating industrial gases from air', '空気から工業用ガ�
 ])
 
 route('hydrogen', ('Making hydrogen by water electrolysis', '水の電解で水素を作る', '电解水制取氢气'), ['hydrogen_gas_bucket', 'minecraft:water_bucket'], [
-    step('electrolyzer', None, 'Place a head on each basin and insert plates. Wire both terminals on each electrode head.', '各鉢に電極ヘッドを載せて極板を入れます。各電極ヘッド上面の2端子に配線します。', '每个盆上放吊架并装入极板，再给每个电极吊架顶部两端子接线。', 'asbestos_wrapped_electrode'),
+    step('electrolyzer', None, 'Leave a block of air above the basin, then place the head. Insert plates and wire both side terminals.', '鉢の上を１マス空けてヘッドを置き、極板を入れて側面の２端子に配線します。', '盆上方留一格再放吊架并装入极板，再给每个电极吊架侧面两端子接线。', 'asbestos_wrapped_electrode'),
     step('electrolyzer', 'operation:water_electrolysis', 'Feed water from below and right-click a head empty-handed. Wire both terminals to the power supply.', '底から水を入れ、空手でヘッドを右クリックします。両端子を電源につなぎます。', '从底部供水，空手右击吊架。将两个端子接到电源上。'),
     step('electrolyzer', None, 'Take hydrogen and oxygen separately from the two long sides. Keep the pipes apart and leave room at both receivers.', '長い両側面から水素と酸素を別々に取り出します。配管を分け、両方の回収先に空きを作ります。', '从两条长边侧面分别取出氢和氧。管道分开，并为两处接收端留出空间。', 'hydrogen_gas_bucket'),
 ])
@@ -513,7 +513,7 @@ route('fluorine', ('From fluorite to fluorine', '蛍石からフッ素を作る'
     ['fluorite'], [
     step('crushing', 'crushing/calcite_to_fluorite', 'Crush calcite with Crushing Wheels to collect fluorite (50%) and bone meal. A Millstone gives only bone meal.', '粉砕ホイールで方解石を粉砕し、蛍石（50％）と骨粉を集めます。石臼では骨粉しか得られません。', '用粉碎轮粉碎方解石，获得萤石（50%）和骨粉。磨石只能得到骨粉。'),
     step('vessel', 'pressure_reaction/hydrogen_fluoride', 'Heat fluorite with sulfuric acid in an impeller vessel. Recover hydrogen fluoride gas from the top through corrosion-resistant equipment.', '撹拌槽で蛍石と硫酸を加熱し、フッ化水素を作ります。気体は上面から対応する耐食設備で回収します。', '在搅拌槽中加热萤石与硫酸，通过顶部的相应耐腐蚀设备回收氟化氢气体。', output_at=(4, 6, 4)),
-    step('electrolyzer', None, 'Place a head on each basin and insert plates. Wire both terminals on each electrode head.', '各鉢に電極ヘッドを載せて極板を入れます。各電極ヘッド上面の2端子に配線します。', '每个盆上放吊架并装入极板，再给每个电极吊架顶部两端子接线。', 'asbestos_wrapped_electrode'),
+    step('electrolyzer', None, 'Leave a block of air above the basin, then place the head. Insert plates and wire both side terminals.', '鉢の上を１マス空けてヘッドを置き、極板を入れて側面の２端子に配線します。', '盆上方留一格再放吊架并装入极板，再给每个电极吊架侧面两端子接线。', 'asbestos_wrapped_electrode'),
     step('electrolyzer', 'operation:fluoride_electrolysis', 'Feed hydrogen fluoride below. Right-click the head empty-handed and collect hydrogen and fluorine on opposite sides.', '底面からフッ化水素を入れ、空手でヘッドを右クリックします。両側面から水素とフッ素を分けて回収します。', '从底部供氟化氢，空手右击吊架，从两侧分别收取氢气和氟气。'),
 ])
 

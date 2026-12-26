@@ -56,7 +56,7 @@ final class SurvivalWaterElectrolysis {
         this.leach = leach;
         cell = leach.east(10).south(5);
         oxygenPump = cell.west(3).south(2);
-        panel = cell.above();
+        panel = cell.above(2);
         rotor = cell.offset(13, 4, -3);
         brush = rotor.east();
         boiler = rotor.west(2).below(4);
@@ -124,10 +124,10 @@ final class SurvivalWaterElectrolysis {
         // The casing and the two control units are ordinary early-Create parts; their placed recipes are listed in the playtest report.
         putCrafted(CEElectrolysis.CELL.asItem(), cell);
         place(level, cell, level.getBlockState(cell).setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
-        place(level, cell.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
+        place(level, cell.above(2), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
         var asbestos = CEItems.ASBESTOS.get();
         crafting.craft(CEElectrolysis.ELECTRODE_PLATE.get(), 4, 1, asbestos, copper, asbestos, asbestos, iron, asbestos, asbestos, copper, asbestos);
-        for (int i = 0; i < 2; i++) crafting.useHeld(CEElectrolysis.ELECTRODE_PLATE.get(), cell.above(), Direction.UP);
+        for (int i = 0; i < 2; i++) crafting.useHeld(CEElectrolysis.ELECTRODE_PLATE.get(), cell.above(2), Direction.UP);
         buildSpoolsAndPump(copper, shaft);
         buildAlternator(wet);
         var suction = cell.south(6).below(2);

@@ -32,9 +32,9 @@ public class ElectrolysisCellGameTests {
         var along = facing.getAxis() == Direction.Axis.X ? Direction.EAST : Direction.SOUTH;
         for (int n = 0; n < length; n++) {
             level.setBlock(minimum.relative(along, n), CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, facing.getAxis()), 3);
-            level.setBlock(minimum.relative(along, n).above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, facing.getAxis()), 3);
+            level.setBlock(minimum.relative(along, n).above(2), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, facing.getAxis()), 3);
         }
-        var panel = minimum.above();
+        var panel = minimum.above(2);
         var owner = (ElectrolysisControllerBlockEntity) level.getBlockEntity(panel);
         owner.validate();
         return owner;
@@ -60,7 +60,7 @@ public class ElectrolysisCellGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
-    public static void pressLidAndTerminalsTravelTogether(GameTestHelper h) {
+    public static void pressKeepsGapAndFixedTerminals(GameTestHelper h) {
         var level = h.getLevel();
         for (var face : new Direction[]{Direction.NORTH, Direction.EAST}) {
             var owner = assemble(level, h.absolutePos(new BlockPos(face == Direction.NORTH ? 3 : 6, 1, 3)), 1, face);
@@ -72,13 +72,15 @@ public class ElectrolysisCellGameTests {
                 head.lower(down);
                 turn(head, 17);
                 var shape = state.getShape(level, pos);
-                double lift = down ? 0 : 11.5;
-                h.assertTrue(shape.min(Direction.Axis.Y)*16 == lift && shape.max(Direction.Axis.Y)*16 == 32, "Lid seats on rim and housing stays up");
+                h.assertTrue(level.isEmptyBlock(pos.below()) && pos.below(2).equals(owner.cells().getFirst().getBlockPos()), "Leave one air block above basin");
+                h.assertTrue(shape.min(Direction.Axis.Y)*16 == 2 && shape.max(Direction.Axis.Y)*16 == 16, "Shape stays at press height");
                 for (var node : block.getNodePositions(level, pos, state).values()) {
                     double lateral = face == Direction.NORTH ? node.x : node.z;
-                    h.assertTrue(Math.abs(lateral*16-8)==6 && node.y*16 == lift+3.5, "Terminal follows lid: " + node);
+                    h.assertTrue(Math.abs(lateral*16-8)==9 && node.y*16 == 8, "Fixed side terminal: " + node);
                 }
             }
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            h.assertTrue(!owner.structure().intact(level) && net.createkombinat.block.ElectrolysisStructure.find(level, pos) == null, "Blocked stroke prevents assembly");
         }
         h.succeed();
     }
