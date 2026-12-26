@@ -109,6 +109,7 @@ public final class ForcedDraftCoolerPartBlock extends Block implements EntityBlo
         if (!level.isClientSide) {
             prepareRemoval(level, base, context.getPlayer());
             level.destroyBlock(context.getClickedPos(), false);
+            com.simibubi.create.content.equipment.wrench.IWrenchable.playRemoveSound(context.getLevel(), context.getClickedPos());
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

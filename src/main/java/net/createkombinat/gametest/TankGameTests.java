@@ -23,7 +23,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PipeBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
@@ -47,11 +47,38 @@ public final class TankGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void tankCasingUsesCreateBasinSound(GameTestHelper helper) {
-        SoundType basinSound = AllBlocks.BASIN.get().defaultBlockState().getSoundType();
-        helper.assertTrue(basinSound == SoundType.NETHERITE_BLOCK
-                && CEBlocks.TANK_CASING.get().defaultBlockState().getSoundType() == basinSound,
-            "Tank casing uses the Create Basin placement sound");
+    public static void allEquipmentUsesReferenceSoundsAndSupportsWrench(GameTestHelper helper) {
+        for (var block : BuiltInRegistries.BLOCK) {
+            var id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals(CreateKombinat.MOD_ID) || block instanceof net.minecraft.world.level.block.LiquidBlock) continue;
+            var state = block.defaultBlockState();
+            var reference = switch (id.getPath()) {
+                case "corrosion_resistant_tank" -> AllBlocks.FLUID_TANK.getDefaultState();
+                case "lead_acid_battery" -> com.george_vi.electroenergetics.CEEBlocks.ACCUMULATOR.getDefaultState();
+                case "instrument_link" -> AllBlocks.STOCK_LINK.getDefaultState();
+                default -> id.getPath().endsWith("_pipe") ? AllBlocks.FLUID_PIPE.getDefaultState()
+                    : AllBlocks.RAILWAY_CASING.getDefaultState();
+            };
+            helper.assertTrue(state.getSoundType() == reference.getSoundType()
+                && state.getSoundType(helper.getLevel(), BlockPos.ZERO, null) == reference.getSoundType(), "Sound mismatch " + id);
+            helper.assertTrue(com.simibubi.create.AllTags.AllBlockTags.WRENCH_PICKUP.matches(state)
+                || block instanceof com.simibubi.create.content.equipment.wrench.IWrenchable, "Missing wrench support " + id);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_empty")
+    public static void tankCasingWrenchPickup(GameTestHelper helper) {
+        var pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, CEBlocks.TANK_CASING.get());
+        var at = helper.absolutePos(pos);
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.setItemInHand(hand, com.simibubi.create.AllItems.WRENCH.asStack());
+        player.setShiftKeyDown(true);
+        player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, hand,
+            new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.NORTH, at, false)));
+        helper.assertTrue(helper.getLevel().isEmptyBlock(at) && player.getInventory().contains(new net.minecraft.world.item.ItemStack(CEBlocks.TANK_CASING.get())), "Casing recovered into inventory");
         helper.succeed();
     }
 

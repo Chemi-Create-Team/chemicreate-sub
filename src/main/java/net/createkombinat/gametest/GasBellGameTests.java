@@ -216,11 +216,11 @@ public final class GasBellGameTests {
         inlet.drain(1001,EXECUTE);h.assertTrue(be.gas().isEmpty() && inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),1000),EXECUTE)==1000,"An empty holder accepts the next gas");h.succeed();
     }
     @GameTest(template="test_platform")
-    public static void nativeShiftWrenchPurgesThroughAnyMember(GameTestHelper h) {
+    public static void nativeShiftWrenchRecoversChargedMember(GameTestHelper h) {
         var be=holder(h);port(h,be.getBlockPos()).fill(nitrogen(1000),EXECUTE);var at=be.getBlockPos().offset(2,1,0);
         var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);player.setItemInHand(InteractionHand.MAIN_HAND,AllItems.WRENCH.asStack());player.setShiftKeyDown(true);
         player.getMainHandItem().useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(at),Direction.NORTH,at,false)));player.setShiftKeyDown(false);
-        h.assertTrue(h.getLevel().getBlockState(at).is(CEGasBell.TANK.get()) && be.gas().isEmpty(),"A member purges the shared gas instead of being picked up while charged");h.succeed();
+        h.assertFalse(h.getLevel().getBlockState(at).is(CEGasBell.TANK.get()),"Wrench recovers a charged member");h.succeed();
     }
     @GameTest(template="test_platform",timeoutTicks=160)
     public static void anObstacleStopsTheRoofAndRemovalRestartsIt(GameTestHelper h) {

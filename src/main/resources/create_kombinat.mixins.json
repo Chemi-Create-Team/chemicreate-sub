@@ -30,6 +30,7 @@
     "PipeFlowFacesMixin",
     "PlantTankItemMixin",
     "BlockItemPlacementMixin",
+    "BlockSoundAccess",
     "GameTestRegistryMixin",
     "GameTestShutdownMixin",
     "LivingEntityMixin",

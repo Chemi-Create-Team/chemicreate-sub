@@ -59,6 +59,7 @@ public class CoolingFanBlock extends KineticBlock implements IBE<CoolingFanBlock
         if (!context.getLevel().isClientSide) {
             Player player=context.getPlayer();
             breakAssembly(context.getLevel(),context.getClickedPos(),player,false);
+            com.simibubi.create.content.equipment.wrench.IWrenchable.playRemoveSound(context.getLevel(), context.getClickedPos());
             if (player==null || !player.isCreative()) {
                 ItemStack stack=new ItemStack(CEProcessBlocks.SHROUDED_COOLING_FAN.get());
                 if (player!=null) player.getInventory().placeItemBackInInventory(stack); else Block.popResource(context.getLevel(),context.getClickedPos(),stack);

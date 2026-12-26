@@ -2995,9 +2995,9 @@
     "zh_cn": "不适合的气体会被拒收，不会爆炸。使用低温至常温、常压、无腐蚀性的气体。"
   },
   "gas_bell.purge": {
-    "en_us": "Sneak-right-click with a wrench to purge the contents. Normal wrench use toggles windows.",
-    "ja_jp": "Shift＋レンチ右クリックで中身をパージします。通常のレンチ操作は窓の切り替えです。",
-    "zh_cn": "潜行持扳手右键可吹扫清空，普通扳手操作切换观察窗。"
+    "en_us": "Sneak-right-click with a wrench to remove a block and release the gas. Normal wrench use toggles windows.",
+    "ja_jp": "Shift＋レンチ右クリックで部材を回収するとガスが放出されます。通常のレンチ操作は窓の切り替えです。",
+    "zh_cn": "潜行持扳手右键可回收部件并释放气体，普通扳手操作切换观察窗。"
   },
   "guide.pipe_pressure.step_0": {
     "en_us": "Feed a fluid with the required pressure grade and check the pipe pressure gauge. The burner heats fluid; it does not raise its pressure grade.",

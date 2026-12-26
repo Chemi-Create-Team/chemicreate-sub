@@ -228,6 +228,7 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
             boolean empty = true;
             for (int j = 0; j < NarrowBE.CELLS; j++) empty &= !be.occupied(j);
             if (empty) level.destroyBlock(pos, false);
+            com.simibubi.create.content.equipment.wrench.IWrenchable.playRemoveSound(context.getLevel(), context.getClickedPos());
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

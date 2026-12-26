@@ -1,6 +1,12 @@
 package net.createkombinat.registry;
 
+import com.george_vi.electroenergetics.CEEBlocks;
+import com.simibubi.create.AllBlocks;
 import net.createkombinat.CreateKombinat;
+import net.createkombinat.mixin.BlockSoundAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.createkombinat.block.LargeFlywheelBlock;
 import net.createkombinat.block.TankCasingBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -31,6 +37,22 @@ public class CEBlocks {
     }
 
     public static void register(IEventBus modEventBus) {
+        modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CEBlocks::applySounds));
         BLOCKS.register(modEventBus);
+    }
+
+    private static void applySounds() {
+        BuiltInRegistries.BLOCK.forEach(block -> {
+            var id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals(CreateKombinat.MOD_ID) || block instanceof LiquidBlock) return;
+            BlockState reference = switch (id.getPath()) {
+                case "corrosion_resistant_tank" -> AllBlocks.FLUID_TANK.getDefaultState();
+                case "lead_acid_battery" -> CEEBlocks.ACCUMULATOR.getDefaultState();
+                case "instrument_link" -> AllBlocks.STOCK_LINK.getDefaultState();
+                default -> id.getPath().endsWith("_pipe") ? AllBlocks.FLUID_PIPE.getDefaultState()
+                    : AllBlocks.RAILWAY_CASING.getDefaultState();
+            };
+            ((BlockSoundAccess) block).createKombinat$setSoundType(reference.getSoundType());
+        });
     }
 }

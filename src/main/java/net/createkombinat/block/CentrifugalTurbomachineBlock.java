@@ -149,6 +149,7 @@ public final class CentrifugalTurbomachineBlock extends KineticBlock implements 
         if (!level.isClientSide) {
             prepareRemoval(level, centre, context.getPlayer());
             level.destroyBlock(context.getClickedPos(), false);
+            com.simibubi.create.content.equipment.wrench.IWrenchable.playRemoveSound(context.getLevel(), context.getClickedPos());
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

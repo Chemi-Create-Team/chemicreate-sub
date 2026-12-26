@@ -161,8 +161,8 @@ public class ProtrudingShapePlacementGameTests {
         try {
             var blocks = java.util.List.of(net.createkombinat.registry.CETransport.IRON_TANK.get(),
                 net.createkombinat.registry.CEElectrolysis.CELL.get(), CEHeating.SMART_PIPE.get(), Blocks.STONE);
-            var references = java.util.List.of(AllBlocks.FLUID_TANK.getDefaultState(), AllBlocks.BASIN.getDefaultState(),
-                AllBlocks.RAILWAY_CASING.getDefaultState(), Blocks.STONE.defaultBlockState());
+            var references = java.util.List.of(AllBlocks.FLUID_TANK.getDefaultState(), AllBlocks.RAILWAY_CASING.getDefaultState(),
+                AllBlocks.FLUID_PIPE.getDefaultState(), Blocks.STONE.defaultBlockState());
             for (int i = 0; i < blocks.size(); i++) {
                 heard.clear();
                 var expected = references.get(i).getSoundType(h.getLevel(), at, null).getPlaceSound();
