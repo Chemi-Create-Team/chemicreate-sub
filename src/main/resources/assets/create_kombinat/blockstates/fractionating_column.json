@@ -598,6 +598,24 @@
     },
     {
       "when": {
+        "width": 1,
+        "section": "base|service|body|band"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/corners"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "section": "single|top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/corners_top"
+      }
+    },
+    {
+      "when": {
         "cut": 1
       },
       "apply": {

@@ -168,6 +168,33 @@ def column_rims(multipart):
         multipart.append({'when':{'width':1,'section':sections},'apply':{'model':NS+path}})
 
 
+def column_corners(multipart):
+    """Fold a one-texel lip over each side of each corner, just inside the horizontal rims."""
+    from generate_stirred_tank_vessel import octagon, obj_model, vertical_face
+    outer, inner = octagon(OCT_R + .875), octagon(OCT_R)
+
+    def along(a, b):
+        length = math.dist(a, b)
+        return tuple(x + (y - x) / length for x, y in zip(a, b))
+
+    # The ends sit inside the foot and band. Stop at the top rim below the lid.
+    for name, height, sections in [('corners', 16, 'base|service|body|band'),
+                                   ('corners_top', 14, 'single|top')]:
+        faces = []
+        for i, corner in enumerate(outer):
+            after = (i + 1) % 8
+            profile = [along(inner[i], inner[after]), along(corner, outer[after]),
+                       corner, along(corner, outer[i-1]), along(inner[i], inner[i-1])]
+            for a, b, u in zip(profile, profile[1:], (1, 5, 8, 7)):
+                mat, vertices, normal = vertical_face(a, b, 0, height, 'edge')
+                faces.append((mat, [(x, y, z, (u + int(s > 0))/16, v)
+                                    for x, y, z, s, v in vertices], normal))
+        path = 'block/fractionating_column/' + name
+        texture = NS + 'block/fractionating_column/edge'
+        write(A/'models'/(path+'.json'), obj_model(path, faces, {'edge': texture, 'particle': texture}))
+        multipart.append({'when': {'width': 1, 'section': sections}, 'apply': {'model': NS + path}})
+
+
 def column_assets():
     column_walls()
     multipart=[]
@@ -180,6 +207,7 @@ def column_assets():
     SHAPES['1_0_band']=octagon_shape('band')
     multipart.append({'when':{'width':1,'section':'band'},'apply':column_apply('body')})
     column_rims(multipart)
+    column_corners(multipart)
     return multipart
 
 
