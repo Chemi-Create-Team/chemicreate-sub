@@ -324,26 +324,8 @@ def internal_textures():
 
 
 def stirred_tank(state):
-    """The stirred tank: the shared cells and hatch with a side that stretches the separator's middle panel across the whole face.
-
-    The Create RECTANGLE sheet has columns single, left, middle, right and rows top, middle, bottom, single. Across a face the panel's own
-    7 px frame and rounded corner sit at both ends and its striped plate repeats every block between them."""
-    src = Image.open(A / 'textures/block/tank/ammonia_separator_connected.png').convert('RGBA')
-    def source_column(x, width=48):
-        # Column in a three-wide face of the original sheet: the panel frame starts 9 px in and ends 9 px before the right edge.
-        return 9 + x if x < 7 else 38 - (width - 1 - x) if x >= width - 7 else 16 + (x - 7) % 16
-    sheet = Image.new('RGBA', (64, 64))
-    for tx in range(4):
-        for ty in range(4):
-            for y in range(16):
-                for x in range(16):
-                    if tx == 0: face_x = x if x < 7 else 32 + x if x >= 9 else x
-                    else: face_x = (tx - 1) * 16 + x
-                    sx = source_column(face_x)
-                    tile = 1 if sx < 16 else 2 if sx < 32 else 3
-                    sheet.putpixel((tx * 16 + x, ty * 16 + y), src.getpixel((tile * 16 + sx % 16, ty * 16 + y)))
-    sheet.save(A / 'textures/block/tank/stirred_tank_connected.png')
-    sheet.crop((0, 48, 16, 64)).save(A / 'textures/block/tank/stirred_tank.png')
+    from plant_steel import stirred_tank as generate_side
+    generate_side()
     # Each shared cell model in stirred_tank/parts only swaps the side texture.
     for part in state['multipart']:
         model = part['apply']['model']

@@ -60,6 +60,19 @@ def column():
 
 def stirred_tank():
     name = "stirred_tank"
+    # The 3-wide tank's centre tile carries a single reflection across all three rows.
+    source = Image.open(ROOT / 'tank/ammonia_separator_connected.png').convert('RGB')
+    tones = dict(zip(sorted(rgb for _, rgb in source.getcolors()), (1, 2, 3, 5, 6, 7)))
+
+    def reflection(x, v):
+        # Skip the donor tank's horizontal rims; the vessel has its own rails.
+        if v < 16:
+            v = 7 + (v-3)*8//12
+        elif 32 <= v < 48:
+            v = 32 + (v-32)*8//12
+        elif v >= 48:
+            v -= 32
+        return tones[source.getpixel((x, v))]
     # Create RECTANGLE: single/left/middle/right across and top/middle/bottom/single down.
     def face(u, v):
         col, x = divmod(u, 16)
@@ -75,7 +88,7 @@ def stirred_tank():
             return (2, 6, 3)[y - 13] - (1 if distance < 3 else 0)
         if col == 0:
             if distance >= 3:
-                return rolled(x, y, '2344566666554432')
+                return reflection(30 + x, v)
             return panel(x, y)
         if distance < 5:
             # Segmented corner posts sit outside the continuous inner sheet.
@@ -88,27 +101,16 @@ def stirred_tank():
             return 5 if left else 3
         if distance == 7 and y % 8 in (3, 4):
             return 8 if y % 8 == 3 else 2
-        ramps = ('', '2222223444555555', '5555655556555555', '5555544433222222')
-        return rolled(x, y, ramps[col])
+        if col == 2:
+            return reflection(32 + x, v)
+        if distance < 9:
+            return 3
+        if distance < 12:
+            return 4
+        return 5
 
     palette = finish(0, 3, 6)
-    from generate_column_textures import finish_panel
-
-    image = Image.new("RGB", (64, 64))
-    image.putdata([palette[face(x, y)] for y in range(64) for x in range(64)])
-    original = image.copy()
-    for row in range(4):
-        for col in range(4):
-            x, y = col*16, row*16
-            tile = image.crop((x, y, x+16, y+16))
-            finish_panel(tile, 0, 16, (col+row*3) % 4)
-            # Keep posts, fasteners and the top and bottom rails intact.
-            left, right = ((3,13), (8,16), (0,16), (0,8))[col]
-            top = 3 if row in (0,3) else 0
-            bottom = 13 if row in (2,3) else 16
-            image.paste(tile.crop((left, top, right, bottom)), (x+left, y+top))
-    image = Image.blend(original, image, 0.5)
-    image.save(ROOT / 'tank' / (name + '_connected.png'))
+    image = sheet('tank/' + name + '_connected', 64, palette, face)
     image.crop((0, 48, 16, 64)).save(ROOT / 'tank' / (name + '.png'))
 
 
