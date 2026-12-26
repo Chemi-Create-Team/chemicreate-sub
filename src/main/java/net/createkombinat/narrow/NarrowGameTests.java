@@ -53,6 +53,22 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void pumpWrenchReversesOutlet(GameTestHelper h) {
+        var be = pipe(h,3,3);
+        be.install(0,0,NS,true);
+        drive(be,0,64);
+        var pos = be.getBlockPos();
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(.25,.46875,.5),Direction.UP,pos,false);
+        var ctx = new net.minecraft.world.item.context.UseOnContext(h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL),net.minecraft.world.InteractionHand.MAIN_HAND,hit);
+        h.assertTrue(NarrowFlow.output(be,0)==Direction.SOUTH,"Positive RPM outlet");
+        NarrowRegistry.BLOCK.get().onWrenched(be.getBlockState(),ctx);
+        h.assertTrue(NarrowFlow.output(be,0)==Direction.NORTH,"Wrench flips the outlet");
+        drive(be,0,-64);
+        h.assertTrue(NarrowFlow.output(be,0)==Direction.SOUTH,"Negative RPM flips the outlet again");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
     public static void burstOnlyIncompatibleLanes(GameTestHelper h) {
         var be = pipe(h,3,3);
         var chlorine = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(),32);

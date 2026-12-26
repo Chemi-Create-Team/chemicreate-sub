@@ -81,10 +81,10 @@ public final class NarrowFlow {
         };
     }
 
-    private static Direction output(NarrowBE be, int i) {
+    static Direction output(NarrowBE be, int i) {
+        boolean positive = (NarrowDrive.speed(be,i) >= 0) != be.reversed(i);
         for (var d : Direction.values())
-            if (open(be,i,d) && (d.getAxisDirection() == Direction.AxisDirection.POSITIVE)
-                == ((NarrowDrive.speed(be,i) > 0) != be.reversed(i))) return d;
+            if (open(be,i,d) && (d.getAxisDirection() == Direction.AxisDirection.POSITIVE) == positive) return d;
         return null;
     }
 

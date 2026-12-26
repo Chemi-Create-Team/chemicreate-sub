@@ -114,11 +114,24 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
             var vc = buffers.getBuffer(RenderType.solid());
             if (be.group(i)!=i) bridge(be,i,ms,vc,light);
             int c = be.corner(i);
-            boolean pump = be.pump(i);
+            if (be.pump(i)) {
+                var outlet = NarrowFlow.output(be,i);
+                if (outlet == null) continue;
+                ms.pushPose();
+                var axis = outlet.getAxis();
+                ms.translate(axis==Direction.Axis.X?.5:(c&1)==0?.25:.75,
+                    axis==Direction.Axis.Y?.5:(c&2)==0?.25:.75,
+                    axis==Direction.Axis.Z?.5:(c&4)==0?.25:.75);
+                ms.mulPose(outlet.getRotation());
+                ms.translate(-.5,-.5,-.5);
+                CachedBuffers.partial(PUMP,be.getBlockState()).light(light).renderInto(ms,vc);
+                ms.popPose();
+                continue;
+            }
             ms.pushPose();
             ms.translate((c&1)==0?.25:.75,(c&2)==0?.25:.75,(c&4)==0?.25:.75);
             int mask = be.mask(i);
-            boolean joint = !pump && mask != NarrowBE.straight(Direction.Axis.X)
+            boolean joint = mask != NarrowBE.straight(Direction.Axis.X)
                 && mask != NarrowBE.straight(Direction.Axis.Y) && mask != NarrowBE.straight(Direction.Axis.Z);
             Direction front = Direction.SOUTH;
             for (var d : Direction.values()) {
@@ -142,7 +155,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
                         com.simibubi.create.foundation.fluid.FluidRenderer.renderFluidStream(fluid, face, .33f, 1, false, buffers, ms, light);
                     ms.popPose();
                 }
-            } else draw(be,ms,vc,light,pump ? PUMP : parts(be,i).core,front,0,1);
+            } else draw(be,ms,vc,light,parts(be,i).core,front,0,1);
             ms.popPose();
         }
     }

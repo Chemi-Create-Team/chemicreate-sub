@@ -1,4 +1,4 @@
-"""Small stainless pipe fittings, in pixels. Local +Z is the pump outlet."""
+"""Small stainless pipe fittings, in pixels. Local +Y is the pump outlet."""
 import json
 from pathlib import Path
 
@@ -50,16 +50,22 @@ save('block/narrow/core',[fitting([5]*3,[11]*3)])
 save('block/narrow/collar',[fitting([5,5,8],[11,11,12],True)])
 save('block/narrow/arm',[cube([5,5,8],[11,11,12],'steel')])
 save('block/narrow/link',[cube([7,7,8],[9,9,12],'dark')])
-pump=[cube([5,5,5],[11,11,11],'body'),cube([4.95,4.95,5.5],[11.05,11.05,6],'dark'),
-      cube([5.35,5.35,10.5],[10.65,10.65,11.5],'brass')]
-for k in range(4):
-    for x,z in [(0,0),(-1,1),(1,1),(0,2),(0,-1)]:
-        a=[7.5+x,11.01,7+z];b=[8.5+x,11.07,8+z]
-        for _ in range(k):
-            a,b=[16-b[1],a[0],a[2]],[16-a[1],b[0],b[2]]
-        pump.append(cube(a,b,'mark'))
-save('block/narrow/pump',pump)
-tube=[cube([5,5,1],[11,11,5],'steel'),cube([5,5,11],[11,11,15],'steel'),flange(0),flange(15)]
 save('item/narrow_pipe',[cube([5,5,5],[11,11,11],'steel'),flange(4),flange(11)],True)
-save('item/narrow_pump',tube+pump,True)
 save('block/narrow_pipe',[])
+
+# Create's pump side sprite includes the direction triangle.
+textures.update(pump='create:block/pump',wood='minecraft:block/dark_oak_log')
+def pump_end(y):
+    end=cube([4.5,y,4.5],[11.5,y+3,11.5],'rim')
+    for side in ('north','south','east','west'):
+        end['faces'][side]=dict(texture='#pump',uv=[8,0,6.5,6],rotation=270)
+    for side in ('up','down'):
+        end['faces'][side]=dict(texture='#steel',uv=[11,11,16,16])
+    return end
+
+pump=[pump_end(0),pump_end(13)]
+save('block/narrow/pump',pump)
+drum=cube([5,3,5],[11,13,11],'wood')
+for face in drum['faces'].values():
+    face['uv']=[5,3,11,13]
+save('item/narrow_pump',pump+[drum],True)

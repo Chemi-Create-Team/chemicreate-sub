@@ -111,7 +111,11 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
         if (be.pump(i)) {
             int c = be.corner(i);
             int x = (c&1)==0?4:12, y = (c&2)==0?4:12, z = (c&4)==0?4:12;
-            shape = box(x-3,y-3,z-3,x+3,y+3,z+3);
+            boolean alongX = be.mask(i)==NarrowBE.straight(Direction.Axis.X);
+            boolean alongY = be.mask(i)==NarrowBE.straight(Direction.Axis.Y);
+            boolean alongZ = be.mask(i)==NarrowBE.straight(Direction.Axis.Z);
+            return box(alongX?0:x-3.5,alongY?0:y-3.5,alongZ?0:z-3.5,
+                alongX?16:x+3.5,alongY?16:y+3.5,alongZ?16:z+3.5);
         }
         for (Direction face : Direction.values()) {
             if (!NarrowFlow.open(be,i,face)) continue;
@@ -197,6 +201,7 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
                 if (offset < .1875 && be.cycleGroups()) return InteractionResult.SUCCESS;
             }
             be.cycle(i);
+            if (be.pump(i)) com.simibubi.create.content.equipment.wrench.IWrenchable.playRotateSound(context.getLevel(), context.getClickedPos());
         }
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
     }

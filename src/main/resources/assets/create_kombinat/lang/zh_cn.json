@@ -11,7 +11,7 @@
   "fluid.create_kombinat.saline_caustic_soda": "含盐烧碱溶液",
   "block.create_kombinat.saline_caustic_soda": "含盐烧碱溶液",
   "item.create_kombinat.saline_caustic_soda_bucket": "含盐烧碱溶液桶",
-  "create_kombinat.ponder.shared.narrow_lanes.drive": "在泵旁放置与管道平行的Create传动杆。单个泵可以从任意一侧驱动。",
+  "create_kombinat.ponder.shared.narrow_lanes.drive": "在泵旁放置与管道平行的Create传动杆。单个泵可以从任意一侧驱动。两端的三角形指示出口方向。用扳手右击可反转泵送方向。",
   "create_kombinat.ponder.shared.narrow_lanes.isolation": "同一列的两个泵共用三角形皮带。另一列没有自己的传动杆时保持停止。",
   "create_kombinat.ponder.shared.narrow_lanes.both": "独立驱动两侧传动杆。每列遵循各自的转速和方向。",
   "create_kombinat.ponder.shared.narrow_lanes.diagonal": "对角的两个泵可以由任意一侧传动杆通过两条独立皮带驱动。两侧都有传动杆时各自驱动同侧泵。",

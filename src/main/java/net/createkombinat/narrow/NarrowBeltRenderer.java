@@ -26,48 +26,50 @@ final class NarrowBeltRenderer {
         for (Axis axis : Axis.values()) {
             int mask = NarrowDrive.mask(be, axis);
             if (mask == 0) continue;
+            int idle = mask;
             for (int side = 0; side < 2; side++) {
                 int driven = NarrowDrive.assigned(be, axis, side);
                 if (driven == 0) continue;
                 var shaft = NarrowDrive.shaft(be, axis, side);
                 if (shaft == null) continue;
+                idle &= ~driven;
+                pulley(ms,buffers,be,shaft,axis,side == 0 ? -8 : 24,8,light);
+                pumpPulleys(ms,buffers,be,shaft,axis,driven,light);
                 float phase = AnimationTickHolder.getRenderTime(be.getLevel()) * shaft.getSpeed() / 504f;
                 if (axis == Axis.Z) phase = -phase;
                 if (driven == 6 || driven == 9) {
                     for (int q = 0; q < 4; q++)
                         if ((driven & 1 << q) != 0) {
-                            float depth = (q & 2) == 0 ? 4 : 12;
-                            pulley(ms,buffers,shaft,axis,side,depth,light);
+                            float depth = (q & 2) == 0 ? 5.5f : 10.5f;
                             loop(ms, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), axis, side, 1 << q, depth, phase, light, overlay);
                         }
                 } else {
-                    float depth = 8;
-                    if (Integer.bitCount(driven) == 1) {
-                        for (int i = 0; i < NarrowBE.CELLS; i++)
-                            if (be.occupied(i) && be.pump(i) && be.mask(i)==NarrowBE.straight(axis)
-                                && (driven & 1 << NarrowDrive.quadrant(be.corner(i),axis)) != 0)
-                                depth = (be.corner(i) & NarrowBE.axisBit(axis)) == 0 ? 4 : 12;
-                    }
-                    pulley(ms,buffers,shaft,axis,side,depth,light);
-                    loop(ms, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), axis, side, driven, depth, phase, light, overlay);
+                    loop(ms, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), axis, side, driven, 8, phase, light, overlay);
                 }
             }
+            if (idle != 0) pumpPulleys(ms,buffers,be,null,axis,idle,light);
         }
     }
 
-    private static void pulley(PoseStack ms, MultiBufferSource buffers, KineticBlockEntity shaft,
-                               Axis axis, int side, float depth, int light) {
+    private static void pumpPulleys(PoseStack ms, MultiBufferSource buffers, NarrowBE be, KineticBlockEntity shaft,
+                                    Axis axis, int mask, int light) {
+        for (int q=0;q<4;q++) if ((mask & 1 << q) != 0)
+            pulley(ms,buffers,be,shaft,axis,(q&1)==0 ? 4 : 12,(q&2)==0 ? 4 : 12,light);
+    }
+
+    private static void pulley(PoseStack ms, MultiBufferSource buffers, NarrowBE be, KineticBlockEntity shaft,
+                               Axis axis, int column, int row, int light) {
         float[] center = {.5f,.5f,.5f};
-        center[axis.ordinal()] = depth/16;
-        center[NarrowDrive.column(axis).ordinal()] = side == 0 ? -.5f : 1.5f;
+        center[NarrowDrive.column(axis).ordinal()] = column/16f;
+        center[NarrowDrive.row(axis).ordinal()] = row/16f;
         ms.pushPose();
         ms.translate(center[0],center[1],center[2]);
         if (axis == Axis.X) ms.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-90));
         if (axis == Axis.Z) ms.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90));
-        ms.mulPose(com.mojang.math.Axis.YP.rotation(KineticBlockEntityRenderer.getAngleForBe(shaft,shaft.getBlockPos(),axis)));
-        ms.scale(.8f,.5f,.8f);
+        if (shaft != null) ms.mulPose(com.mojang.math.Axis.YP.rotation(KineticBlockEntityRenderer.getAngleForBe(shaft,shaft.getBlockPos(),axis)));
+        ms.scale(.68f,5f/6,.68f);
         ms.translate(-.5,-.5,-.5);
-        CachedBuffers.partial(AllPartialModels.BELT_PULLEY,shaft.getBlockState()).light(light)
+        CachedBuffers.partial(AllPartialModels.BELT_PULLEY,be.getBlockState()).light(light)
             .renderInto(ms,buffers.getBuffer(RenderType.solid()));
         ms.popPose();
     }
@@ -80,19 +82,18 @@ final class NarrowBeltRenderer {
         strip(ms, vc, axis, track.outer(), track.inner(), depth, phase, light, overlay);
     }
 
-    // Wrap the square pump housings and round driver together, with clearance at the corners.
+    private static void addPulley(List<Vector2f> points, int x, int y) {
+        for (int i=0;i<16;i++) {
+            double angle = Math.PI*i/8;
+            points.add(new Vector2f(x+3.2f*(float)Math.cos(angle),y+3.2f*(float)Math.sin(angle)));
+        }
+    }
+
     private static Track track(int side, int mask) {
         var points = new ArrayList<Vector2f>();
-        for (int i = 0; i < 16; i++) {
-            double angle = Math.PI * i / 8;
-            points.add(new Vector2f((side == 0 ? -8 : 24) + 3.3f*(float)Math.cos(angle), 8 + 3.3f*(float)Math.sin(angle)));
-        }
-        for (int q = 0; q < 4; q++) {
-            if ((mask & 1 << q) == 0) continue;
-            for (int i = 0; i < 4; i++)
-                points.add(new Vector2f(((q & 1) == 0 ? 4 : 12) + ((i & 1) == 0 ? -3.1f : 3.1f),
-                    ((q & 2) == 0 ? 4 : 12) + ((i & 2) == 0 ? -3.1f : 3.1f)));
-        }
+        addPulley(points, side == 0 ? -8 : 24, 8);
+        for (int q=0;q<4;q++) if ((mask & 1 << q) != 0)
+            addPulley(points,(q&1)==0 ? 4 : 12,(q&2)==0 ? 4 : 12);
         var centers = new ArrayList<Vector2f>();
         var first = points.stream().min(java.util.Comparator.comparingDouble(v -> v.x)).orElseThrow();
         var pivot = first;
@@ -126,6 +127,7 @@ final class NarrowBeltRenderer {
 
     private static void strip(PoseStack ms, VertexConsumer vc, Axis axis, List<Vector2f> path, List<Vector2f> inner,
                               float depth, float phase, int light, int overlay) {
+        float half = depth == 8 ? 3 : 2;
         float distance = phase - (float)Math.floor(phase);
         for (int i = 0; i < path.size(); i++) {
             var a = path.get(i);
@@ -142,16 +144,16 @@ final class NarrowBeltRenderer {
                 var from = new Vector2f(a).lerp(b,travelled/length);
                 var to = new Vector2f(a).lerp(b,(travelled+step)/length);
                 float end = u+step/16;
-                vertex(ms,vc,axis,from,depth-3,u,0,normalX,normalY,light,overlay,false);
-                vertex(ms,vc,axis,to,depth-3,end,0,normalX,normalY,light,overlay,false);
-                vertex(ms,vc,axis,to,depth+3,end,6f/16,normalX,normalY,light,overlay,false);
-                vertex(ms,vc,axis,from,depth+3,u,6f/16,normalX,normalY,light,overlay,false);
+                vertex(ms,vc,axis,from,depth-half,u,0,normalX,normalY,light,overlay,false);
+                vertex(ms,vc,axis,to,depth-half,end,0,normalX,normalY,light,overlay,false);
+                vertex(ms,vc,axis,to,depth+half,end,half/8,normalX,normalY,light,overlay,false);
+                vertex(ms,vc,axis,from,depth+half,u,half/8,normalX,normalY,light,overlay,false);
                 var c = inner.get(i);
                 var d = inner.get((i+1)%inner.size());
                 var startInner = new Vector2f(c).lerp(d,travelled/length);
                 var endInner = new Vector2f(c).lerp(d,(travelled+step)/length);
                 for (int side = -1; side <= 1; side += 2) {
-                    float z = depth+side*3;
+                    float z = depth+side*half;
                     vertex(ms,vc,axis,from,z,u,0,0,side,light,overlay,true);
                     vertex(ms,vc,axis,to,z,end,0,0,side,light,overlay,true);
                     vertex(ms,vc,axis,endInner,z,end,1f/16,0,side,light,overlay,true);
