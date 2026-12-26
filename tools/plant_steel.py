@@ -92,7 +92,23 @@ def stirred_tank():
         return rolled(x, y, ramps[col])
 
     palette = finish(0, 3, 6)
-    image = sheet('tank/' + name + '_connected', 64, palette, face)
+    from generate_column_textures import finish_panel
+
+    image = Image.new("RGB", (64, 64))
+    image.putdata([palette[face(x, y)] for y in range(64) for x in range(64)])
+    original = image.copy()
+    for row in range(4):
+        for col in range(4):
+            x, y = col*16, row*16
+            tile = image.crop((x, y, x+16, y+16))
+            finish_panel(tile, 0, 16, (col+row*3) % 4)
+            # Keep posts, fasteners and the top and bottom rails intact.
+            left, right = ((3,13), (8,16), (0,16), (0,8))[col]
+            top = 3 if row in (0,3) else 0
+            bottom = 13 if row in (2,3) else 16
+            image.paste(tile.crop((left, top, right, bottom)), (x+left, y+top))
+    image = Image.blend(original, image, 0.5)
+    image.save(ROOT / 'tank' / (name + '_connected.png'))
     image.crop((0, 48, 16, 64)).save(ROOT / 'tank' / (name + '.png'))
 
 
