@@ -551,6 +551,53 @@
     },
     {
       "when": {
+        "width": 1,
+        "section": "band"
+      },
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
+    },
+    {
+      "when": {
+        "width": 1,
+        "section": "single|base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/foot"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "section": "single|top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/rim"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "section": "service|band"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/band"
+      }
+    },
+    {
+      "when": {
         "cut": 1
       },
       "apply": {

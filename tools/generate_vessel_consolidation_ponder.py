@@ -66,7 +66,7 @@ def column_unit(levels):
         if y > 1:
             data.append(named(4, 'Controller', struct.pack('>q', packed)))
         scene.block(3, y, 3, NS+'fractionating_column', nbt=data, width='1', cell='0',
-                    section='base' if y == 1 else 'top' if y == height else 'service' if y == 2 else 'body',
+                    section='base' if y == 1 else 'top' if y == height else 'service' if y == 2 else 'band' if y % 2 == 0 else 'body',
                     inlet='1' if y == 3 else '0', cut='0')
     rated_pipe(scene, 4, 3, 3, 'stainless_steel_pipe', 'east', 'west')
     scene.pump(5, 3, 3, 'west')

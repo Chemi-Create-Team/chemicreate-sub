@@ -13,20 +13,38 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class ColumnLadderGameTests {
+    @GameTest(template = "test_fractionation")
+    public static void fifteenLayerColumnHasBandsEveryOtherLayer(GameTestHelper h) {
+        var origin = h.absolutePos(new BlockPos(5, 2, 5));
+        DistillationGameTests.build(h.getLevel(), origin, 1, 15);
+        for (int layer = 1; layer <= 15; layer++) {
+            var state = h.getLevel().getBlockState(origin.above(layer - 1));
+            var expected = switch (layer) {
+                case 1 -> Section.BASE;
+                case 2 -> Section.SERVICE;
+                case 4, 6, 8, 10, 12, 14 -> Section.BAND;
+                case 15 -> Section.TOP;
+                default -> Section.BODY;
+            };
+            h.assertTrue(state.getValue(FractionatingColumnBlock.SECTION) == expected, "Wrong section at layer " + layer);
+        }
+        h.succeed();
+    }
+
     private static void cell(GameTestHelper h, BlockPos at, int width, int cell, Section section) {
         h.getLevel().setBlock(h.absolutePos(at), CEDistillation.COLUMN.get().defaultBlockState()
             .setValue(FractionatingColumnBlock.WIDTH, width).setValue(FractionatingColumnBlock.CELL, cell).setValue(FractionatingColumnBlock.SECTION, section), 2);
     }
 
     @GameTest(template = "test_fractionation")
-    public static void onlyTheWestLadderCellsOfAColumnAboveItsBaseCanBeClimbed(GameTestHelper h) {
+    public static void onlyTheWestLadderCellsCanBeClimbedIncludingTheBase(GameTestHelper h) {
         var player = h.makeMockPlayer(GameType.SURVIVAL);
         BlockPos west = new BlockPos(4, 2, 4);
         cell(h, west.east(), 2, 3, Section.BODY);
         player.setPos(h.absolutePos(west).getX() + .5, h.absolutePos(west).getY(), h.absolutePos(west).getZ() + .5);
         h.assertTrue(player.onClimbable(), "A body cell on the ladder side of the column can be climbed from the west");
         cell(h, west.east(), 2, 3, Section.BASE);
-        h.assertTrue(!player.onClimbable(), "The base has no ladder");
+        h.assertTrue(player.onClimbable(), "The ladder starts at the base");
         cell(h, west.east(), 2, 0, Section.BODY);
         h.assertTrue(!player.onClimbable(), "Only the south-most cell of the west wall has the ladder");
         cell(h, west.east(), 1, 0, Section.SINGLE);

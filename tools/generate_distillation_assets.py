@@ -97,7 +97,7 @@ def octagon_model(section):
         textures.add('frame')
     if section in ('single','top'):
         elements += flat_lid(OCT_R,15)
-    x=C-OCT_R-0.1
+    x=C-OCT_R-1.1
     elements.append({'from':[x,0,2], 'to':[x,16,14], 'faces':{
         face:{'uv':uv,'texture':'#ladder'}
         for face,uv in [('west',[2,0,14,16]),('east',[14,0,2,16])]}})
@@ -108,6 +108,12 @@ def octagon_shape(section):
     layers=[(OCT_R,0,15 if top else 16)]
     if top:
         boxes.append([4,15,4,12,16,12])
+    if section in ('single','base'):
+        layers.append((OCT_R+1,0,1))
+    if top:
+        layers.append((OCT_R+1,14,15))
+    if section in ('service','band'):
+        layers.append((OCT_R+1,15,16))
     for R,y0,y1 in layers:
         d=R*math.sqrt(2)
         for step in range(6):
@@ -141,14 +147,45 @@ def column_walls():
                     'textures':{'plate':NS+'block/fractionating_column/'+plate}})
 
 
-def main():
-    textures();column_walls();multipart=[]
+def column_rims(multipart):
+    from generate_stirred_tank_vessel import octagon, obj_model, vertical_face
+    outer, inner = octagon(OCT_R+1), octagon(OCT_R)
+    for name, y, sections in [('foot',0,'single|base'), ('rim',14,'single|top'), ('band',15,'service|band')]:
+        faces=[]
+        for i,a in enumerate(outer):
+            b=outer[i-1]
+            mat,vertices,normal=vertical_face(a,b,y,y+1,'edge')
+            faces.append((mat,[(x,h,z,u/vertices[-1][3],.25+v) for x,h,z,u,v in vertices],normal))
+            for up in (False,True):
+                strip=[a,b,inner[i-1],inner[i]]
+                if not up:
+                    strip.reverse()
+                faces.append(('edge',[(x,y+int(up),z,u,v) for (x,z),(u,v) in
+                    zip(strip,[(0,.25),(1,.25),(1,.3125),(0,.3125)])],(0,1 if up else -1,0)))
+        path='block/fractionating_column/'+name
+        texture=NS+'block/fractionating_column/edge'
+        write(A/'models'/(path+'.json'),obj_model(path,faces,{'edge':texture,'particle':texture}))
+        multipart.append({'when':{'width':1,'section':sections},'apply':{'model':NS+path}})
+
+
+def column_assets():
+    column_walls()
+    multipart=[]
     for c in range(9):
         for section in SECTIONS:
             key=f'1_0_{section}'
             if key not in SHAPES:
                 SHAPES[key]=octagon_shape(section)
             multipart.append({'when':{'width':1,'cell':c,'section':section},'apply':column_apply(section)})
+    SHAPES['1_0_band']=octagon_shape('band')
+    multipart.append({'when':{'width':1,'section':'band'},'apply':column_apply('body')})
+    column_rims(multipart)
+    return multipart
+
+
+def main():
+    textures()
+    multipart=column_assets()
     for cut in range(1,4):
         model('outlet_'+str(cut),port('north','cut_'+str(cut)))
         multipart.append({'when':{'cut':cut},'apply':{'model':NS+'block/fractionating_column/outlet_'+str(cut)}})

@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "create_kombinat:models/block/fractionating_column/band.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "textures": {
+    "edge": "create_kombinat:block/fractionating_column/edge",
+    "particle": "create_kombinat:block/fractionating_column/edge"
+  }
+}

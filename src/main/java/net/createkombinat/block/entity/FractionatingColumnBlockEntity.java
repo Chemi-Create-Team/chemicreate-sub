@@ -147,7 +147,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         BlockPos origin=getController();int y=worldPosition.getY()-origin.getY();
         int x=worldPosition.getX()-origin.getX(),z=worldPosition.getZ()-origin.getZ();
         if (x<0 || x>=width || z<0 || z>=width || y<0 || y>=height) return;
-        var section=height==1 ? FractionatingColumnBlock.Section.SINGLE : y==0 ? FractionatingColumnBlock.Section.BASE : y==height-1 ? FractionatingColumnBlock.Section.TOP : y==1 ? FractionatingColumnBlock.Section.SERVICE : FractionatingColumnBlock.Section.BODY;
+        var section=FractionatingColumnBlock.Section.atLayer(y, height);
         int cut=0,inlet=0;
         if (width==DistillationProfile.REQUIRED_WIDTH && height>=2) {
             if (z==0 && x==(width-1)/2) {

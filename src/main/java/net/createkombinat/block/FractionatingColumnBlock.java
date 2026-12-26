@@ -16,7 +16,15 @@ import net.minecraft.world.phys.shapes.*;
 
 public class FractionatingColumnBlock extends Block implements IBE<FractionatingColumnBlockEntity>, IWrenchable {
     public enum Section implements StringRepresentable {
-        SINGLE, BASE, SERVICE, BODY, TOP;
+        SINGLE, BASE, SERVICE, BODY, BAND, TOP;
+
+        public static Section atLayer(int y, int height) {
+            if (height == 1) return SINGLE;
+            if (y == 0) return BASE;
+            if (y == height - 1) return TOP;
+            if (y == 1) return SERVICE;
+            return (y + 1) % 2 == 0 ? BAND : BODY;
+        }
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
     public static final IntegerProperty WIDTH=IntegerProperty.create("width",1,3), CELL=IntegerProperty.create("cell",0,8), CUT=IntegerProperty.create("cut",0,5), INLET=IntegerProperty.create("inlet",0,2);
