@@ -5,9 +5,9 @@ from PIL import Image
 DEST = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block/fractionating_column'
 PLATES = ('plate', 'plate_b', 'plate_c', 'plate_d')
 # Reserve the ends of the ramp for deep recesses and small polished edges.
-SILVER = [(76,83,92), (107,115,124), (130,139,149), (141,148,156),
-          (152,160,169), (165,172,178), (173,180,187), (182,189,195),
-          (190,197,203), (199,205,210), (212,218,223), (228,233,237)]
+SILVER = [(65,73,83), (87,97,108), (103,114,126), (113,124,136),
+          (123,134,146), (134,145,157), (144,155,166), (156,166,176),
+          (177,186,195), (196,204,212), (214,221,227), (231,236,240)]
 
 # Short runs in rolled sheet. Adjacent rows share broad highlights, not a repeating stripe.
 GLINTS = (
