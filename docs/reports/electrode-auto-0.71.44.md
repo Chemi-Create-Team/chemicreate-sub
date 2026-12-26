@@ -1,0 +1,8 @@
+# 0.71.44 電極板の自動交換
+実装コミット f4d77b81
+
+ElectrolysisCellDevice が開放電圧を読み、ElectrolysisControllerBlockEntity が直近2 tick以内の電圧と最大処理可能数を確認して下降する。手動停止を保存し、赤石信号と未回収板がある間は自動下降しない。電解精錬で未析出板が0枚になったら上昇する。CEElectrolysis のアーム接点は上昇完了時に装着と析出板回収を許可する。ファンネルでの回収は不可。
+
+電解のPonderと旧直管IDを修正。旧クレーンの構造、描画、範囲設定、モデル、テクスチャ、生成処理と説明を削除。農業用ガントリーは別設備。
+
+runGameTestServer -x jar で ElectrolysisCellGameTests、BatteryGameTests、PlantTutorialGameTests の42件成功。銅2枚は各20000 Jで、試験の400 Vでは最初の200 tickと残り400 tickを要する。次回は実配線時の開放電圧検出と実際のアームの搬送、クライアントのPonder表示を確認する。今回は電圧入力とアーム接点を直接試験。JAR作成なし。
