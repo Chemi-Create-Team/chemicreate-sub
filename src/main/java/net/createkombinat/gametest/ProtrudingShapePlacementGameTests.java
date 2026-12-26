@@ -135,6 +135,50 @@ public class ProtrudingShapePlacementGameTests {
     }
 
     @GameTest(template = "test_fractionation")
+    public static void recessedLinkCanBeCheckedOnEveryPipeFace(GameTestHelper h) {
+        for (var axis : Direction.Axis.values()) {
+            h.setBlock(BASE, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(AxisPipeBlock.AXIS, axis));
+            for (var face : Direction.values()) {
+                place(h, new ItemStack(CEHeating.INSTRUMENT_LINK.get()), BASE, face);
+                h.setBlock(BASE.relative(face), Blocks.AIR);
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void placementSoundsFollowCreate(GameTestHelper h) {
+        var at = h.absolutePos(BASE);
+        h.setBlock(BASE.below(), Blocks.STONE);
+        var heard = new java.util.ArrayList<net.minecraft.sounds.SoundEvent>();
+        java.util.function.Consumer<net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition> listener = event -> {
+            if (event.getLevel() == h.getLevel() && BlockPos.containing(event.getPosition()).equals(at) && event.getSound() != null)
+                heard.add(event.getSound().value());
+        };
+        var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.addListener(listener);
+        try {
+            var blocks = java.util.List.of(net.createkombinat.registry.CETransport.IRON_TANK.get(),
+                net.createkombinat.registry.CEElectrolysis.CELL.get(), CEHeating.SMART_PIPE.get(), Blocks.STONE);
+            var references = java.util.List.of(AllBlocks.FLUID_TANK.getDefaultState(), AllBlocks.BASIN.getDefaultState(),
+                AllBlocks.RAILWAY_CASING.getDefaultState(), Blocks.STONE.defaultBlockState());
+            for (int i = 0; i < blocks.size(); i++) {
+                heard.clear();
+                var expected = references.get(i).getSoundType(h.getLevel(), at, null).getPlaceSound();
+                boolean pipe = blocks.get(i) == CEHeating.SMART_PIPE.get();
+                if (pipe) h.setBlock(BASE.west(), AllBlocks.FLUID_PIPE.get());
+                var result = place(h, new ItemStack(blocks.get(i)), pipe ? BASE.west() : BASE.below(), pipe ? Direction.EAST : Direction.UP);
+                h.assertTrue(result.consumesAction(), "Place " + blocks.get(i));
+                h.assertTrue(heard.contains(expected), "Expected " + expected.getLocation() + " for " + blocks.get(i) + ", heard " + heard);
+                h.setBlock(BASE, Blocks.AIR);
+            }
+        } finally {
+            bus.unregister(listener);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
     public static void wallLinkFollowsModel(GameTestHelper h) {
         h.setBlock(BASE, Blocks.STONE);
         for (var side : Direction.Plane.HORIZONTAL) {

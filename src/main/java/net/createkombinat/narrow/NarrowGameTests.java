@@ -374,7 +374,7 @@ public class NarrowGameTests {
             var sounds = new java.util.concurrent.atomic.AtomicInteger();
             java.util.function.Consumer<net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition> listener = event -> {
                 if (event.getLevel() == h.getLevel() && BlockPos.containing(event.getPosition()).equals(at.above())
-                        && event.getSound() != null && event.getSound().value().equals(net.minecraft.world.level.block.SoundType.COPPER.getPlaceSound()))
+                        && event.getSound() != null && event.getSound().value().equals(com.simibubi.create.AllBlocks.RAILWAY_CASING.getDefaultState().getSoundType().getPlaceSound()))
                     sounds.incrementAndGet();
             };
             var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;

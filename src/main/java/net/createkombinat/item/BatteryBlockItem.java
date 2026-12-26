@@ -82,7 +82,7 @@ public class BatteryBlockItem extends BlockItem {
         load(bank, insertFirst ? 0 : 1, context.getItemInHand());
         level.invalidateCapabilities(pos);
         var sound = doubled.getSoundType(level, pos, player);
-        level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * .8f);
+        level.playSound(null, pos, getPlaceSound(doubled, level, pos, player), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * .8f);
         level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, doubled));
         context.getItemInHand().consume(1, player);
         return InteractionResult.CONSUME;

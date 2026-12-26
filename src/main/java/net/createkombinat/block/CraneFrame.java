@@ -10,7 +10,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -87,7 +86,7 @@ public final class CraneFrame {
     public static void place(Level level, Plan plan, int n) {
         BlockPos pos = plan.pos(n);
         level.setBlock(pos, girder(level, pos, plan.leg(n) ? Direction.Axis.Y : plan.along().getAxis()), Block.UPDATE_ALL);
-        level.playSound(null, pos, SoundType.METAL.getPlaceSound(), SoundSource.BLOCKS, .8f, 1f);
+        level.playSound(null, pos, AllBlocks.RAILWAY_CASING.getDefaultState().getSoundType().getPlaceSound(), SoundSource.BLOCKS, .8f, 1f);
     }
 
     /** The frame as it would stand here, each leg reaching down to the first solid block under its corner. */

@@ -51,6 +51,7 @@ public final class ProtrudingShapePlacement {
 
     private static boolean intersects(net.minecraft.world.phys.shapes.VoxelShape placed,
                                       net.minecraft.world.phys.shapes.VoxelShape existing, int x, int y, int z) {
+        if (placed.isEmpty() || existing.isEmpty()) return false;
         // A shared face, including a floor at y=0, has no volume.
         var bounds = existing.bounds().move(x, y, z);
         if (!placed.bounds().intersects(bounds)) return false;

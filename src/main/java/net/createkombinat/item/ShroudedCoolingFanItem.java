@@ -38,7 +38,7 @@ public class ShroudedCoolingFanItem extends Item {
         if (!level.isClientSide) {
             for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++)
                 level.setBlock(hub.offset(dx,0,dz),dx==0 && dz==0 ? fan : CoolingFanShroudBlock.around(CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState(),-dx,-dz),Block.UPDATE_ALL);
-            SoundType sound=fan.getSoundType();
+            SoundType sound=com.simibubi.create.AllBlocks.RAILWAY_CASING.getDefaultState().getSoundType(level,hub,player);
             level.playSound(null,hub,sound.getPlaceSound(),net.minecraft.sounds.SoundSource.BLOCKS,(sound.getVolume()+1)/2,sound.getPitch()*0.8f);
             if (player==null || !player.isCreative()) use.getItemInHand().shrink(1);
         }
