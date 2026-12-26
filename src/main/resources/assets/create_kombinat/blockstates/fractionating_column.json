@@ -36,9 +36,20 @@
         "cell": 0,
         "section": "body"
       },
-      "apply": {
-        "model": "create_kombinat:block/fractionating_column/1_0_body"
-      }
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
     },
     {
       "when": {
@@ -86,9 +97,20 @@
         "cell": 1,
         "section": "body"
       },
-      "apply": {
-        "model": "create_kombinat:block/fractionating_column/1_0_body"
-      }
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
     },
     {
       "when": {
@@ -136,9 +158,20 @@
         "cell": 2,
         "section": "body"
       },
-      "apply": {
-        "model": "create_kombinat:block/fractionating_column/1_0_body"
-      }
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
     },
     {
       "when": {
@@ -186,9 +219,20 @@
         "cell": 3,
         "section": "body"
       },
-      "apply": {
-        "model": "create_kombinat:block/fractionating_column/1_0_body"
-      }
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
     },
     {
       "when": {
@@ -236,9 +280,20 @@
         "cell": 4,
         "section": "body"
       },
-      "apply": {
-        "model": "create_kombinat:block/fractionating_column/1_0_body"
-      }
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
     },
     {
       "when": {
@@ -286,9 +341,20 @@
         "cell": 5,
         "section": "body"
       },
-      "apply": {
-        "model": "create_kombinat:block/fractionating_column/1_0_body"
-      }
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
     },
     {
       "when": {
@@ -336,9 +402,20 @@
         "cell": 6,
         "section": "body"
       },
-      "apply": {
-        "model": "create_kombinat:block/fractionating_column/1_0_body"
-      }
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
     },
     {
       "when": {
@@ -386,9 +463,20 @@
         "cell": 7,
         "section": "body"
       },
-      "apply": {
-        "model": "create_kombinat:block/fractionating_column/1_0_body"
-      }
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
     },
     {
       "when": {
@@ -436,9 +524,20 @@
         "cell": 8,
         "section": "body"
       },
-      "apply": {
-        "model": "create_kombinat:block/fractionating_column/1_0_body"
-      }
+      "apply": [
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+        },
+        {
+          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+        }
+      ]
     },
     {
       "when": {

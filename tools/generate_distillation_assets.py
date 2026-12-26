@@ -4,6 +4,7 @@ from PIL import Image
 import json,math
 from tower_decks import composite, deck, flat_lid
 from minecraft_style import grain
+from generate_column_textures import PLATES, plates
 R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 SHAPES={}
 SECTIONS=('single','base','service','body','top')
@@ -23,7 +24,7 @@ def textures():
                     radius=math.hypot(x-7.5,y-7.5);color=(42,47,50) if radius<4 else (172,181,185) if radius<5 else color
                 p[x,y]=(*color,255)
         dest=A/'textures/block/fractionating_column'/f'{name}.png';dest.parent.mkdir(parents=True,exist_ok=True);im.save(dest)
-    for name,base in {'plate':(90,101,109),'edge':(145,155,162),'deck':(69,79,86)}.items():
+    for name,base in {'edge':(145,155,162),'deck':(69,79,86)}.items():
         im=Image.new('RGBA',(16,16));p=im.load()
         for y in range(16):
             for x in range(16):
@@ -31,6 +32,7 @@ def textures():
                 if name=='deck':v+=-23 if x%4 in (1,2) and y%4 in (1,2) else 8
                 p[x,y]=tuple(max(0,min(255,c+v)) for c in base)+(255,)
         im.save(A/'textures/block/fractionating_column'/f'{name}.png')
+    plates()
     for i,color in enumerate(((91,80,66),(155,127,81),(176,161,114)),1):
         im=Image.new('RGBA',(16,16),(*color,255));p=im.load()
         for y in range(16):
@@ -77,13 +79,8 @@ def octa(R,y0,y1,caps=False):
     return pieces
 def box(lo,hi):return [(lo,hi,('north','south','east','west','up','down'),0)]
 def octagon_column(section):
-    base=section in ('single','base');top=section in ('single','top');parts=[]
-    y0,y1=(3 if base else 0),(15 if top else 16)
-    parts+=[(p,'plate') for p in octa(OCT_R,y0,y1)]
-    parts+=[(p,'frame') for p in (octa(OCT_R+1,0,3,True) if base else octa(OCT_R+1,0,1,True))]
-    if top:
-        parts+=[(p,'frame') for p in octa(OCT_R+1,14,15,True)]
-    else:parts+=[(p,'frame') for p in octa(OCT_R+1,15,16,True)]
+    top=section in ('single','top');parts=[]
+    parts+=[(p,'plate') for p in octa(OCT_R,0,15 if top else 16)]
     if section=='service':  # manway on the south flat
         z=C+OCT_R
         parts+=[(p,'frame') for p in box([3,4,z],[13,13,z+1])]+[(p,'steel') for p in box([4,5,z+1],[12,12,z+2])]
@@ -92,17 +89,15 @@ def octagon_column(section):
 def octagon_model(section):
     elements=[];textures=set()
     for (lo,hi,faces,angle),tex in octagon_column(section):
-        if faces==('east','west','up','down'):
-            elements.extend([deck(hi[0]-C,hi[2]-C,hi[1],'up',tex),deck(hi[0]-C,hi[2]-C,lo[1],'down',tex)])
-            faces=faces[:2]
-        el={'from':[round(v,4) for v in lo],'to':[round(v,4) for v in hi],'faces':{f:{'uv':face_uv(f,lo,hi),'texture':'#'+tex} for f in faces}}
+        el={'from':[round(v,4) for v in lo],'to':[round(v,4) for v in hi],'faces':{f:{'uv':[0,0,16,16] if tex=='plate' else face_uv(f,lo,hi),'texture':'#'+tex} for f in faces}}
         if angle:el['rotation']={'origin':[C,8,C],'axis':'y','angle':angle,'rescale':False}
         elements.append(el);textures.add(tex)
+    if section in ('single','base'):
+        elements.append(deck(OCT_R,OCT_R*math.tan(math.pi/8),0,'down','frame'))
+        textures.add('frame')
     if section in ('single','top'):
-        elements=[e for e in elements if 'deck' not in e or e['deck'][2:4]!=(15,'up')]
-        elements += flat_lid(OCT_R+1,15)
-    # Keep the west ladder clear of the widest collar on every section.
-    x=C-OCT_R-1.1
+        elements += flat_lid(OCT_R,15)
+    x=C-OCT_R-0.1
     elements.append({'from':[x,0,2], 'to':[x,16,14], 'faces':{
         face:{'uv':uv,'texture':'#ladder'}
         for face,uv in [('west',[2,0,14,16]),('east',[14,0,2,16])]}})
@@ -129,15 +124,31 @@ def column_model(section):
     write(path,composite(path,{'parent':'minecraft:block/block','render_type':'minecraft:cutout_mipped','textures':textures,'elements':elements}))
 
 
+def column_apply(section):
+    key='1_0_'+section
+    model=NS+'block/fractionating_column/'+key
+    if section!='body':
+        return {'model':model}
+    return [{'model':model+plate.removeprefix('plate')} for plate in PLATES]
+
+
+def column_walls():
+    for section in SECTIONS:
+        column_model(section)
+    for plate in PLATES[1:]:
+        path=A/'models/block/fractionating_column'/('1_0_body'+plate.removeprefix('plate')+'.json')
+        write(path,{'parent':NS+'block/fractionating_column/1_0_body',
+                    'textures':{'plate':NS+'block/fractionating_column/'+plate}})
+
+
 def main():
-    textures();multipart=[]
+    textures();column_walls();multipart=[]
     for c in range(9):
         for section in SECTIONS:
             key=f'1_0_{section}'
             if key not in SHAPES:
-                column_model(section)
                 SHAPES[key]=octagon_shape(section)
-            multipart.append({'when':{'width':1,'cell':c,'section':section},'apply':{'model':NS+'block/fractionating_column/'+key}})
+            multipart.append({'when':{'width':1,'cell':c,'section':section},'apply':column_apply(section)})
     for cut in range(1,4):
         model('outlet_'+str(cut),port('north','cut_'+str(cut)))
         multipart.append({'when':{'cut':cut},'apply':{'model':NS+'block/fractionating_column/outlet_'+str(cut)}})

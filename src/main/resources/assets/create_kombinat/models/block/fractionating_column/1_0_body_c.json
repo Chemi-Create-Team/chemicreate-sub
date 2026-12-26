@@ -1,0 +1,6 @@
+{
+  "parent": "create_kombinat:block/fractionating_column/1_0_body",
+  "textures": {
+    "plate": "create_kombinat:block/fractionating_column/plate_c"
+  }
+}

@@ -1,30 +1,37 @@
-"""The fractionating column wears the cryogenic tank's painted textures, recoloured with the palette of the covered stirred tank's shell
-(textures/block/lidded_vessel/shell_connected.png, used from the first commit to 0.48.1): its tones from shadow to highlight, interpolated
-over the cryogenic tank's eight grey steps."""
+"""Draw one riveted sheet per flat of the octagonal column."""
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageColor
 
-T = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block'
-P = [165, 180, 196, 210, 222, 234, 246, 255]  # the cryogenic tank's grey steps
-ANCHORS = [(0, (80, 80, 80)), (1, (98, 98, 97)), (2, (121, 121, 119)), (3.5, (142, 140, 140)), (5, (160, 160, 158)), (7, (224, 224, 224))]
-SOURCES = {'plate': 'tank_shell', 'edge': 'tank_band', 'frame': 'tank_saddle', 'steel': 'tank_head'}
-
-
-def tone(i):
-    for (a, ca), (b, cb) in zip(ANCHORS, ANCHORS[1:]):
-        if a <= i <= b:
-            t = (i - a) / (b - a)
-            return tuple(round(x + (y - x) * t) for x, y in zip(ca, cb))
+DEST = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block/fractionating_column'
+SILVER = ['#525966', '#747c89', '#89929e', '#939ca9', '#a2abb6', '#adb5bf',
+          '#b5bdc6', '#bec5cd', '#c5cbd2', '#cdd2d8', '#d5dae0', '#dfe3e6', '#f2f3f1']
+PLATES = ('plate', 'plate_b', 'plate_c', 'plate_d')
 
 
-RAMP = {g: tone(i) for i, g in enumerate(P)}
+def plates():
+    for name, offset in zip(PLATES, (0, 3, -3, 6)):
+        image = Image.new('RGB', (16, 16))
+        for y in range(16):
+            for x in range(16):
+                # Broad diagonal reflections with a secondary, softer glint.
+                distance = (x + y - offset) % 20
+                shade = (8, 8, 7, 6, 6, 6, 7, 7, 8, 9, 9, 8, 7, 6, 6, 5, 5, 6, 7, 8)[distance]
+                if x == 0:
+                    shade = 4
+                elif x == 15:
+                    shade = 9
+                if y == 0:
+                    shade = 10
+                elif y == 15:
+                    shade = 1
+                if x in (2, 13) and 1 < y < 14:
+                    if y % 3 == 2:
+                        shade = 2
+                    elif y % 3 == 0:
+                        shade = 12
+                image.putpixel((x, y), ImageColor.getrgb(SILVER[shade]))
+        image.save(DEST / (name + '.png'))
 
-for name, source in SOURCES.items():
-    im = Image.open(T / 'cryogenic_tank' / f'{source}.png').convert('RGBA')
-    px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, a = px[x, y]
-            px[x, y] = (*RAMP[min(P, key=lambda s: abs(s - r))], a)
-    im.save(T / 'fractionating_column' / f'{name}.png')
-print('Recoloured', ', '.join(SOURCES))
+
+if __name__ == '__main__':
+    plates()
