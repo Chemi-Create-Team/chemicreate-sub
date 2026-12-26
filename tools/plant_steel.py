@@ -73,6 +73,7 @@ def stirred_tank():
         elif v >= 48:
             v -= 32
         return tones[source.getpixel((x, v))]
+
     # Create RECTANGLE: single/left/middle/right across and top/middle/bottom/single down.
     def face(u, v):
         col, x = divmod(u, 16)
@@ -103,14 +104,32 @@ def stirred_tank():
             return 8 if y % 8 == 3 else 2
         if col == 2:
             return reflection(32 + x, v)
-        if distance < 9:
-            return 3
-        if distance < 12:
-            return 4
-        return 5
+        return 3 if distance < 8 else 4 if distance < 11 else 5
 
     palette = finish(0, 3, 6)
-    image = sheet('tank/' + name + '_connected', 64, palette, face)
+    # Offset every vertical track independently. Adjacent rows share a sample at the seam.
+    starts = (0, 9, 4, 13, 7, 2, 11, 5, 15, 3, 10, 8, 1, 12, 6, 14)
+    track = (0, 4, 4, 9, 9, 9, 4, 4, 0, -4, -4, -9, -9, -9, -4, 0)
+
+    def brushed(u, v):
+        col, x = divmod(u, 16)
+        row, y = divmod(v, 16)
+        rgb = palette[face(u, v)]
+        if (row in (0, 3) and y < 3) or (row in (2, 3) and y >= 13):
+            return rgb
+        if col == 0 and not 3 <= x <= 12:
+            return rgb
+        if col and (u < 22 or u > 57 or (u in (23, 56) and y % 8 in (3, 4))):
+            return rgb
+        h = v - row
+        offset = starts[(x + 5*col) % 16]
+        length = (24, 19, 31, 15, 26, 21, 17)[u % 7]
+        delta = track[(h*16//length + offset) % 16]
+        return tuple(c + delta for c in rgb)
+
+    image = Image.new('RGB', (64, 64))
+    image.putdata([brushed(x, y) for y in range(64) for x in range(64)])
+    image.save(ROOT / 'tank' / (name + '_connected.png'))
     image.crop((0, 48, 16, 64)).save(ROOT / 'tank' / (name + '.png'))
 
 
