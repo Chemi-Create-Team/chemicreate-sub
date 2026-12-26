@@ -20,23 +20,28 @@ import net.minecraft.world.phys.AABB;
 public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHeadBlockEntity> {
     private static final PartialModel PLATE = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/plate"));
     private static final PartialModel RAILS = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/rails"));
-    private static final PartialModel CROSSHEAD = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/crosshead"));
-    /** The crosshead model is aligned to the electrode lugs. */
-    private static final float CROSSHEAD_RISE = .5f;
+    private static final PartialModel LID = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/lid"));
+    private static final PartialModel PRESS = PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "block/mechanical_press/block"));
+    private static final PartialModel RAM = PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "block/mechanical_press/head"));
     public static void init() { }
     public ElectrodeHeadRenderer(BlockEntityRendererProvider.Context context) { }
 
     @Override protected void renderSafe(ElectrodeHeadBlockEntity be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         var state = be.getBlockState();var solid = buffers.getBuffer(RenderType.solid());
         pose.pushPose();
-        // Move the internal crosshead and plate rack together.
-        pose.translate(0, -(10 + 6 * be.position(partialTicks)) / 16, 0);
         if (state.getValue(ElectrodeHeadBlock.AXIS) == Direction.Axis.X) { pose.translate(.5, 0, .5);pose.mulPose(Axis.YP.rotationDegrees(90));pose.translate(-.5, 0, -.5); }
-        CachedBuffers.partial(CROSSHEAD, state).translate(0, CROSSHEAD_RISE, 0).light(light).renderInto(pose, solid);
+        CachedBuffers.partial(PRESS, state).translate(0, 1, 0).light(light).renderInto(pose, solid);
+        pose.translate(0, ElectrodeHeadBlock.lift(be.position(partialTicks)) / 16, 0);
+        CachedBuffers.partial(LID, state).light(light).renderInto(pose, solid);
+        pose.pushPose();
+        pose.translate(0, .125 / 16, 0);
+        pose.scale(1, 1.2f, 1);
+        CachedBuffers.partial(RAM, state).light(light).renderInto(pose, solid);
+        pose.popPose();
         int plates = be.plates();
         if (plates > 0) {
             // Keep the lugs at the crosshead and the rack inside the 12 px opening above the stepped floor.
-            pose.translate(0, .25, 0);
+            pose.translate(0, -.75, 0);
             pose.scale(1, .75f, 1);
             CachedBuffers.partial(RAILS, state).light(light).renderInto(pose, solid);
             int index = 0;
@@ -59,5 +64,5 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
     }
 
     /** The plates reach a block down into the cell. */
-    @Override public AABB getRenderBoundingBox(ElectrodeHeadBlockEntity be) { return new AABB(be.getBlockPos()).expandTowards(0, -1, 0); }
+    @Override public AABB getRenderBoundingBox(ElectrodeHeadBlockEntity be) { return new AABB(be.getBlockPos()).expandTowards(0, -1, 0).expandTowards(0, 2, 0); }
 }

@@ -1,3 +1,34 @@
 {
-  "parent": "create_kombinat:block/electrolysis_cell/head"
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "create_kombinat:block/electrolysis_cell/head_band"
+  },
+  "children": {
+    "press": {
+      "parent": "create:block/mechanical_press/item"
+    },
+    "lid": {
+      "parent": "create_kombinat:block/electrolysis_cell/lid"
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -2.5,
+        0
+      ],
+      "scale": [
+        0.47,
+        0.47,
+        0.47
+      ]
+    }
+  }
 }

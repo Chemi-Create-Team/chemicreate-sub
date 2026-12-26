@@ -40,43 +40,56 @@ import net.minecraft.world.phys.Vec3;
 public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockEntity>, IWrenchable, ElectricalDeviceBlock<ElectrolysisCellDevice> {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
-    private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(4, 17, 8).add(12, 17, 8).simple(Direction.NORTH);
+    private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(2, 4, 8).add(14, 4, 8).simple(Direction.NORTH);
 
     public static Direction endFace(BlockState state) {
         return state.getValue(AXIS) == Direction.Axis.X ? Direction.WEST : Direction.NORTH;
     }
 
-    private static final net.minecraft.world.phys.shapes.VoxelShape FRAME = net.minecraft.world.phys.shapes.Shapes.or(
-        box(0, 10, 0, 16, 16, 16), box(0, 0, 0, 2, 10, 2), box(14, 0, 0, 16, 10, 2),
-        box(0, 0, 14, 2, 10, 16), box(14, 0, 14, 16, 10, 16));
-    private static final net.minecraft.world.phys.shapes.VoxelShape Z_SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
-        FRAME, box(2, 16, 6, 6, 18, 10), box(10, 16, 6, 14, 18, 10));
-    private static final net.minecraft.world.phys.shapes.VoxelShape X_SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
-        FRAME, box(6, 16, 2, 10, 18, 6), box(6, 16, 10, 10, 18, 14));
+    // Pixels above the basin rim. Keep the electrical block at the rack, below the press.
+    public static double lift(float position) { return 11.5 * (1 - position); }
+
+    private static double lift(net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return level != null && level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head ? lift(head.position(1)) : lift(0);
+    }
+
+    private static net.minecraft.world.phys.shapes.VoxelShape hardware(boolean x, double y) {
+        return net.minecraft.world.phys.shapes.Shapes.or(
+            box(0, 18, 0, 16, 32, 16), box(0, y, 0, 16, y+3, 16),
+            box(3, y+3, 3, 13, y+4.925, 13),
+            box(5, y+4.925, 5, 11, 18, 11),
+            x ? box(7, y+3, 1, 9, y+4, 3) : box(1, y+3, 7, 3, y+4, 9),
+            x ? box(7, y+3, 13, 9, y+4, 15) : box(13, y+3, 7, 15, y+4, 9));
+    }
 
     @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
         boolean x = state.getValue(AXIS) == Direction.Axis.X;
-        var shape = x ? X_SHAPE : Z_SHAPE;
-        if (level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head) {
-            double top = 6 - 6 * head.position(1);
-            if (top > 0) for (int i = 0; i < head.plates(); i++) {
+        double top = lift(level, pos);
+        var shape = hardware(x, top);
+        if (top > 0 && level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head) {
+            for (int i = 0; i < head.plates(); i++) {
                 double start = 2.25 + 1.5 * i;
+                double bottom = Math.max(0, top - 11.25);
                 shape = net.minecraft.world.phys.shapes.Shapes.or(shape, x
-                    ? box(start, 0, 3, start + 1, top, 13) : box(3, 0, start, 13, top, start + 1));
+                    ? box(start, bottom, 3, start + 1, top, 13) : box(3, bottom, start, 13, top, start + 1));
             }
         }
         return shape;
     }
 
     @Override protected net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
-        return state.getValue(AXIS) == Direction.Axis.X ? X_SHAPE : Z_SHAPE;
+        return hardware(state.getValue(AXIS) == Direction.Axis.X, lift(level, pos));
     }
 
     @Override public SimulatedDeviceType<ElectrolysisCellDevice> getDevice() { return ElectroDevices.ELECTROLYZER.get(); }
     @Override public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) {
-        return NODES.getNodes(endFace(state));
+        var face = endFace(state);
+        double dy = (lift(level, pos) - .5) / 16;
+        return Map.of(0, NODES.getNodePos(face, 0).add(0, dy, 0), 1, NODES.getNodePos(face, 1).add(0, dy, 0));
     }
-    @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) { return NODES.getNodePos(endFace(state), node); }
+    @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) {
+        return NODES.getNodePos(endFace(state), node).add(0, (lift(level, pos) - .5) / 16, 0);
+    }
 
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         InfrastructureSavedData.load(level).registerOrUpdateNodes(pos, new ArrayList<>(getNodePositions(level, pos, state).keySet()));
@@ -131,8 +144,8 @@ public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockE
     private boolean hitsTerminal(BlockState state, Level level, BlockPos pos, BlockHitResult hit) {
         Vec3 local = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
         for (Vec3 node : getNodePositions(level, pos, state).values()) {
-            if (Math.abs(local.x - node.x) <= .125001 && Math.abs(local.z - node.z) <= .125001
-                && Math.abs(local.y - node.y) <= .062501) return true;
+            if (Math.abs(local.x - node.x) <= .062501 && Math.abs(local.z - node.z) <= .062501
+                && Math.abs(local.y - node.y) <= .031251) return true;
         }
         return false;
     }

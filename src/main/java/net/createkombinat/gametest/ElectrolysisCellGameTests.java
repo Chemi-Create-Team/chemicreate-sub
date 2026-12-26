@@ -60,6 +60,30 @@ public class ElectrolysisCellGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
+    public static void pressLidAndTerminalsTravelTogether(GameTestHelper h) {
+        var level = h.getLevel();
+        for (var face : new Direction[]{Direction.NORTH, Direction.EAST}) {
+            var owner = assemble(level, h.absolutePos(new BlockPos(face == Direction.NORTH ? 3 : 6, 1, 3)), 1, face);
+            var head = owner.heads().getFirst();
+            var pos = head.getBlockPos();
+            var state = head.getBlockState();
+            var block = CEElectrolysis.HEAD.get();
+            for (boolean down : new boolean[]{false, true, false}) {
+                head.lower(down);
+                turn(head, 17);
+                var shape = state.getShape(level, pos);
+                double lift = down ? 0 : 11.5;
+                h.assertTrue(shape.min(Direction.Axis.Y)*16 == lift && shape.max(Direction.Axis.Y)*16 == 32, "Lid seats on rim and housing stays up");
+                for (var node : block.getNodePositions(level, pos, state).values()) {
+                    double lateral = face == Direction.NORTH ? node.x : node.z;
+                    h.assertTrue(Math.abs(lateral*16-8)==6 && node.y*16 == lift+3.5, "Terminal follows lid: " + node);
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_petrochemical")
     public static void stainlessBasinIsNotAMixingBasin(GameTestHelper h) {
         var at = new BlockPos(2, 1, 2);
         var mixer = h.absolutePos(at.above(2));
@@ -258,16 +282,16 @@ public class ElectrolysisCellGameTests {
     public static void aFunnelOnTheHeadLoadsPlatesOnlyWhileItIsRaised(GameTestHelper h) {
         var owner = assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 1, Direction.NORTH);var head = owner.heads().getFirst();
         h.assertTrue(head.raised(), "A new stack starts with its heads raised");
-        var funnel = head.getBlockPos().above();
+        var funnel = head.getBlockPos().west();
         h.getLevel().setBlock(funnel, com.simibubi.create.AllBlocks.ANDESITE_FUNNEL.getDefaultState()
-            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.UP)
+            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.WEST)
             .setValue(com.simibubi.create.content.logistics.funnel.FunnelBlock.EXTRACTING, false)
             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
-        var item = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), funnel.getX() + .5, funnel.getY() + 1.1, funnel.getZ() + .5, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack(4));
-        item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);h.getLevel().addFreshEntity(item);
+        var item = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), funnel.getX() + .3, funnel.getY() + .35, funnel.getZ() + .5, CEElectrolysis.STAINLESS_STEEL_ELECTRODE_PLATE.toStack(4));
+        item.setNoGravity(true);item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);h.getLevel().addFreshEntity(item);
         h.succeedWhen(() -> {
             h.assertTrue(head.stainlessSteel() == 4 && !item.isAlive(), "The funnel on the raised head collects the four stainless steel electrodes once: " + head.stainlessSteel());
-            var port = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, head.getBlockPos(), Direction.UP);
+            var port = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, head.getBlockPos(), Direction.WEST);
             h.assertTrue(port.extractItem(1, 1, false).isEmpty(), "Funnels never pull the plates back out");
             owner.setRunning(true);turn(head, 17);
             h.assertTrue(head.lowered() && port.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(), false).getCount() == 1, "The same item port is locked while the plates are down");h.succeed();

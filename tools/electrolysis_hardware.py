@@ -232,53 +232,32 @@ def generate(assets, write):
         band.putpixel((x,2),metal(9))
         band.putpixel((x,3),metal(2))
     band.save(directory/'head_band.png')
-    raw=lambda texture,uv=None:{'texture':'#'+texture,**({'uv':uv} if uv else {})}
-    textures.update({'band':path+'head_band','rim':path+'head_lid',
-                     'post':f'{MOD}:block/stainless_basin/rim'})
-    # Crosshead: 12x14 plate, with a separate two-pixel bevel along the bottom of the atlas.
-    steel = Image.new('RGB',(16,16),metal(4))
-    for y in range(14):
-        for x in range(12):
-            tone = 7 if 6 <= x + y//2 < 10 else 5
-            if x in (0,11) or y in (0,13):
-                tone = 8 if x == 0 or y == 0 else 3
-            steel.putpixel((x,y),metal(tone))
-    for x,tone in enumerate((5,6,7,7,8,9,9,9,8,7,7,6,6,5)):
-        steel.putpixel((x,14),metal(tone))
-        steel.putpixel((x,15),metal(tone-4))
-    steel.save(directory/'crosshead.png')
-    textures['steel'] = path+'crosshead'
-    faces = {side:raw('steel',[0,0,12,14]) for side in ('up','down')}
-    for side in ('north','south','west','east'):
-        inset = 1 if side in ('north','south') else 0
-        faces[side] = raw('steel',[inset,14,14-inset,16])
-    # Travel is 6 px. The rod slides into the 6 px housing, with both ends always covered.
-    rod = {'from':[6,10,6],'to':[10,18,10],'faces':{
-        side:raw('steel',[0,5,4,13]) for side in ('north','south','west','east')}}
-    model('crosshead',[{'from':[2,8,1],'to':[14,10,15],'faces':faces},rod])
-    textures.pop('steel')
-    e=[{'from':[0,10,0],'to':[16,16,16],'faces':{**{side:raw('band',[0,0,16,6]) for side in ('north','south','west','east')},'up':raw('rim'),'down':raw('band',[0,6,16,16])}}]
-    for x in (0,14):
-        for z in (0,14):
-            e.append({'from':[x,0,z],'to':[x+2,10,z+2],'faces':{
-                **{side:raw('post',[0,3,2,13]) for side in ('north','south','west','east')},
-                'down':raw('post',[0,0,2,2])}})
-    # Exact lead-acid battery terminal geometry and texture UVs, raised to the thick head's top.
-    from generate_battery_assets import terminal_model
-    battery = terminal_model()
-    for post in battery['elements'][-2:]:
-        for key in ('from', 'to'):
-            post[key][1] += 5
-        post['rotation']['origin'][1] += 5
-        e.append(post)
-    textures['0'] = battery['textures']['0']
-    model('head',e)
-    textures.pop('0')
-    for key in ('band','rim','post'):textures.pop(key)
-    (assets/'models/block/electrolysis_cell/head_terminal.json').unlink(missing_ok=True)
-    write(assets/'blockstates/electrolysis_electrode_head.json',{'variants':{f'axis={axis}':
-        {'model':f'{MOD}:block/electrolysis_cell/head',**({'y':90} if axis=='x' else {})} for axis in ('x','z')}})
+    press_models(assets, write)
     e=[];cube(e,[0,0,0],[1,1,1],'porcelain');model('bubble',e)
     for stale in ('meters', 'needle'):
         (assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
-    write(assets/'models/item/electrolysis_electrode_head.json',{'parent':f'{MOD}:block/electrolysis_cell/head'})
+
+
+def press_models(assets, write):
+    from generate_battery_assets import terminal_model
+    battery = terminal_model()
+    path = f'{MOD}:block/electrolysis_cell/'
+    models = assets/'models/block/electrolysis_cell'
+    # The press and its moving parts render together in ElectrodeHeadRenderer.
+    write(models/'head.json', {'parent':'minecraft:block/block', 'textures':{'particle':path+'head_band'}, 'elements':[]})
+    textures = {'particle':path+'head_band', 'band':path+'head_band', 'rim':path+'head_lid', '0':battery['textures']['0']}
+    faces = {side:{'texture':'#band','uv':[0,0,16,3]} for side in ('north','east','south','west')}
+    faces.update(up={'texture':'#rim','uv':[0,0,16,16]},down={'texture':'#band','uv':[0,6,16,16]})
+    parts = [{'from':[0,0,0],'to':[16,3,16],'faces':faces}]
+    for post in battery['elements'][-2:]:
+        x = 2 if post['from'][0] < 8 else 14
+        parts.append({'from':[x-1,3,7],'to':[x+1,4,9],'faces':post['faces']})
+    write(models/'lid.json', {'parent':'minecraft:block/block','textures':textures,'elements':parts})
+    write(assets/'models/item/electrolysis_electrode_head.json', {
+        'parent':'minecraft:block/block','loader':'neoforge:composite',
+        'textures':{'particle':path+'head_band'},
+        'children':{'press':{'parent':'create:block/mechanical_press/item'},
+                    'lid':{'parent':path+'lid'}},
+        'display':{'gui':{'rotation':[30,225,0],'translation':[0,-2.5,0],'scale':[.47,.47,.47]}}})
+    write(assets/'blockstates/electrolysis_electrode_head.json',{'variants':{f'axis={axis}':
+        {'model':f'{MOD}:block/electrolysis_cell/head',**({'y':90} if axis=='x' else {})} for axis in ('x','z')}})
