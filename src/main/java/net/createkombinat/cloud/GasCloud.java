@@ -148,9 +148,19 @@ public final class GasCloud extends Entity {
         if (level() instanceof ServerLevel) NeoForge.EVENT_BUS.post(new GasCloudEvent.Rebuilt(this));
     }
 
+    private long ignitionTick = Long.MAX_VALUE;
+
+    public void queueIgnition(long tick) {
+        ignitionTick = Math.min(ignitionTick, tick);
+    }
+
     @Override public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel level)) return;
+        if (level.getGameTime() >= ignitionTick) {
+            net.createkombinat.safety.FlammableGas.ignite(this);
+            return;
+        }
         age++;
         if (amount() == 0) {
             discard();

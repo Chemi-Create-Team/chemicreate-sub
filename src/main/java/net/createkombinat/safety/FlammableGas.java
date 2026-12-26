@@ -7,6 +7,8 @@ import net.createkombinat.thermal.FluidMaterials;
 import net.createkombinat.transport.TransportConfig;
 import net.createkombinat.cloud.GasCloud;
 import net.createkombinat.cloud.GasCloudEvent;
+import net.createkombinat.cloud.GasClouds;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -86,10 +88,58 @@ public final class FlammableGas {
         if (!level.getEntitiesOfClass(LivingEntity.class,cloud.getBoundingBox(),living->living.isOnFire() && cloud.contains(living.position())).isEmpty()) ignite(cloud);
     }
 
-    /** The whole cloud burns at once, centred where its gas is. */
+    private static boolean hydrogen(FluidStack gas) {
+        if (gas.isEmpty()) return false;
+        var id=BuiltInRegistries.FLUID.getKey(gas.getFluid());
+        return id.getNamespace().equals(CreateKombinat.MOD_ID) && switch (id.getPath().replace("flowing_","")) {
+            case "hydrogen_gas","pressurised_hydrogen","compressed_hydrogen" -> true;
+            default -> false;
+        };
+    }
+
+    private static java.util.List<BlockPos> cells(GasCloud cloud) {
+        return cloud.volume().size()==0 ? java.util.List.of(cloud.blockPosition()) : cloud.volume().positions();
+    }
+
+    private static void propagate(ServerLevel level,GasCloud source,java.util.List<BlockPos> cells) {
+        for (var next:GasClouds.in(level,source.getBoundingBox().inflate(3))) {
+            if (next==source || next.inert() || !hydrogen(next.content())) continue;
+            var nearby=next.getBoundingBox().inflate(3);
+            var targets=cells(next);
+            search:
+            for (var pos:cells) {
+                if (!nearby.contains(Vec3.atCenterOf(pos))) continue;
+                for (var target:targets) {
+                    if (pos.distSqr(target)>9) continue;
+                    next.queueIgnition(level.getGameTime()+1);
+                    break search;
+                }
+            }
+        }
+    }
+
     public static void ignite(GasCloud cloud) {
-        if (!(cloud.level() instanceof ServerLevel level) || !cloud.isAlive()) return;
-        var gas=cloud.content();var cells=cloud.volume().positions();
+        if (!(cloud.level() instanceof ServerLevel level) || !cloud.isAlive() || cloud.inert()) return;
+        var gas=cloud.content();var cells=cells(cloud);
+        if (hydrogen(gas) && TransportConfig.GAS_EXPLOSIONS.get()) {
+            propagate(level,cloud,cells);
+            cloud.discard();
+            // Split a merged release across occupied cells without multiplying the fuel.
+            var centres=new java.util.ArrayList<BlockPos>();
+            centres.add(cells.getFirst());
+            int limit=Math.min(6,1+gas.getAmount()/1000);
+            for (var pos:cells) {
+                if (centres.size()>=limit) break;
+                if (centres.stream().allMatch(other->other.distSqr(pos)>=16)) centres.add(pos);
+            }
+            int remaining=gas.getAmount();
+            for (int i=0;i<centres.size();i++) {
+                int share=remaining/(centres.size()-i);
+                explode(level,Vec3.atCenterOf(centres.get(i)),gas.copyWithAmount(share));
+                remaining-=share;
+            }
+            return;
+        }
         double x=0,y=0,z=0;
         for (var pos:cells) { x+=pos.getX()+.5;y+=pos.getY()+.5;z+=pos.getZ()+.5; }
         int count=Math.max(1,cells.size());

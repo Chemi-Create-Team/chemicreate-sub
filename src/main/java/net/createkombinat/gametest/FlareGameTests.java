@@ -73,6 +73,26 @@ public class FlareGameTests {
 
 
 
+    @GameTest(template="test_platform",batch="hydrogen_chain")
+    public static void hydrogenReachesTheNextCloudThroughAMiddleCloud(GameTestHelper h) {
+        var level=h.getLevel();
+        var origin=h.absolutePos(BASE).above(12);
+        var clouds=new java.util.ArrayList<net.createkombinat.cloud.GasCloud>();
+        for (int offset:new int[]{0,3,6,15}) {
+            var cloud=net.createkombinat.cloud.GasCloud.preview(level,origin.east(offset),hydrogen(20));
+            level.addFreshEntity(cloud);
+            clouds.add(cloud);
+        }
+        FlammableGas.ignite(clouds.getFirst());
+        h.assertTrue(clouds.get(2).isAlive(),"Propagation should take multiple ticks");
+        h.runAfterDelay(4,()->{
+            h.assertTrue(!clouds.get(1).isAlive() && !clouds.get(2).isAlive(),"Both following clouds ignite");
+            h.assertTrue(clouds.get(3).isAlive(),"An isolated cloud stays intact");
+            clouds.get(3).discard();
+            h.succeed();
+        });
+    }
+
     @GameTest(template="test_platform",timeoutTicks=150)
     public static void flareConsumesFiniteGasAndStopsWhenEmpty(GameTestHelper h) {
         var at=h.absolutePos(BASE).above(8);var tip=flare(h,at,true);var port=port(h,at);var gas=hydrogen(64000);
