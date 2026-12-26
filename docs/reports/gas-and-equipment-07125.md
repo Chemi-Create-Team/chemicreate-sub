@@ -1,0 +1,3 @@
+0.71.25 c58513c3
+GasParticleMixin は軽い粒子を200tickで消去。GasCloudRendererは不透明な遮蔽を判定。GroundGasFieldの希釈基準は屋外900・屋内2400tick。FlammableGasは水素とその他の燃焼を区別。ProcessMeasurementで塔の外周・本体と気液分離機の各槽を解決。CETransportとNarrowRegistryにガラス製ポンプ。独立したステンレスタンクがなかったため耐食タンクは鉄タンクの外観とSTAINLESS等級を使用。旧配管IDの移行なし。保冷タンクの大型専用アイテムとレシピを削除。
+GameTest 108件成功。JSON・NBT旧ID検査、モデル継承確認済み。次回はクライアントで遮蔽・爆発表現・リンク密着を確認。
