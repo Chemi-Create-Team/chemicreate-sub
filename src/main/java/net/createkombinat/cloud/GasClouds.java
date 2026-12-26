@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.WeakHashMap;
 import net.createkombinat.registry.CESafety;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -24,6 +26,21 @@ public final class GasClouds {
 
     private GasClouds() { }
 
+    // Harmless vents need only a short tracer, not a persistent gas entity.
+    private static final WeakHashMap<ServerLevel, java.util.Map<Long, Long>> TRACERS = new WeakHashMap<>();
+
+    public static void traceRelease(ServerLevel level, BlockPos pos) {
+        var vents = TRACERS.computeIfAbsent(level, ignored -> new java.util.HashMap<>());
+        long now = level.getGameTime();
+        long key = pos.asLong();
+        if (now < vents.getOrDefault(key, Long.MIN_VALUE)) return;
+        if (vents.size() >= 256) vents.values().removeIf(until -> until <= now);
+        if (vents.size() >= 256) return;
+        vents.put(key, now + 5);
+        level.sendParticles(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, GasCloudStyles.COLORLESS_PARTICLE),
+            pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, 2, .16, .12, .16, .015);
+    }
+
     public static boolean supported(FluidStack stack) {
         return !stack.isEmpty() && GasCloudStyles.find(GasCloudStyles.id(stack)) != null;
     }
@@ -36,7 +53,11 @@ public final class GasClouds {
             for (var component : net.createkombinat.mixture.MixtureHelper.components(stack)) release(level, pos, component, inert);
             return;
         }
-        if (!supported(stack) || !level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)) return;
+        if (stack.isEmpty() || !level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)) return;
+        if (!supported(stack)) {
+            if (net.createkombinat.thermal.FluidState.gas(stack)) traceRelease(level, pos);
+            return;
+        }
 
         for (var cloud : in(level, new AABB(pos).inflate(1))) {
             if (cloud.compatible(stack, inert) && cloud.touchesSource(pos)) {

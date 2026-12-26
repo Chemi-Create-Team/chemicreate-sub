@@ -33,7 +33,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 @EventBusSubscriber(modid = CreateKombinat.MOD_ID)
 public final class ToxicGas {
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, CreateKombinat.location("toxic_gas"));
-    /** The strength of a fluid's poisoning (0 irritant, 1 toxic, 2 the worst), whether its cloud fills from the floor, and its colour, or null for an unseen gas. */
+    /** The strength of a fluid's poisoning (0 irritant, 1 toxic, 2 the worst), whether its cloud fills from the floor, and its colour, or null for a colorless gas. */
     private record Gas(int strength, boolean floor, Integer colour) { }
     private static final Map<String, Gas> GASES = Map.ofEntries(
         Map.entry("ammonia_gas", new Gas(0, false, null)), Map.entry("liquid_ammonia", new Gas(0, false, null)),
@@ -45,10 +45,10 @@ public final class ToxicGas {
         Map.entry("carbon_monoxide", new Gas(1, false, null)),
         Map.entry("pressurised_carbon_monoxide", new Gas(1, false, null)),
         Map.entry("nitrogen_dioxide", new Gas(1, true, 0xA66E48)), Map.entry("sulfur_trioxide", new Gas(1, true, 0xE0DCC8)),
-        // Carbon dioxide is heavier than air and harmful only in a high concentration, so it is the weakest, unseen cloud on the floor.
+        // Carbon dioxide is heavier than air and harmful only in a high concentration, so it is the weakest cloud on the floor.
         Map.entry("carbon_dioxide", new Gas(0, true, null)), Map.entry("ethyl_chloride", new Gas(0, true, null)),
         Map.entry("lead_exhaust", new Gas(1, true, 0x6E6E6E)));
-    /** Gases that only burn: where their unseen clouds settle. */
+    /** Gases that only burn: where their clouds settle. */
     private static final Map<String, Boolean> FUEL_FLOOR = Map.ofEntries(
         Map.entry("hydrogen_gas", false), Map.entry("pressurised_hydrogen", false), Map.entry("compressed_hydrogen", false),
         Map.entry("ethylene", true), Map.entry("propylene", true), Map.entry("hot_olefins", true),
@@ -93,7 +93,9 @@ public final class ToxicGas {
             for (var component : net.createkombinat.mixture.MixtureHelper.components(fluid)) release(level, pos, component);
             return;
         }
-        if (level instanceof ServerLevel server && (strength(fluid) >= 0 || FlammableGas.fuel(fluid))) GasClouds.release(server, pos, fluid);
+        if (!(level instanceof ServerLevel server) || fluid.isEmpty()) return;
+        if (strength(fluid) >= 0 || FlammableGas.fuel(fluid)) GasClouds.release(server, pos, fluid);
+        else if (net.createkombinat.thermal.FluidState.gas(fluid)) GasClouds.traceRelease(server, pos);
     }
 
     /** Burning a toxic stream does not turn the flare into a chemical scrubber: what is left still poisons, but no longer burns. */

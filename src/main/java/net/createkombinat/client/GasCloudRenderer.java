@@ -97,13 +97,13 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
     @Override public void render(GasCloud cloud, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         if (!(cloud.level() instanceof PonderLevel)) return;
         var style = cloud.style();
-        if (style == null || style.color() == null) return;
+        if (style == null) return;
         var mist = MISTS.computeIfAbsent(cloud, Mist::new);
         float time = cloud.tickCount + partialTick;
         float charge = mist.charge((float) cloud.charge(), time);
         var volume = cloud.volume();
         if (volume.size() == 0 || charge <= 0) return;
-        int color = style.color();
+        int color = style.particleColor() & 0xffffff;
         var layer = style.ceiling() ? PLUME_LAYER : MIST_LAYER;
         var buffer = buffers.getBuffer(layer);
         var matrix = pose.last();
@@ -137,9 +137,9 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
         for (var entity : level.entitiesForRendering()) {
             if (!(entity instanceof GasCloud cloud) || cloud.charge() <= 0) continue;
             var style = cloud.style();
-            if (style == null || style.color() == null) continue;
+            if (style == null) continue;
             if (!style.ceiling()) {
-                ground.computeIfAbsent(cloud.getUUID(), ignored -> new GroundDraw(cloud, style.color())).field.observeRelease(level, cloud);
+                ground.computeIfAbsent(cloud.getUUID(), ignored -> new GroundDraw(cloud, style.particleColor())).field.observeRelease(level, cloud);
                 continue;
             }
             if (cloud.volume().bounds().distanceToSqr(camera) <= 32 * 32) rising.add(cloud);
@@ -153,7 +153,7 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
             int count = Math.min(budget - MAX_PARTICLES / 2, Math.min(3, 1 + cells.size() / 12));
             for (int sample = 0; sample < count; sample++) {
                 var pos = cells.get(level.random.nextInt(cells.size()));
-                if (emit(level, camera, pos, .5, .025, style.color(), (float) cloud.charge())) budget--;
+                if (emit(level, camera, pos, .5, .025, style.particleColor(), (float) cloud.charge())) budget--;
             }
         }
         var pooled = new ArrayList<GroundDraw>();
@@ -195,7 +195,7 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
     private static boolean emit(ClientLevel level, Vec3 camera, BlockPos pos, double height, double speed, int color, float opacity) {
         double distance = pos.distToCenterSqr(camera);
         if (distance > 32 * 32 || level.random.nextFloat() > Math.max(.15f, opacity) * (distance > 16 * 16 ? .25 : 1)) return false;
-        var option = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, color | 0xff000000);
+        var option = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, color);
         var particle = Minecraft.getInstance().particleEngine.createParticle(option,
             pos.getX() + level.random.nextDouble(), pos.getY() + height, pos.getZ() + level.random.nextDouble(), 0, 0, 0);
         if (particle == null) return false;

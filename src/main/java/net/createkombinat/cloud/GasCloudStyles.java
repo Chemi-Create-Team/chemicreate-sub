@@ -8,7 +8,12 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class GasCloudStyles {
+    public static final int COLORLESS_PARTICLE = 0x70E4EFF7;
+
     public record Style(boolean ceiling, Integer color, int outdoorDivisor) {
+        // A colorless gas has a visible tracer but does not tint the camera fog.
+        public int particleColor() { return color == null ? COLORLESS_PARTICLE : 0x99000000 | color; }
+
         public Style {
             if (outdoorDivisor < 1 || outdoorDivisor > 2400) throw new IllegalArgumentException("Invalid outdoor divisor");
             if (color != null && (color < 0 || color > 0xFFFFFF)) throw new IllegalArgumentException("Expected a 24-bit RGB color");
