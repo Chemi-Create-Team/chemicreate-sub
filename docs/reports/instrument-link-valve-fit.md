@@ -1,0 +1,4 @@
+# 0.71.39 6ea8a714
+残留液を捨てる操作、案内、レンチの面表示を削除。ハッチの操作と内容表示は維持。遠心式圧縮機の脚と首をモデル生成元と衝突形状から削除。
+計装リンクは弁の軸端・円盤・側面で取付深さを分け、床と天井の形状をモデル回転に合わせた。
+ChemicalUiGameTests、CentrifugalTurbomachineGameTests、ProtrudingShapePlacementGameTests 計35件合格。弁の3軸6面の設置と背面位置、上下のアンテナ、液体保持を確認。クライアント目視は未実施。
