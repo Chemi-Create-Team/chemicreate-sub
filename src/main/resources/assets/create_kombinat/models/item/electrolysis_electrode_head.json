@@ -6,7 +6,13 @@
   },
   "children": {
     "press": {
-      "parent": "create:block/mechanical_press/item"
+      "parent": "create_kombinat:block/electrolysis_cell/housing"
+    },
+    "ram": {
+      "parent": "create:block/mechanical_press/head"
+    },
+    "sockets": {
+      "parent": "create_kombinat:block/electrolysis_cell/sockets"
     },
     "lid": {
       "parent": "create_kombinat:block/electrolysis_cell/lid"

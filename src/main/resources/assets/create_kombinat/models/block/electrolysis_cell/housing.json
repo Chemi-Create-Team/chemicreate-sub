@@ -1,0 +1,6 @@
+{
+  "parent": "create:block/mechanical_press/block",
+  "textures": {
+    "gearbox": "create:block/mechanical_press_side"
+  }
+}

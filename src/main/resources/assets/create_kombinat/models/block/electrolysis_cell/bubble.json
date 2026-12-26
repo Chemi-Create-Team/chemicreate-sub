@@ -5,7 +5,6 @@
     "porcelain": "create_kombinat:block/electrolysis_cell/porcelain",
     "casing": "create_kombinat:block/electrolysis_cell/casing",
     "top": "create_kombinat:block/electrolysis_cell/top",
-    "plate": "create_kombinat:block/electrolysis_cell/plate",
     "inner": "create:block/industrial_iron_block",
     "particle": "create_kombinat:block/electrolysis_cell/casing"
   },

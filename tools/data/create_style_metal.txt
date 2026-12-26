@@ -70,7 +70,6 @@ src/main/resources/assets/create_kombinat/textures/block/chemical/fan_deck_corne
 src/main/resources/assets/create_kombinat/textures/block/chemical/stainless.png
 src/main/resources/assets/create_kombinat/textures/block/crane/grapple.png
 src/main/resources/assets/create_kombinat/textures/block/electrolysis_cell/panel_3.png
-src/main/resources/assets/create_kombinat/textures/block/electrolysis_cell/plate.png
 src/main/resources/assets/create_kombinat/textures/block/facility_constructor.png
 src/main/resources/assets/create_kombinat/textures/block/fin_fan/exhaust_cowl.png
 src/main/resources/assets/create_kombinat/textures/block/fin_fan/fan_deck_lining_corner.png

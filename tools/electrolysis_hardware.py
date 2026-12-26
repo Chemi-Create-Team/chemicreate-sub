@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 MOD = 'create_kombinat'
 SIDES = ('down', 'up', 'north', 'south', 'west', 'east')
 QUADRANTS = {'steel': (0, 0), 'brass': (8, 0), 'black': (0, 8), 'iron': (8, 8)}
-TILES = ('casing', 'top', 'plate', 'inner')
+TILES = ('casing', 'top', 'inner')
 # Connected sheets hold one 16px tile per combination of joined edges; a tile index is the sum of these bits.
 UP, DOWN, LEFT, RIGHT = 1, 2, 4, 8
 GRID = {'casing': 4, 'top': 4}
@@ -85,15 +85,6 @@ def top_texture(assets, joined):
     return andesite_frame(andesite_field().transpose(Image.Transpose.ROTATE_90), joined)
 
 
-def plate_texture():
-    image = Image.new('RGB', (16, 16), STEEL['body'])
-    fill(image, 3, 1, 12, 14, STEEL['rim']);fill(image, 3, 1, 11, 13, STEEL['bevel'])
-    fill(image, 4, 2, 11, 13, STEEL['body'])
-    for y in range(3, 13, 3):
-        fill(image, 5, y, 10, y, STEEL['recess']);fill(image, 5, y + 1, 10, y + 1, STEEL['body_high'])
-    return image
-
-
 def swatch(colours):
     base, high, low = colours
     image = Image.new('RGB', (16, 16), base)
@@ -119,7 +110,7 @@ def generate(assets, write):
     directory = assets / 'textures/block/electrolysis_cell'
     directory.mkdir(parents=True, exist_ok=True)
     for name, image in (('casing', sheet([casing_texture(assets, joined) for joined in range(16)], 4)), ('top', sheet([top_texture(assets, joined) for joined in range(16)], 4)),
-                        ('plate', plate_texture()), ('materials', materials_texture()), ('porcelain', porcelain_texture())):
+                        ('materials', materials_texture()), ('porcelain', porcelain_texture())):
         image.save(directory / (name + '.png'), optimize=True)
     for stale in ("panel_0", "panel_1", "panel_2", "panel_3", "readout", "glass_reflection"):
         (directory / (stale + ".png")).unlink(missing_ok=True)
@@ -127,7 +118,6 @@ def generate(assets, write):
         (directory/(stale+'.png')).unlink(missing_ok=True)
     path = f'{MOD}:block/electrolysis_cell/'
     textures = {'surface': path + 'materials', 'porcelain': path + 'porcelain', 'casing': path + 'casing', 'top': path + 'top',
-                'plate': path + 'plate',
                 'inner': 'create:block/industrial_iron_block', 'particle': path + 'casing'}
 
     def face(side, a, b, material):
@@ -160,13 +150,6 @@ def generate(assets, write):
                 'model': f'{MOD}:block/stainless_basin/{part}', 'y': rotation}
     write(assets/'blockstates/electrolysis_cell.json', {'variants': variants})
     write(assets/'models/item/electrolysis_cell.json', {'parent': f'{MOD}:block/stainless_basin/single'})
-    e=[]
-    cube(e,[3,1,0],[13,15,1],'plate')
-    cube(e,[11,15,0],[13,16,1],'brass')
-    model('plate',e)
-    e=[]
-    for x in (2,13):cube(e,[x,1,2],[x+1,3,14],'brass')
-    model('rails',e)
     for stale in ('hatch','hatch_north','hatch_south','hatch_both'):(assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
     # Open stainless frame with a recessed, riveted drive band.
     basin = assets / 'textures/block/stainless_basin'
@@ -243,6 +226,16 @@ def press_models(assets, write):
     battery = terminal_model()
     path = f'{MOD}:block/electrolysis_cell/'
     models = assets/'models/block/electrolysis_cell'
+    # Reuse the battery's steel grid and its narrow edge strips on the one-pixel plates.
+    uv = {'north':[0,0,8,8], 'south':[0,0,8,8], 'west':[12,0,13,8], 'east':[13.5,0,14.5,8],
+          'up':[0,8,1,16], 'down':[1.5,8,2.5,16]}
+    plate = {'from':[3,1,0], 'to':[13,16,1], 'faces':{
+        side:{'texture':'#plate','uv':coords, **({'rotation':90} if side in ('up','down') else {})}
+        for side,coords in uv.items()}}
+    write(models/'plate.json', {'parent':'minecraft:block/block','textures':{
+        'plate':battery['textures']['negative'],'particle':'#plate'},'elements':[plate]})
+    write(models/'housing.json', {'parent':'create:block/mechanical_press/block',
+                                 'textures':{'gearbox':'create:block/mechanical_press_side'}})
     # The press and its moving parts render together in ElectrodeHeadRenderer.
     write(models/'head.json', {'parent':'minecraft:block/block', 'textures':{'particle':path+'head_band'}, 'elements':[]})
     textures = {'particle':path+'head_band', 'band':path+'head_band', 'rim':path+'head_lid', '0':battery['textures']['0']}
@@ -250,21 +243,25 @@ def press_models(assets, write):
     faces.update(up={'texture':'#rim','uv':[0,0,16,16]},down={'texture':'#band','uv':[0,6,16,16]})
     parts = [{'from':[0,0,0],'to':[16,3,16],'faces':faces}]
     for post in battery['elements'][-2:]:
-        x = 2 if post['from'][0] < 8 else 14
+        x = .5 if post['from'][0] < 8 else 15.5
         parts.append({'from':[x-1,3,7],'to':[x+1,4,9],'faces':post['faces']})
     sockets = []
     for post in battery['elements'][-2:]:
         x = -1 if post['from'][0] < 8 else 17
-        sockets.append({'from':[x-1,7,7],'to':[x+1,9,9],'faces':post['faces']})
+        # Rotate the battery post's top face onto the outer wall.
+        outer, inner = ('west','east') if x < 0 else ('east','west')
+        sides = {outer:'up', inner:'down', 'up':inner, 'down':outer, 'north':'north', 'south':'south'}
+        sockets.append({'from':[x-1,6,6],'to':[x+1,10,10],'faces':{
+            face:dict(post['faces'][source], rotation=90 if x < 0 else 270)
+            for face,source in sides.items() if source in post['faces']}})
     write(models/'sockets.json', {'parent':'minecraft:block/block','textures':textures,'elements':sockets})
-    cable = {'from': [7.5,0,7.5], 'to': [8.5,16,8.5],
-             'faces': {side:{'texture':'#wire','uv':[0,0,1,16]} for side in SIDES}}
-    write(models/'lead.json', {'parent':'minecraft:block/block','textures':{'wire':'minecraft:block/black_concrete'},'elements':[cable]})
     write(models/'lid.json', {'parent':'minecraft:block/block','textures':textures,'elements':parts})
     write(assets/'models/item/electrolysis_electrode_head.json', {
         'parent':'minecraft:block/block','loader':'neoforge:composite',
         'textures':{'particle':path+'head_band'},
-        'children':{'press':{'parent':'create:block/mechanical_press/item'},
+        'children':{'press':{'parent':path+'housing'},
+                    'ram':{'parent':'create:block/mechanical_press/head'},
+                    'sockets':{'parent':path+'sockets'},
                     'lid':{'parent':path+'lid'}},
         'display':{'gui':{'rotation':[30,225,0],'translation':[0,-2.5,0],'scale':[.47,.47,.47]}}})
     write(assets/'blockstates/electrolysis_electrode_head.json',{'variants':{f'axis={axis}':

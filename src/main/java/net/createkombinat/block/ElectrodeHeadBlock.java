@@ -50,9 +50,9 @@ public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockE
 
     private static final net.minecraft.world.phys.shapes.VoxelShape BODY = box(0, 2, 0, 16, 16, 16);
     private static final net.minecraft.world.phys.shapes.VoxelShape X = net.minecraft.world.phys.shapes.Shapes.or(
-        BODY, box(7, 7, -2, 9, 9, 0), box(7, 7, 16, 9, 9, 18));
+        BODY, box(6, 6, -2, 10, 10, 0), box(6, 6, 16, 10, 10, 18));
     private static final net.minecraft.world.phys.shapes.VoxelShape Z = net.minecraft.world.phys.shapes.Shapes.or(
-        BODY, box(-2, 7, 7, 0, 9, 9), box(16, 7, 7, 18, 9, 9));
+        BODY, box(-2, 6, 6, 0, 10, 10), box(16, 6, 6, 18, 10, 10));
 
     @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
         return state.getValue(AXIS) == Direction.Axis.X ? X : Z;
@@ -123,9 +123,10 @@ public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockE
 
     private boolean hitsTerminal(BlockState state, Level level, BlockPos pos, BlockHitResult hit) {
         Vec3 local = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
+        boolean x = state.getValue(AXIS) == Direction.Axis.X;
         for (Vec3 node : getNodePositions(level, pos, state).values()) {
-            if (Math.abs(local.x - node.x) <= .062501 && Math.abs(local.z - node.z) <= .062501
-                && Math.abs(local.y - node.y) <= .062501) return true;
+            if (Math.abs(local.x - node.x) <= (x ? .125001 : .062501) && Math.abs(local.z - node.z) <= (x ? .062501 : .125001)
+                && Math.abs(local.y - node.y) <= .125001) return true;
         }
         return false;
     }

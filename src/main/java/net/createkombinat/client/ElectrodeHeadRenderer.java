@@ -1,5 +1,8 @@
 package net.createkombinat.client;
 
+import com.george_vi.electroenergetics.CEEWireTypes;
+import com.george_vi.electroenergetics.client.WireRenderer;
+import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
@@ -13,17 +16,16 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The crosshead with the rack of plates at the height the head has reached: in the head when raised, in the cell when lowered.
  */
 public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHeadBlockEntity> {
     private static final PartialModel PLATE = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/plate"));
-    private static final PartialModel RAILS = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/rails"));
     private static final PartialModel LID = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/lid"));
     private static final PartialModel SOCKETS = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/sockets"));
-    private static final PartialModel LEAD = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/lead"));
-    private static final PartialModel PRESS = PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "block/mechanical_press/block"));
+    private static final PartialModel PRESS = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/housing"));
     private static final PartialModel RAM = PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "block/mechanical_press/head"));
     public static void init() { }
     public ElectrodeHeadRenderer(BlockEntityRendererProvider.Context context) { }
@@ -39,18 +41,6 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
             return;
         }
         double lid = ElectrodeHeadBlock.lift(be.position(partialTicks)) - 16;
-        // Round the insulated leads under the housing, keeping both ends on their posts.
-        double end = lid + 3.75;
-        double x = 9, y = 8;
-        for (int i = 1; i <= 10; i++) {
-            double t = i / 10d, u = 1 - t;
-            double nextX = 9 * u*u*u + 34.5 * u*u*t + 18 * u*t*t + 6 * t*t*t;
-            double nextY = 8 * u*u*u + 3 * (end + 1) * u*u*t + 3 * (end + 2) * u*t*t + end * t*t*t;
-            lead(state, pose, solid, light, 8 + x, y, nextX, nextY);
-            lead(state, pose, solid, light, 8 - x, y, -nextX, nextY);
-            x = nextX;
-            y = nextY;
-        }
         pose.translate(0, lid / 16, 0);
         CachedBuffers.partial(LID, state).light(light).renderInto(pose, solid);
         pose.pushPose();
@@ -60,10 +50,8 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
         pose.popPose();
         int plates = be.plates();
         if (plates > 0) {
-            // Keep the lugs at the crosshead and the rack inside the 12 px opening above the stepped floor.
             pose.translate(0, -.75, 0);
             pose.scale(1, .75f, 1);
-            CachedBuffers.partial(RAILS, state).light(light).renderInto(pose, solid);
             int index = 0;
             for (int i = 0; i < be.deposits.getSlots(); i++) {
                 var metal = net.createkombinat.registry.CEElectrolysis.Deposit.of(be.deposits.getStackInSlot(i));
@@ -72,17 +60,21 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
             while (index < plates) renderPlate(state, pose, solid, light, index++, 0xffffff);
         }
         pose.popPose();
-    }
-
-    private static void lead(net.minecraft.world.level.block.state.BlockState state, PoseStack pose,
-        com.mojang.blaze3d.vertex.VertexConsumer solid, int light, double x, double y, double endOffset, double endY) {
-        double dx = 8 + endOffset - x, dy = endY - y;
+        // Render only. The internal leads never enter the player's wire network.
+        var wire = CEEWireTypes.COPPER.get();
+        var pos = be.getBlockPos();
+        var center = Vec3.atCenterOf(pos);
+        var axis = state.getValue(ElectrodeHeadBlock.AXIS);
+        var side = axis == Direction.Axis.X ? Direction.SOUTH : Direction.EAST;
         pose.pushPose();
-        pose.translate(x / 16, y / 16, .5);
-        pose.mulPose(Axis.ZP.rotation((float) -Math.atan2(dx, dy)));
-        pose.scale(.65f, (float) ((Math.hypot(dx, dy) + .18) / 16), .65f);
-        pose.translate(-.5, 0, -.5);
-        CachedBuffers.partial(LEAD, state).light(light).renderInto(pose, solid);
+        pose.translate(-pos.getX(), -pos.getY(), -pos.getZ());
+        for (int sign = -1; sign <= 1; sign += 2) {
+            var socket = center.relative(side, sign * 9.5 / 16);
+            var contact = center.relative(side, sign * 8 / 16d).add(0, (lid + 3.5 - 8) / 16, 0);
+            var points = wire.shouldScaleLast() ? QuadraticWireHelper.cablePoints(socket, contact, wire.getSag())
+                : QuadraticWireHelper.cablePointsRaw(socket, contact, wire.getSag());
+            WireRenderer.forceRenderWire(points, socket, contact, pose, buffers, wire, be.getLevel());
+        }
         pose.popPose();
     }
 
