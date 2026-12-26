@@ -74,7 +74,10 @@ public final class CEElectrolysis {
         () -> BlockEntityType.Builder.of(ElectrolysisCellBlockEntity::new, CELL.get()).build(null));
     public static final Supplier<BlockEntityType<ElectrodeHeadBlockEntity>> HEAD_ENTITY = TYPES.register("electrolysis_electrode_head",
         () -> BlockEntityType.Builder.of(ElectrodeHeadBlockEntity::new, HEAD.get()).build(null));
-    static { ITEMS.registerSimpleBlockItem(CELL);ITEMS.registerSimpleBlockItem(HEAD); }
+    static {
+        ITEMS.registerSimpleBlockItem(CELL);
+        ITEMS.registerItem("electrolysis_electrode_head", properties -> new net.createkombinat.block.ElectrodeHeadItem(HEAD.get(), properties));
+    }
     private CEElectrolysis() { }
     public static void register(IEventBus bus) {
         Deposit.values();

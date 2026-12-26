@@ -39,11 +39,17 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
             return;
         }
         double lid = ElectrodeHeadBlock.lift(be.position(partialTicks)) - 16;
-        // Captive leads are visual only. Keep the bend outside the housing until below its lower edge.
-        for (int side = -1; side <= 1; side += 2) {
-            double bend = (lid + 4) * .45;
-            lead(state, pose, solid, light, 8 + side * 6, lid + 4, side * 9, bend);
-            lead(state, pose, solid, light, 8 + side * 9, bend, side * 9, 8);
+        // Round the insulated leads under the housing, keeping both ends on their posts.
+        double end = lid + 3.75;
+        double x = 9, y = 8;
+        for (int i = 1; i <= 10; i++) {
+            double t = i / 10d, u = 1 - t;
+            double nextX = 9 * u*u*u + 34.5 * u*u*t + 18 * u*t*t + 6 * t*t*t;
+            double nextY = 8 * u*u*u + 3 * (end + 1) * u*u*t + 3 * (end + 2) * u*t*t + end * t*t*t;
+            lead(state, pose, solid, light, 8 + x, y, nextX, nextY);
+            lead(state, pose, solid, light, 8 - x, y, -nextX, nextY);
+            x = nextX;
+            y = nextY;
         }
         pose.translate(0, lid / 16, 0);
         CachedBuffers.partial(LID, state).light(light).renderInto(pose, solid);
@@ -74,7 +80,7 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
         pose.pushPose();
         pose.translate(x / 16, y / 16, .5);
         pose.mulPose(Axis.ZP.rotation((float) -Math.atan2(dx, dy)));
-        pose.scale(1, (float) ((Math.hypot(dx, dy) + .5) / 16), 1);
+        pose.scale(.65f, (float) ((Math.hypot(dx, dy) + .18) / 16), .65f);
         pose.translate(-.5, 0, -.5);
         CachedBuffers.partial(LEAD, state).light(light).renderInto(pose, solid);
         pose.popPose();
@@ -90,5 +96,5 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
     }
 
     /** The plates reach a block down into the cell. */
-    @Override public AABB getRenderBoundingBox(ElectrodeHeadBlockEntity be) { return new AABB(be.getBlockPos()).inflate(.125, 0, .125).expandTowards(0, -2, 0).expandTowards(0, 1, 0); }
+    @Override public AABB getRenderBoundingBox(ElectrodeHeadBlockEntity be) { return new AABB(be.getBlockPos()).inflate(.1875, 0, .1875).expandTowards(0, -2, 0).expandTowards(0, 1, 0); }
 }

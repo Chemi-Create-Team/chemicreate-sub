@@ -101,7 +101,11 @@ public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockE
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(AXIS); }
 
-    /** Takes the axis of the cell it is set on, or of the head it is set beside. */
+    @Override public boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        return !level.getBlockState(pos.below()).is(CEElectrolysis.CELL.get())
+            && !com.simibubi.create.content.processing.basin.BasinBlock.isBasin(level, pos.below());
+    }
+
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         var below = context.getLevel().getBlockState(context.getClickedPos().below(2));
         var beside = context.getLevel().getBlockState(context.getClickedPos().relative(context.getClickedFace().getOpposite()));

@@ -2755,9 +2755,9 @@
     "zh_cn": "不锈钢盆电解槽"
   },
   "electrolysis_cell.shape": {
-    "en_us": "Leave one air block between the stainless basin and the head above it.",
-    "ja_jp": "ステンレス鉢の真上に１ブロック空けて電極ヘッドを置きます。",
-    "zh_cn": "在不锈钢盆正上方留一格空气，再放置电极吊架。"
+    "en_us": "Right-click the stainless basin with the head to leave a one-block gap automatically.",
+    "ja_jp": "電極ヘッドを持ってステンレス鉢を右クリックすると、１マス空けて設置できます。",
+    "zh_cn": "手持电极吊架右击不锈钢盆，即可自动留出一格空间。"
   },
   "electrolysis_cell.extend": {
     "en_us": "Adjacent basins stay separate. Feed and wire each cell individually.",

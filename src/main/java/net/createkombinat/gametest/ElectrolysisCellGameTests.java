@@ -60,6 +60,32 @@ public class ElectrolysisCellGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
+    public static void headPlacementSkipsBasinGap(GameTestHelper h) {
+        var level = h.getLevel();
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.getAbilities().instabuild = false;
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var stack = CEElectrolysis.HEAD.toStack(4);
+        player.setItemInHand(hand, stack);
+        for (int i = 0; i < 4; i++) {
+            var at = h.absolutePos(new BlockPos(2 + 2 * (i % 2), 1, 2 + 2 * (i / 2)));
+            var axis = i == 0 ? Direction.Axis.X : Direction.Axis.Z;
+            level.setBlockAndUpdate(at, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, axis));
+            h.assertTrue(!CEElectrolysis.HEAD.get().defaultBlockState().canSurvive(level, at.above()), "No head directly on basin");
+            if (i >= 2) level.setBlockAndUpdate(at.above(i - 1), Blocks.STONE.defaultBlockState());
+            var face = i == 0 ? Direction.UP : Direction.NORTH;
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at).relative(face, .5), face, at, false);
+            stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, hand, hit));
+            var placed = level.getBlockState(at.above(2));
+            if (i < 2) h.assertTrue(level.isEmptyBlock(at.above()) && placed.is(CEElectrolysis.HEAD.get())
+                && placed.getValue(ElectrodeHeadBlock.AXIS) == axis, "Place above gap on basin axis");
+            else h.assertTrue(!placed.is(CEElectrolysis.HEAD.get()) && level.getBlockState(at.above(i - 1)).is(Blocks.STONE), "Do not replace obstructions");
+        }
+        h.assertTrue(stack.getCount() == 2, "Consume only successful placements");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_petrochemical")
     public static void pressKeepsGapAndFixedTerminals(GameTestHelper h) {
         var level = h.getLevel();
         for (var face : new Direction[]{Direction.NORTH, Direction.EAST}) {

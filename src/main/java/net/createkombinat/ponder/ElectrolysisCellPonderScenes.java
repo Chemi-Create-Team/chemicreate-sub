@@ -56,6 +56,8 @@ public final class ElectrolysisCellPonderScenes {
         scene.idle(8);
         scene.world().showSection(util.select().position(CELL), Direction.DOWN);
         scene.idle(12);
+        if (!compact) scene.overlay().showControls(util.vector().topOf(CELL), Pointing.DOWN, 30)
+            .rightClick().withItem(CEElectrolysis.HEAD.toStack());
         scene.world().showSection(util.select().position(HEAD), Direction.DOWN);
         if (!compact) caption(scene, HEAD, "shape");
         if (!compact) scene.overlay().showControls(util.vector().topOf(HEAD), Pointing.DOWN, 55)
