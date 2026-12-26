@@ -36,7 +36,6 @@ public class ElectrolysisClient {
         net.createkombinat.client.SmartControlPipeRenderer.init();
         net.createkombinat.client.InstrumentPanelRenderer.init();
         net.createkombinat.client.GasHolderRenderer.init();
-        net.createkombinat.client.SprayerItemRenderer.init();
         net.createkombinat.client.PlantTankModels.init();
         modEventBus.addListener(net.createkombinat.client.PlantTankModels::wrap);
         modEventBus.addListener(net.createkombinat.client.CasingModels::wrap);

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Uses for the plant's products made with the existing equipment: fertilisers, bleach, soap, road salt, pickling, alumina sandpaper,
-hydrogen fluoride from depleted uranium, the lead plate and stainless steel electrode.
+"""Plant product recipes and material sprites.
 Run from the repository root."""
 import json, sys
 from PIL import Image, ImageDraw
@@ -8,12 +7,11 @@ sys.path.insert(0, 'tools')
 from minecraft_style import grain
 from powder_assets import write_powder_item
 from generate_reactor_assets import A, D, NS, write
-from generate_uranium_assets import icon, shade, tag, item, fluid, fluid_out, PILE, pile, granules
+from material_helpers import icon, shade, tag, item, fluid, fluid_out, PILE, pile, granules
 
 T = A / 'textures/item'
 COLOURS = ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black')
 NAMES = {
-    'item.create_kombinat.soap': ('Soap', '石けん', '肥皂'),
     'item.create_kombinat.lead_plate': ('Lead Plate', '鉛板', '铅板'),
     'item.create_kombinat.hydrotreating_catalyst': ('Iron Oxide Hydrotreating Catalyst', '酸化鉄水素化処理触媒', '氧化铁加氢处理催化剂'),
     'item.create_kombinat.cobalt': ('Cobalt', 'コバルト', '钴'),
@@ -44,20 +42,6 @@ def recolour(shape, colours, target):
     out.save(T / f'{target}.png')
 
 
-def soap():
-    """A pale bar of soap with a darker underside and two bubbles."""
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); p = im.load()
-    base = (226, 212, 232)
-    for y in range(6, 13):
-        for x in range(2, 14):
-            if (x, y) in ((2, 6), (13, 6), (2, 12), (13, 12)): continue
-            light = 18 if y == 6 else -26 if y >= 11 else -10 if x == 13 else 8 if x == 2 else 0
-            p[x, y] = shade(base, light + grain('soap', x, y, 2))
-    for x, y in ((4, 4), (11, 3)): p[x, y] = (246, 250, 255, 255)
-    p[5, 3] = (210, 226, 240, 255); p[12, 4] = (210, 226, 240, 255)
-    im.save(T / 'soap.png')
-
-
 def textures():
     recolour('asbestos_wrapped_electrode', palette('stainless_steel_ingot'), 'stainless_steel_electrode_plate')
     recolour('stainless_steel_sheet', palette('lead_ingot'), 'lead_plate')
@@ -71,8 +55,7 @@ def textures():
             draw.line([(x + 1, y + 2), (x + 2, y + 1), (x + 3, y + 2)], fill=colours[2])
             draw.point((x + 2, y + 1), fill=colours[3])
         image.save(T / f'{name}.png')
-    soap()
-    for name in ('soap', 'lead_plate', 'cobalt', 'zeolite', 'stainless_steel_electrode_plate'):
+    for name in ('lead_plate', 'cobalt', 'zeolite', 'stainless_steel_electrode_plate'):
         write(A / 'models/item' / f'{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/' + name}})
 
 
@@ -88,23 +71,14 @@ def recipes():
     # 2 NH3 + H2SO4 -> (NH4)2SO4: the outlet for the sulfuric acid of the desulfurisation line.
     # Cl2 + 2 NaOH -> NaClO + NaCl + H2O. Chlorine is a gas, so it reacts in the closed stirred reactor, not an open basin.
     reaction('sodium_hypochlorite_solution', [fluid(U + 'chlorine', 250), fluid(U + 'caustic_soda_solution', 500)], [fluid_out(U + 'sodium_hypochlorite_solution', 500)])
-    # Depleted uranium hexafluoride from enrichment gives its fluorine back as hydrogen fluoride; the uranium oxide is set aside as waste.
-    reaction('hydrogen_fluoride_from_depleted_uranium_hexafluoride', [fluid(U + 'depleted_uranium_hexafluoride', 250), fluid('minecraft:water', 250)],
-             [fluid_out(U + 'hydrogen_fluoride', 500)], 'heated')
     # Bleach takes the dye out of wool, carpets and beds.
     for kind, amount in (('wool', 25), ('carpet', 10), ('bed', 50)):
         coloured = [{'item': f'minecraft:{c}_{kind}'} for c in COLOURS if c != 'white']
         write(D / 'recipe/mixing' / f'white_{kind}_from_bleach.json', {'type': 'create:mixing', 'ingredients': [coloured, fluid(U + 'sodium_hypochlorite_solution', amount)],
             'results': [item(f'minecraft:white_{kind}')]})
-    # Saponification of plant oil with caustic soda.
-    write(D / 'recipe/mixing/soap.json', {'type': 'create:mixing', 'ingredients': [{'type': 'neoforge:tag', 'tag': 'c:plantoil', 'amount': 250}, fluid(U + 'caustic_soda_solution', 250)],
-        'results': [item(U + 'soap', 2)], 'heat_requirement': 'heated'})
     # Pickling: hydrochloric acid takes the rust off weathered industrial iron.
     write(D / 'recipe/mixing/industrial_iron_block_from_weathered_iron_block.json', {'type': 'create:mixing',
         'ingredients': [{'item': 'create:weathered_iron_block'}, fluid(U + 'hydrochloric_acid', 100)], 'results': [item('create:industrial_iron_block')]})
-    # Fused alumina is the corundum of real abrasive paper, in place of the sand.
-    write(D / 'recipe/sand_paper_from_alumina.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
-        'ingredients': [{'item': 'minecraft:paper'}, {'item': U + 'alumina'}], 'result': {'id': 'create:sand_paper', 'count': 1}})
     write(D / 'recipe/pressing/lead_plate.json', {'type': 'create:pressing', 'ingredients': [{'tag': 'c:ingots/lead'}], 'results': [item(U + 'lead_plate')]})
     tag('c/tags/item/plates/lead.json', [U + 'lead_plate'])
     tag('c/tags/item/plates.json', ['#c:plates/lead'])
@@ -127,4 +101,4 @@ def translations():
 
 if __name__ == '__main__':
     textures(); recipes(); translations()
-    print('Generated fertilisers, bleach, soap, pickling, alumina sandpaper, depleted-uranium fluoride recovery, lead plates, grease and the stainless steel electrode')
+    print("Generated plant product recipes and material sprites")

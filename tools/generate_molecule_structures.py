@@ -72,20 +72,13 @@ def coordinates(fragment, name):
     count = fragment.GetNumAtoms()
     if count == 1:
         return np.zeros((1, 3))
-    uranium = next((atom.GetIdx() for atom in fragment.GetAtoms() if atom.GetSymbol() == "U"), None)
-    if uranium is not None:
-        xyz = np.zeros((count, 3))
-        vectors = [*np.eye(3), *-np.eye(3)] if count == 7 else [(1, 0, 0), (-1, 0, 0)]
-        for index, vector in zip((i for i in range(count) if i != uranium), vectors, strict=True):
-            xyz[index] = vector
-    else:
-        options = AllChem.ETKDGv3()
-        options.randomSeed = 1967
-        if AllChem.EmbedMolecule(fragment, options) == -1:
-            raise ValueError("Cannot embed " + name)
-        if AllChem.UFFHasAllMoleculeParams(fragment):
-            AllChem.UFFOptimizeMolecule(fragment)
-        xyz = fragment.GetConformer().GetPositions()
+    options = AllChem.ETKDGv3()
+    options.randomSeed = 1967
+    if AllChem.EmbedMolecule(fragment, options) == -1:
+        raise ValueError("Cannot embed " + name)
+    if AllChem.UFFHasAllMoleculeParams(fragment):
+        AllChem.UFFOptimizeMolecule(fragment)
+    xyz = fragment.GetConformer().GetPositions()
 
     # Align the principal dimensions and save the model's complete three-dimensional coordinates.
     xyz -= xyz.mean(axis=0)

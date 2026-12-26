@@ -8,7 +8,7 @@ sys.path.insert(0, 'tools')
 import generate_metal_ores as metal_ores
 from generate_battery_assets import generate as battery_assets
 from generate_reactor_assets import A, D, NS, write
-from generate_uranium_assets import loot, tag, item, fluid, fluid_out
+from material_helpers import loot, tag, item, fluid, fluid_out
 from generate_world_liquids import bucket_image
 
 ROOT = Path(__file__).resolve().parents[1]

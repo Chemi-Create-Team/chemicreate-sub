@@ -5,19 +5,19 @@ import json
 import re
 ASSETS=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_kombinat'
 SHARED='create_kombinat.ponder.shared.'
-HEADERS={'turbine_multiblock': 'turbine_multiblock.title', 'ammonia_separator': 'ammonia_separator.title', 'world_liquids': 'world_liquids.title', 'gas_bell': 'gas_bell.title', 'fractionating_column': 'fractionating_column.title'}
+HEADERS={'ammonia_separator': 'ammonia_separator.title', 'world_liquids': 'world_liquids.title', 'gas_bell': 'gas_bell.title', 'fractionating_column': 'fractionating_column.title'}
 
 HEADERS.update({scene: scene + '.title' for scene in (
-    'entrained_gasifier', 'wet_processing', 'two_phase_separation', 'chemical_mixtures', 'seasonal_thermal', 'ore_recovery', 'electrowinning', 'material_pump', 'vault_hatch', 'portable_sprayers', 'steam_gun', 'steam_hammer', 'fuel_pool',
+    'entrained_gasifier', 'wet_processing', 'two_phase_separation', 'chemical_mixtures', 'seasonal_thermal', 'ore_recovery', 'electrowinning', 'material_pump', 'vault_hatch',
     'horizontal_tank',
-    'natural_draft_tower', 'condenser_loop', 'fuel_cycle', 'stirred_tank_vessel',
+    'stirred_tank_vessel',
     'stirred_tank_vessel_2x2', 'vessel_internals', 'large_absorption_tower', 'reaction_tower', 'vessel_basin', 'vessel_maintenance', 
-    'flare_stack', 'smart_control_pipe', 'instrument_panel', 'gas_centrifuge', 'cubic_press', 'facility_constructor', 'electrolysis_cell', 'fractionating_column_binary', 'fractionating_column_air', 'helium_cold_box')})
+    'flare_stack', 'smart_control_pipe', 'instrument_panel', 'facility_constructor', 'electrolysis_cell', 'fractionating_column_binary', 'fractionating_column_air')})
 
 HEADERS['cell_outlets'] = 'electrolysis_cell.ports_title'
 HEADERS.update({'fertilizer_cycle': 'fertilizer_cycle.title', 'fertilizer_industry': 'fertilizer_industry.title'})
 HEADERS.update({scene: scene + '.title' for scene in ('synthetic_reactions', 'synthetic_fractionation')})
-HEADERS.update({scene: scene + '.title' for scene in ('downstream_materials', 'liquid_fertilizer')})
+HEADERS.update({scene: scene + '.title' for scene in ('downstream_materials',)})
 HEADERS.update({scene: scene + '.title' for scene in ('agricultural_sprayer_bearing', 'agricultural_sprayer_gantry', 'agricultural_sprayer_stationary')})
 HEADERS['forced_draft_cooler'] = 'forced_draft_cooler.title'
 HEADERS['reciprocating_compressor'] = 'reciprocating_compressor.title'

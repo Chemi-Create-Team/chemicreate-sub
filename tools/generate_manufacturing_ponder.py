@@ -18,10 +18,8 @@ TEMPLATES = {
     'lead_smelting': ('template/lead_smelting', (4, 2, 4), (3, 2, 4), (7, 4, 4)),
     'vessel': ('template/process_vessel', (4, 2, 4), (3, 2, 4), (7, 4, 4)),
     'catalytic': ('plant/reaction_tower', (4, 2, 4), (3, 2, 4), (5, 2, 4)),
-    'centrifuge': ('plant/gas_centrifuge', (2, 2, 3), (2, 2, 3), (2, 3, 3)),
     'separator': ('chemistry/ammonia_separator', (2, 2, 2), (5, 4, 2), (2, 1, 2)),
     'carbonization': ('template/wood_carbonization', (2, 1, 2), (1, 1, 2), (4, 1, 2)),
-    'cold_box': ('template/helium_cold_box', (4, 2, 3), (4, 3, 3), (4, 1, 3)),
 }
 RETIRED = {
     'acid_products', 'rubber_mixing', 'synthetic_leather', 'industrial_glass',
@@ -359,7 +357,6 @@ route('air', ('Separating industrial gases from air', '空気から工業用ガ�
     step('compressor', None, 'Cool the hot turbomachine discharge in a driven radiator. The fractionation feed must remain at least 6 bar and no warmer than 40 °C.', '圧縮後の熱い空気を駆動したラジエーターで冷やします。分留塔へ6 bar以上・40℃以下で送ります。', '用有动力的散热器冷却压缩后的空气，以至少6 bar、最高40℃送入分馏塔。', 'air_gas_bucket'),
     step('column', 'operation:air_separation', 'Stack 14 layers one block wide and feed the east side of layer three. North outlets: liquid oxygen at 1, Ar at 10, N2 at 14. Amounts are gas-equivalent.', '2×2・14段に組み、東面3段目から給気します。北面出口は1段目が液体酸素、10段目がAr、14段目がN2です。量は気体換算です。', '搭建2×2×14塔，第三层东面进气，北面第一层出液氧、第十层Ar、第十四层N2，数量为气体当量。'),
     step('heat_exchanger', 'operation:exchange_olefins_oxygen', 'Warm the collected liquid oxygen in a heat exchanger when gaseous oxygen is required. Store cold products in cryogenic tanks and pipes. Keep every tower outlet available.', '酸素の気体が必要なら、液体酸素を熱交換器で温めて気化させます。低温の製品は極低温タンクと配管へ送り、分留塔の全出口を確保します。', '需要氧气时用换热器加热液氧使其气化，低温产品使用低温储罐与管道，保持塔的全部出口畅通。', 'oxygen_gas_bucket'),
-    step('cold_box', 'operation:liquefy_nitrogen', 'Run nitrogen and cold He through the tube side and the shell side of the exchanger. Use cryogenic pipes for liquid nitrogen and return the He for recovery.', '熱交換器の管側と胴側へ窒素と低温Heを分けて流します。液体窒素は保冷配管へ、Heは回収側へ戻します。', '换热器管程与壳程分别通氮气和低温He，液氮用低温管线回收，He送回回收侧。', 'nitrogen_gas_bucket'),
 ])
 
 route('hydrogen', ('Making hydrogen by water electrolysis', '水の電解で水素を作る', '电解水制取氢气'), ['hydrogen_gas_bucket', 'minecraft:water_bucket'], [
@@ -470,13 +467,6 @@ route('fuel_refining', ('Refining diesel and cracking heavy oil', '軽油を脱�
     step('column', 'process:separate_hydrocracker_effluent', 'Recover extra low-sulfur diesel and naphtha. Route naphtha into the polymer feedstock family and recover both gas products.', '追加の低硫黄軽油とナフサを回収します。ナフサは樹脂原料の系列へ送り、2種類の気体も回収します。', '回收更多低硫柴油与石脑油，石脑油送入树脂原料系列，同时回收两种气体产物。'),
 ])
 
-route('antifreeze', ('Coolants — making antifreeze', '冷媒の製造　不凍液を作る', '冷媒制造　制造防冻液'),
-    ['ethylene_glycol_bucket', 'antifreeze_bucket'], [
-    step('catalytic', 'process:oxidize_ethylene', 'Supply preheated ethylene and oxygen to a reaction tower holding an oxidation catalyst.', '予熱済みのエチレンと酸素を、酸化触媒入りの反応塔へ供給します。', '向装有氧化催化剂的反应塔供给预热乙烯与氧气。'),
-    step('vessel', 'pressure_reaction/ethylene_glycol', 'Heat ethylene oxide with water in an impeller vessel to obtain ethylene glycol.', '撹拌槽で酸化エチレンと水を加熱し、エチレングリコールを作ります。', '在搅拌槽中加热环氧乙烷与水，制得乙二醇。'),
-    step('mixing', 'mixing/antifreeze', 'Mix glycol with water. Collect the finished antifreeze for the cooling circuit.', 'グリコールを水と混ぜます。完成した不凍液を冷却回路へ回収します。', '乙二醇与水混合，收集防冻液供冷却回路使用。'),
-], family='coolants')
-
 route('refrigeration', ('Coolants — refrigeration and ice', '冷媒の製造　冷凍サイクルと製氷', '冷媒制造　制冷循环与制冰'),
     ['chlorine_bucket', 'sulfur_dioxide_bucket', 'vinyl_chloride_bucket', 'propylene_bucket'], [
     step('cooling', 'operation:cool_ammonia', 'Compress ammonia, reject the compression heat and condense it in the radiator. Observe the actual high-side pressure with a gauge.', 'アンモニアを圧縮し、圧縮熱を捨ててラジエーターで液化します。高圧側の実際の圧力を計器で確認します。', '压缩氨，排出压缩热并在散热器中液化，用仪表查看高压侧实际压力。', 'ammonia_gas_bucket'),
@@ -509,14 +499,6 @@ route('steel', ('From iron feed to stainless steel', '鉄原料からステン�
     step('pressing', 'pressing/stainless_steel_sheet', 'Press the recovered stainless steel into sheets for chemical vessels and corrosion-resistant equipment.', '回収したステンレス鋼を板にプレスし、化学槽や耐食設備へ使います。', '把回收不锈钢压成板，用于化学容器与耐腐蚀设备。'),
 ])
 
-route('fluorine', ('From fluorite to fluorine', '蛍石からフッ素を作る', '从萤石制取氟气'),
-    ['fluorite'], [
-    step('crushing', 'crushing/calcite_to_fluorite', 'Crush calcite with Crushing Wheels to collect fluorite (50%) and bone meal. A Millstone gives only bone meal.', '粉砕ホイールで方解石を粉砕し、蛍石（50％）と骨粉を集めます。石臼では骨粉しか得られません。', '用粉碎轮粉碎方解石，获得萤石（50%）和骨粉。磨石只能得到骨粉。'),
-    step('vessel', 'pressure_reaction/hydrogen_fluoride', 'Heat fluorite with sulfuric acid in an impeller vessel. Recover hydrogen fluoride gas from the top through corrosion-resistant equipment.', '撹拌槽で蛍石と硫酸を加熱し、フッ化水素を作ります。気体は上面から対応する耐食設備で回収します。', '在搅拌槽中加热萤石与硫酸，通过顶部的相应耐腐蚀设备回收氟化氢气体。', output_at=(4, 6, 4)),
-    step('electrolyzer', None, 'Leave a block of air above the basin, then place the head. Insert plates and wire both side terminals.', '鉢の上を１マス空けてヘッドを置き、極板を入れて側面の２端子に配線します。', '盆上方留一格再放吊架并装入极板，再给每个电极吊架侧面两端子接线。', 'asbestos_wrapped_electrode'),
-    step('electrolyzer', 'operation:fluoride_electrolysis', 'Feed hydrogen fluoride below. Right-click the head empty-handed and collect hydrogen and fluorine on opposite sides.', '底面からフッ化水素を入れ、空手でヘッドを右クリックします。両側面から水素とフッ素を分けて回収します。', '从底部供氟化氢，空手右击吊架，从两侧分别收取氢气和氟气。'),
-])
-
 route('pigments', ('Making the mineral pigment family', '鉱物から顔料と染料を作る', '从矿物制取颜料与染料'),
     ['iron_oxide_red', 'chromium_oxide'], [
     step('vessel', 'pressure_reaction/iron_oxide_red', 'Heat an iron ingot with oxygen to obtain red iron oxide.', '鉄インゴットを酸素と加熱し、酸化鉄赤にします。', '把铁锭与氧气加热，制得氧化铁红。'),
@@ -527,12 +509,6 @@ route('pigments', ('Making the mineral pigment family', '鉱物から顔料と�
 route('concrete', ('Gypsum and phosphoric acid', '石膏とリン酸', '石膏与磷酸'),
     ['phosphoric_acid_bucket', 'gypsum'], [
     step('vessel', 'pressure_reaction/phosphate_acidulation', 'Heat bone meal, sulfuric acid and water to recover gypsum and phosphoric acid.', '骨粉・硫酸・水を加熱し、石膏とリン酸を回収します。', '加热骨粉、硫酸和水，回收石膏和磷酸。'),
-], family='construction')
-
-route('glass', ('Building materials 2 — borax and glass frit', '建材の製造2　ホウ砂とガラス原料を作る', '建材制造2　硼砂与玻璃原料'),
-    ['borax', 'borosilicate_glass_frit'], [
-    step('vessel', 'pressure_reaction/borax_from_brine', 'Superheat the brine batch in an impeller vessel to recover borax and salt. Keep the salt for the brine loop.', '撹拌槽で塩水を超加熱し、ホウ砂と塩を回収します。塩は塩水の製造へ戻せます。', '在搅拌槽中超加热盐水，回收硼砂和盐，盐可返回制盐水。'),
-    step('mixing', 'mixing/borosilicate_glass_frit', 'Superheat borax with quartz, glass and calcite under a Mechanical Mixer to make borosilicate frit.', '鉢とメカニカルミキサーで、ホウ砂・水晶・ガラス・方解石を超加熱してホウケイ酸ガラスフリットにします。', '在机械搅拌器下超加热硼砂、石英、玻璃与方解石，制成硼硅酸玻璃熔块。'),
 ], family='construction')
 
 route('washwater', ('Reclaiming wash water and sludge', '洗浄排水と汚泥を回収する', '回收洗涤废水与污泥'),
@@ -555,39 +531,9 @@ route('catalysts', ('Making and regenerating catalyst cartridges', '触媒カー
     step('crafting', 'iron_catalyst_regeneration', 'Recover a worn cartridge and use its matching regeneration recipe. The iron example here restores the cartridge for reuse.', '劣化したカートリッジを回収し、対応する再生レシピを使います。この鉄触媒の例では、再生して同じ用途へ戻せます。', '回收磨损芯盒并使用相应再生配方，此铁催化剂示例再生后可重复使用。'),
 ])
 
-route('mining_explosives', ('From hydrogen and nitrogen to gunpowder', '水素・窒素から火薬と発破薬を作る', '从氢气和氮气制造火药与采矿炸药'),
-    ['minecraft:gunpowder', 'ammonium_nitrate', 'anfo', 'blasting_charge'], [
-    step('vessel', None, feed='nitrogen_gas_bucket'),
-    step('catalytic', 'operation:haber_bosch', 'Compress synthesis feed and heat the iron-catalyst reaction tower. Cool and separate its mixture to recover liquid ammonia.', '合成原料を圧縮し、鉄触媒入りの反応塔を加熱します。生成ガスを冷却・分離して液体アンモニアを回収します。', '压缩合成原料并加热装有铁催化剂的反应塔，将产物冷却、分离后回收液氨。', 'iron_catalyst'),
-    step('vessel', 'pressure_reaction/ammonium_nitrate', 'React ammonia with nitric acid to make ammonium nitrate. Nitric acid is made from ammonia, oxygen and water; follow its JEI recipe.', 'アンモニアと硝酸から硝酸アンモニウムを作ります。硝酸もアンモニア・酸素・水から作れます。詳細は硝酸のJEIで確認できます。', '氨与硝酸反应制取硝酸铵。硝酸也由氨、氧气和水制成，详见硝酸的JEI配方。'),
-    step('crafting', 'gunpowder_from_ammonium_nitrate', 'Craft ammonium nitrate, charcoal and sulfur dust into gunpowder.', '硝酸アンモニウム・木炭・硫黄の粉から火薬を作ります。', '将硝酸铵、木炭和硫粉合成为火药。'),
-    step('mixing', 'mixing/anfo', 'Use ammonium nitrate from the nitric-acid family with diesel in a basin. Collect the ANFO product.', '硝酸の製造系列で得た硝酸アンモニウムを、鉢で軽油と混ぜてANFOを回収します。', '将硝酸制造系列得到的硝酸铵与柴油在工作盆中混合，收集ANFO。'),
-    step('crafting', 'blasting_charge', 'Combine ANFO, paper and redstone into the existing mining-charge item.', 'ANFO・紙・レッドストーンを組み合わせ、既存の発破薬アイテムを製作します。', '将ANFO、纸与红石组合为已有采矿炸药物品。'),
-])
-
-route('deuterium', ('From water to deuterium fuel', '水から重水素燃料を作る', '从水制取氘燃料'),
-    ['heavy_water_bucket', 'deuterium_depleted_water_bucket', 'deuterium_gas_bucket'], [
-    step('centrifuge', 'process:concentrate_heavy_water', 'Place two gas centrifuges side by side and drive each bottom shaft at 32 RPM or more. Water enters a side, the heavy-water product leaves the top, and depleted water leaves a side.', 'ガス遠心分離機を横に2台並べ、それぞれの底面を32 RPM以上で回します。側面から水を送り、上面から重水、側面から重水を減らした水を取り出します。', '横向放置两台气体离心机，各自从底部输入至少32 RPM，侧面送水，顶部取重水，侧面取贫氘水。'),
-    step('electrolyzer', 'operation:heavy_water_electrolysis', 'Supply heavy water and power the end head. Right-click it empty-handed and collect deuterium and oxygen separately.', '重水を入れて端のヘッドに給電し、空手で右クリックします。両側から重水素と酸素を別々に回収します。', '供入重水，给端部吊架供电并空手右击，从两侧分别收取氘气和氧气。'),
-    step('vessel', 'pressure_reaction/reuse_deuterium_depleted_water', 'Return the depleted-water branch to utility water through its existing recovery recipe.', '重水を減らした水は既存の回収レシピで工場用水へ戻します。', '贫氘水支路通过已有回收配方返回工业用水。'),
-])
-
-route('liquid_helium', ('From recovered helium to liquid-helium circulation', '回収ヘリウムから液体ヘリウムの循環へ', '从回收氦到液氦循环'),
-    ['helium_gas_bucket'], [
-    step('centrifuge', 'process:recover_helium', 'Feed the recovered helium stream through a gas centrifuge driven at 32 RPM or more. Recover helium at the top and the separated nitrogen at a side.', '回収ヘリウム原料を32 RPM以上で回るガス遠心分離機へ送り、上面からヘリウム、側面から分離した窒素を回収します。', '把回收氦原料送入至少32 RPM的气体离心机，顶部取氦，侧面取分离出的氮。'),
-    step('cold_box', None, 'Place a regenerator inside a 3×3×3 shell and the drive at the front centre. Connect He above, 32 RPM to the shaft, coolant left and warm water right.', '3×3×3の外殻中央へ再生器、正面中央へ駆動部を置きます。上面にHe、軸に32 RPM以上、左に冷却水、右に温水出口をつなぎます。', '3×3×3外壳中央放再生器、正面中央放驱动端，上面接He、轴接至少32 RPM、左接冷却水、右排温水。', 'helium_gas_bucket'),
-    step('cold_box', None, 'Collect the liquid helium only after the cold box reaches its working temperature. Return boil-off gas through the recovery loop and keep the liquid in cryogenic pipes and tanks.', 'コールドボックスが動作温度に達してから液体ヘリウムを回収します。蒸発した気体を回収ループへ戻し、液体は極低温配管とタンクで運びます。', '冷箱达到工作温度后收集液氦，蒸发气体返回回收循环，液体使用低温管道与储罐运输。', 'helium_gas_bucket'),
-])
-
 route('carbon_oxides', ('Recover carbon monoxide and make carbon dioxide', '一酸化炭素を回収して二酸化炭素を作る', '回收一氧化碳并制取二氧化碳'),
     ['gas_holder', 'oxidation_catalyst'], [
     step('catalytic', 'process:oxidize_carbon_monoxide', 'Load an oxidation catalyst into a reaction tower. Supply CO and oxygen at a bottom-layer side and collect CO2 from the bottom layer.', '反応塔に酸化触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。', '向反应塔装入氧化催化剂，从底层侧面供给CO和氧气，从底层回收CO2。'),
-])
-
-route('slime_coolant', ('Making slime coolant', 'スライム冷却液を作る', '制备史莱姆冷却液'),
-    ['slime_coolant_feed_bucket', 'slime_coolant_bucket'], [
-    step('vessel', 'pressure_reaction/prepare_slime_coolant'),
-    step('column', 'process:distill_slime_coolant'),
 ])
 
 route('potions', ('Making industrial potions', '工業的にポーションを作る', '工业化制造药水'),

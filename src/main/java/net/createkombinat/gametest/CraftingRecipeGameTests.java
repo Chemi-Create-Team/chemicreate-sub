@@ -32,8 +32,7 @@ import net.neoforged.neoforge.gametest.*;
 /** The reviewed equipment recipes (tools/generate_crafting_recipes.py): no clashing grids, the mechanical crafter for the big machines, and no refined metal in what the refining needs. */
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class CraftingRecipeGameTests {
-    private static final List<String> ADVANCED = List.of("large_flywheel", "high_pressure_turbine_blade",
-        "low_pressure_turbine_blade", "cooling_fan", "cubic_press");
+    private static final List<String> ADVANCED = List.of("large_flywheel", "cooling_fan");
     /** Everything the metal refining needs: stirred tank, the oxidation catalyst, absorption tower and electrolyzer. */
     private static final List<String> REFINING = List.of("stirred_tank", "large_absorption_tower",
         "oxidation_catalyst", "iron_catalyst", "stainless_steel_basin", "electrolysis_electrode_head", "asbestos_wrapped_electrode",
@@ -167,12 +166,9 @@ public class CraftingRecipeGameTests {
     public static void stainlessCompressionAndEquipmentRecipesStaySeparateFromIndustrialIron(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         var access = h.getLevel().registryAccess();
-        var ingotUses = Set.of("fuel_pool");
-        var sheetUses = Set.of("high_pressure_turbine_casing",
-            "large_flywheel", "centrifugal_compressor");
+        var sheetUses = Set.of("large_flywheel", "centrifugal_compressor");
         for (var holder : manager.getRecipes()) {
             if (ours(holder)) h.assertTrue(!contains(holder.value(), AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem()), "Plant recipes must use stainless steel instead of decorative industrial iron: " + holder.id());
-            if (ingotUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEItems.STAINLESS_STEEL_INGOT.get()), "Small parts use stainless steel ingots: " + holder.id());
             if (sheetUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), item("stainless_steel_sheet")), "Frames and housings use stainless steel sheets: " + holder.id());
         }
         var magnet = manager.byKey(ResourceLocation.parse("electroenergetics:crafting/magnet_block")).orElseThrow().value();

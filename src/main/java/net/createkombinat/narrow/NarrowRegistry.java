@@ -28,8 +28,6 @@ public final class NarrowRegistry {
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
-        ITEMS.addAlias(CreateKombinat.location("glass_narrow_pipe"), CreateKombinat.location("narrow_pipe"));
-        ITEMS.addAlias(CreateKombinat.location("glass_narrow_pump"), CreateKombinat.location("narrow_pump"));
         ITEMS.register(bus);
         TYPES.register(bus);
         bus.addListener(NarrowFlow::register);

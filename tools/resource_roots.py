@@ -1,10 +1,10 @@
-"""Merged view of the core, atomics, logistics and armory resource roots (first root wins for files)."""
+"""Resource access for Create: Kombinat."""
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMESPACE = 'create_kombinat'
-ROOTS = [ROOT / base / 'src/main/resources/assets' / NAMESPACE for base in ('.', 'atomics', 'logistics', 'armory')]
+ROOTS = [ROOT / 'src/main/resources/assets' / NAMESPACE]
 
 
 def find(relative):

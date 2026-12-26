@@ -133,13 +133,6 @@ public final class CETransport {
         return TYPES.register(id,()->BlockEntityType.Builder.of(PlantFluidTankBlockEntity::new,block.get()).build(null));
     }
     public static void register(IEventBus bus) {
-        for (String kind : java.util.List.of("pipe", "pump")) {
-            var old = CreateKombinat.location("glass_" + kind);
-            var target = CreateKombinat.location(kind.equals("pipe") ? "corrosion_resistant_pipe" : "stainless_steel_pump");
-            BLOCKS.addAlias(old, target);
-            ITEMS.addAlias(old, target);
-        }
-        TYPES.addAlias(CreateKombinat.location("material_pipe"), CreateKombinat.location("corrosion_resistant_pipe"));
         BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);
         bus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent event) -> {
             event.modify(com.simibubi.create.AllBlockEntityTypes.SPOUT.get(), IRON_SPOUT.get());

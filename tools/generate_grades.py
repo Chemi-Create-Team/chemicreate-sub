@@ -71,8 +71,6 @@ for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         'note.steam_turbine_low': ('LP stage: %s J/mB; requires condenser cooling','低圧段：%s J/mB・復水器の冷却が必要','低压段：%s J/mB；需要冷凝器冷却'),
         'heat_exchange': ('Fluid Heat Exchange', '流体の熱交換', '流体换热'),
         'note.heat_exchange': ('Both streams convert together; counterflow runs 1.5 times faster', '2系統を同時に変換・対向流は処理量1.5倍', '同时转换两股流体；逆流处理量为1.5倍'),
-        'helium_refrigeration': ('Cryogenic Liquefaction', '極低温液化', '低温液化'),
-        'note.helium_refrigeration': ('Requires shaft work and circulating water; drain both outputs', '回転動力と循環水が必要・液体と温排水を両方搬出', '需要轴功与循环水；及时排出液体和温排水'),
     }.items(): strings['jei.create_kombinat.'+key] = names[index]
     for key,names in {
         'turbine.create_kombinat.wear': ('Stopped: service required','停止：整備が必要','停止：需要维护'),

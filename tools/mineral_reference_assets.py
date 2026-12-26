@@ -6,8 +6,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'tools/data/minerals'
 TEXTURES = ROOT / 'src/main/resources/assets/create_kombinat/textures'
-ORES = ('bauxite', None, None, None, 'chromite', None, 'uranium', 'halite')
-ITEMS = ('uraninite', 'bauxite', None, None, None, 'chromite', None, 'fluorite')
+ORES = (None, None, None, None, 'chromite', None, None, 'halite')
+ITEMS = (None, None, None, None, None, 'chromite', None, None)
 
 
 def extract(sheet, x, y, size, background, output):

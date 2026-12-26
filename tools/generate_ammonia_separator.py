@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """One-wide knockout drum, 24 px across: octagonal shell, a flat lid, real port seats and a sight glass.
 
-The two original ammonia_separator plates remain the uranium asset generator's inputs.
 The stirred tank's shared cap sheet is owned by tools/data, independently of this drum.
 """
 from tower_decks import composite, deck, flat_lid

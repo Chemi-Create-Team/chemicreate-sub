@@ -1,5 +1,0 @@
-newmtl deck
-map_Kd #deck
-newmtl lid
-Kd 0.90 0.90 0.90
-map_Kd #lid

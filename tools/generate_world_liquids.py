@@ -34,7 +34,7 @@ def fluid_entries():
             else 0xFFDBD8BC if 'molten_' in name else 0xFFD9C77E if 'diesel' in name or 'hydrotreater' in name
             else 0xFF3A3026 if 'heavy_oil' in name else 0xFFB9A05A if 'hydrocracker' in name
             else 0xFF6F7357 if name == 'wastewater'
-            else 0xEE5FD38A if name == 'antifreeze' else 0xEEE6EEF0 if 'glycol' in name else 0xBBD3DFDB)
+            else 0xEEE6EEF0 if 'glycol' in name else 0xBBD3DFDB)
     hazards = {name: (acid == 'true', gas == 'true') for name, acid, gas in re.findall(
         r'entry\("([a-z_]+)",\s*[\d.]+,\s*[\d.]+,\s*(true|false),\s*(true|false)\)',
         (ROOT / 'src/main/java/net/createkombinat/transport/FluidHazards.java').read_text())}
@@ -166,21 +166,18 @@ def carbonized_wood():
 
 
 CHINESE = {
-    'aluminium_sulfate_solution': '硫酸铝溶液', 'antifreeze': '防冻液', 'brine': '盐水',
-    'butanol': '丁醇', 'butyraldehyde': '丁醛', 'caustic_soda_solution': '氢氧化钠溶液',
+    'brine': '盐水',
+    'caustic_soda_solution': '氢氧化钠溶液',
     'cooled_hydrocracker_effluent': '冷却加氢裂化产物', 'cooled_hydrotreater_effluent': '冷却加氢精制产物',
     'cooled_olefins': '冷却烯烃混合物', 'dissolved_spent_fuel': '溶解乏燃料',
     'ethylene_dichloride': '二氯乙烷', 'ethylene_glycol': '乙二醇',
     'heavy_oil': '重油',
-    'high_level_raffinate': '高放射性萃余液',
     'hydrochloric_acid': '盐酸',
     'low_sulfur_diesel': '低硫柴油', 'lubricating_oil': '润滑油', 'molten_polyethylene': '熔融聚乙烯',
     'molten_polypropylene': '熔融聚丙烯', 'naphtha': '石脑油', 'nitric_acid': '硝酸',
-    'phosphoric_acid': '磷酸', 'plutonium_nitrate_solution': '硝酸钚溶液',
-    'sodium_aluminate_solution': '铝酸钠溶液', 'sodium_hypochlorite_solution': '次氯酸钠溶液',
-    'sulfuric_acid': '硫酸', 'tbp_extraction_solvent': '磷酸三丁酯萃取剂',
-    'tributyl_phosphate': '磷酸三丁酯',
-    'uranyl_nitrate_solution': '硝酸铀酰溶液',
+    'phosphoric_acid': '磷酸',
+    'sodium_hypochlorite_solution': '次氯酸钠溶液',
+    'sulfuric_acid': '硫酸',
     'wastewater': '洗涤废水',
 }
 

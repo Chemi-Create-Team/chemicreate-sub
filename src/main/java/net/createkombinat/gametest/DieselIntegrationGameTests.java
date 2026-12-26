@@ -159,7 +159,7 @@ public class DieselIntegrationGameTests {
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void sharedSubstancesUseCommonTagsAndCdgCrudeRatio(GameTestHelper h) {
         var lowSulfur=new net.neoforged.neoforge.fluids.FluidStack(CEProcessFluids.LOW_SULFUR_DIESEL.get(),1);
-        h.assertTrue(lowSulfur.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID,ResourceLocation.parse("c:diesel"))) && lowSulfur.is(net.createkombinat.item.SprayToolItem.FUELS),"Kombinat diesel is c:diesel and a spray fuel");
+        h.assertTrue(lowSulfur.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID,ResourceLocation.parse("c:diesel"))),"Kombinat diesel is c:diesel");
         h.assertTrue(net.createkombinat.thermal.ThermalEquipment.fuelValue(lowSulfur)==net.createkombinat.thermal.ThermalEquipment.fuelValue(new net.neoforged.neoforge.fluids.FluidStack(CEPetroFluids.DIESEL.get(),1)),"Both diesels burn alike");
         h.assertTrue(net.createkombinat.thermal.ThermalEquipment.fuelValue(lowSulfur)==34000 && net.createkombinat.thermal.ThermalEquipment.fuelValue(new net.neoforged.neoforge.fluids.FluidStack(CEPetroFluids.DIESEL.get(),1))==34000,"Diesels burn at 34000 J/mB");
         h.assertTrue(net.createkombinat.thermal.ThermalEquipment.fuelValue(new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(ResourceLocation.parse("createdieselgenerators:ethanol")),1))>0 && net.createkombinat.thermal.ThermalEquipment.fuelValue(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1))==0,"Ethanol is a fuel and water is not");

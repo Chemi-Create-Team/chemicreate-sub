@@ -2,7 +2,7 @@
 """Staged thermal processing of aqueous solutions: evaporate (heated, ~100-150 C) -> solid hydrate/crystals remain,
 dehydrate / partly decompose (heated, ~150-500 C) -> basic salt + gas, calcine (superheated, 700 C+) -> oxide + gas.
 Writes the pressure_reaction recipes, the powder manifest entries and the three lang files; run after the other generators
-(it replaces the one-step uranium_trioxide and plutonium_oxide_recovery recipes)."""
+(it replaces the one-step iron sulfate recipe)."""
 import json
 from pathlib import Path
 
@@ -14,32 +14,14 @@ MANIFEST = ROOT / 'tools/powder_items.json'
 
 # item: (colour, English, Japanese, Chinese)
 ITEMS = {
-    'aluminium_sulfate_hydrate': ((236, 238, 240), 'Aluminium Sulfate Hydrate', '硫酸アルミニウム水和物', '硫酸铝水合物'),
     'iron_sulfate_hydrate': ((150, 190, 130), 'Iron Sulfate Hydrate', '硫酸鉄水和物', '硫酸亚铁水合物'),
-    'copper_sulfate_crystals': ((52, 120, 214), 'Copper Sulfate Crystals', '硫酸銅結晶', '硫酸铜晶体'),
-    'zinc_sulfate_hydrate': ((226, 232, 228), 'Zinc Sulfate Hydrate', '硫酸亜鉛水和物', '硫酸锌水合物'),
-    'lead_chloride_crystals': ((232, 228, 214), 'Lead Chloride Crystals', '塩化鉛結晶', '氯化铅晶体'),
-    'uranyl_nitrate_hydrate': ((206, 204, 80), 'Uranyl Nitrate Hydrate', '硝酸ウラニル水和物', '硝酸铀酰水合物'),
-    'plutonium_nitrate_crystals': ((150, 126, 92), 'Plutonium Nitrate Crystals', '硝酸プルトニウム結晶', '硝酸钚晶体'),
-    'sodium_aluminate_crystals': ((232, 232, 226), 'Sodium Aluminate Crystals', 'アルミン酸ナトリウム結晶', '铝酸钠晶体'),
-    'caustic_soda_flakes': ((240, 240, 244), 'Caustic Soda Flakes', '苛性ソーダフレーク', '烧碱片'),
-    'ammonium_chloride_crystals': ((238, 236, 226), 'Ammonium Chloride Crystals', '塩化アンモニウム結晶', '氯化铵晶体'),
 }
 REASON = 'Solid left when its solution is boiled down; heated further it dehydrates and decomposes.'
 
 # solution: (mB per batch, solid left behind, steam kg). Only solutions with a non-volatile solute leave a solid; acids,
-# organics, hypochlorite and the radioactive wastes are left alone.
+# organics, and hypochlorite are left alone.
 EVAPORATION = {
-    'aluminium_sulfate_solution': (500, 'aluminium_sulfate_hydrate', 400),
     'iron_sulfate_solution': (500, 'iron_sulfate_hydrate', 400),
-    'copper_sulfate_solution': (500, 'copper_sulfate_crystals', 400),
-    'zinc_sulfate_solution': (500, 'zinc_sulfate_hydrate', 400),
-    'lead_chloride_solution': (500, 'lead_chloride_crystals', 400),
-    'uranyl_nitrate_solution': (250, 'uranyl_nitrate_hydrate', 200),
-    'plutonium_nitrate_solution': (100, 'plutonium_nitrate_crystals', 80),
-    'sodium_aluminate_solution': (500, 'sodium_aluminate_crystals', 400),
-    'caustic_soda_solution': (500, 'caustic_soda_flakes', 400),
-    'ammonium_chloride_liquor': (500, 'ammonium_chloride_crystals', 400),
     'brine': (250, 'salt', 200),
     'wastewater': (1000, 'treatment_sludge', 800),
     'neutralized_wastewater': (1000, 'treatment_sludge', 800),
@@ -77,14 +59,8 @@ def recipes():
     for solution, (amount, solid, steam) in EVAPORATION.items():
         write(solution.removesuffix('_solution').removesuffix('_liquor') + '_evaporation', 'heated',
               [fluid(solution, amount)], [out_item(solid), out_fluid('steam', steam)])
-    write('alumina_from_aluminium_sulfate', 'superheated', [item('aluminium_sulfate_hydrate')], [out_item('alumina'), out_fluid('sulfur_trioxide', 500)])
     write('iron_oxide_red_from_iron_sulfate', 'superheated', [item('iron_sulfate_hydrate'), item('iron_sulfate_hydrate')],
           [out_item('iron_oxide_red'), out_fluid('sulfur_dioxide', 250), out_fluid('sulfur_trioxide', 250)])
-    write('uranium_trioxide', 'heated', [item('uranyl_nitrate_hydrate')], [out_item('uranium_trioxide'), out_fluid('nitrogen_dioxide', 100)])
-    recipe = {'type': NS + 'pressure_reaction', 'ingredients': [item('plutonium_nitrate_crystals')],
-              'results': [out_item('plutonium_dioxide'), out_fluid('nitrogen_dioxide', 100), out_fluid('oxygen_gas', 25)],
-              'processing_time': 300, 'heat_requirement': 'heated'}
-    (RECIPES / 'plutonium_oxide_recovery.json').write_text(json.dumps(recipe, indent=2) + '\n')
 
 
 def manifest():

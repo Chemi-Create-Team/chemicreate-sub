@@ -694,106 +694,6 @@
     "ja_jp": "壁を2段積み、上は開けます。自動でタンクになります。",
     "zh_cn": "将外壁加高两格，顶部保持开放，储罐自动成型。"
   },
-  "guide.turbine_operation.title": {
-    "en_us": "Two-stage steam turbines: steam grades and work",
-    "ja_jp": "二段蒸気タービン：蒸気等級と仕事",
-    "zh_cn": "两级汽轮机：蒸汽等级与做功"
-  },
-  "guide.turbine_operation.step_1": {
-    "en_us": "Place 5 HP and 10 LP sections, align their centers with foundations, and connect ordinary shafts.",
-    "ja_jp": "高圧を5断面・低圧を10断面並べ、台の高さで軸をそろえて普通のシャフトでつなぎます。",
-    "zh_cn": "排列5个高压和10个低压截面，用基础对齐中心，并连接普通传动杆。"
-  },
-  "guide.turbine_operation.step_2": {
-    "en_us": "Central hubs carry shaft power; outer ports carry fluids. Pipe HP exhaust into LP.",
-    "ja_jp": "中心は回転出力、外周は配管です。高圧→低圧へ蒸気を送ります。",
-    "zh_cn": "中心输出旋转动力，外围连接管道。蒸汽依次经过高压、低压级。"
-  },
-  "guide.turbine_operation.step_3": {
-    "en_us": "Supply a suitable steam grade and pump out the exhaust. Higher grades produce more work and wear.",
-    "ja_jp": "蒸気の等級に合う配管で供給し、排気をポンプで搬出します。高い等級ほど仕事量と摩耗が増えます。",
-    "zh_cn": "使用匹配等级的管道供汽，并泵出排气。等级越高，做功与磨损越大。"
-  },
-  "guide.turbine_operation.step_4": {
-    "en_us": "Supply a suitable steam grade and pump out the exhaust. Higher grades produce more work and wear.",
-    "ja_jp": "蒸気の等級に合う配管で供給し、排気をポンプで搬出します。高い等級ほど仕事量と摩耗が増えます。",
-    "zh_cn": "使用匹配等级的管道供汽，并泵出排气。等级越高，做功与磨损越大。"
-  },
-  "guide.turbine_operation.step_5": {
-    "en_us": "The shaft normally runs at 256 RPM. Supply more steam for more power.",
-    "ja_jp": "通常は256 RPMで回転します。出力を増やすには蒸気の供給を増やします。",
-    "zh_cn": "轴通常以256 RPM运行，增加供汽可提高输出。"
-  },
-  "guide.turbine_operation.step_6": {
-    "en_us": "Read steam grade, work, wear and flow with goggles. Use Display Links for details.",
-    "ja_jp": "ゴーグルで蒸気等級・仕事・摩耗・流量を確認します。詳細はDisplay Linkへ送ります。",
-    "zh_cn": "用工程师护目镜查看蒸汽等级、做功、磨损和流量，用显示链接查看详情。"
-  },
-  "guide.turbine_cycle.title": {
-    "en_us": "Steam plant: generation, expansion and return",
-    "ja_jp": "蒸気プラント：発生から復水・給水まで",
-    "zh_cn": "蒸汽电站：产汽、膨胀与回水"
-  },
-  "guide.turbine_cycle.step_1": {
-    "en_us": "Send separator steam through HP and LP turbines, and separated water to the return header.",
-    "ja_jp": "分離器の蒸気を高圧・低圧タービンへ、水を戻り配管へ送ります。",
-    "zh_cn": "分离出的蒸汽依次送入高压、低压汽轮机，水送入回水管。"
-  },
-  "guide.turbine_cycle.step_2": {
-    "en_us": "The LP turbine returns ordinary water. Keep the condenser cooling-water loop flowing.",
-    "ja_jp": "低圧タービンは普通の水を出します。復水器の冷却水も循環させます。",
-    "zh_cn": "低压汽轮机输出普通水。保持冷凝器冷却水循环。"
-  },
-  "guide.turbine_cycle.step_3": {
-    "en_us": "Keep a pump removing condensate. A full outlet stops the turbine.",
-    "ja_jp": "出口へポンプを付け、復水を流し続けます。出口が満杯になると停止します。",
-    "zh_cn": "用泵持续排出凝结水，出口已满会使汽轮机停止。"
-  },
-  "guide.turbine_cycle.step_4": {
-    "en_us": "Recover both water streams. Heat return water into pressurised feedwater before sending it back to the reactor.",
-    "ja_jp": "両方の戻り水を回収します。加圧給水を作る加熱レシピを通して原子炉へ戻します。",
-    "zh_cn": "回收两路回水。通过加热配方制成加压给水，再送回反应堆。"
-  },
-  "guide.turbine_cycle.step_5": {
-    "en_us": "Standard and horizontal tank boilers supply hot atmospheric steam. Stainless boilers supply high-pressure steam. Both are gaseous water.",
-    "ja_jp": "標準と横型のボイラーは高温常圧、ステンレスボイラーは高温高圧の蒸気を出します。どちらも水の気体状態です。",
-    "zh_cn": "标准和卧式锅炉供应高温常压水蒸气，不锈钢锅炉供应高压水蒸气。两者都是气态的水。"
-  },
-  "guide.turbine_safety.title": {
-    "en_us": "Turbine faults and recovery",
-    "ja_jp": "タービン：閉塞・湿り・異常時の対処",
-    "zh_cn": "汽轮机故障与恢复"
-  },
-  "guide.turbine_safety.step_1": {
-    "en_us": "Supply a suitable steam grade and pump out the exhaust. Higher grades produce more work and wear.",
-    "ja_jp": "蒸気の等級に合う配管で供給し、排気をポンプで搬出します。高い等級ほど仕事量と摩耗が増えます。",
-    "zh_cn": "使用匹配等级的管道供汽，并泵出排气。等级越高，做功与磨损越大。"
-  },
-  "guide.turbine_safety.step_2": {
-    "en_us": "Supply a suitable steam grade and pump out the exhaust. Higher grades produce more work and wear.",
-    "ja_jp": "蒸気の等級に合う配管で供給し、排気をポンプで搬出します。高い等級ほど仕事量と摩耗が増えます。",
-    "zh_cn": "使用匹配等级的管道供汽，并泵出排气。等级越高，做功与磨损越大。"
-  },
-  "guide.turbine_safety.step_3": {
-    "en_us": "If exhaust backs up, check the outlet pipes and tank.",
-    "ja_jp": "排気が詰まったら、出口の配管とタンクを確認します。",
-    "zh_cn": "排汽积压时，检查出口管道与储罐。"
-  },
-  "guide.turbine_safety.step_4": {
-    "en_us": "Reduce load or add steam after an overload. Check the shaft connection after overspeed.",
-    "ja_jp": "過負荷なら負荷を減らすか蒸気を増やします。過速度なら回転の接続を見直します。",
-    "zh_cn": "过载时降低负载或增加供汽，超速时检查轴系连接。"
-  },
-  "guide.turbine_safety.step_5": {
-    "en_us": "Higher steam grades produce more work and wear. Stop, drain and wrench the stage when maintenance is required.",
-    "ja_jp": "高い蒸気等級ほど仕事量と摩耗が増えます。整備が必要なら停止・排出してレンチを使います。",
-    "zh_cn": "蒸汽等级越高，做功与磨损越大。需要维护时停机、排空并使用扳手。"
-  },
-  "guide.turbine_safety.step_6": {
-    "en_us": "Drain steam and water before dismantling. Breaking a stocked turbine releases its contents.",
-    "ja_jp": "解体前に蒸気と水を抜きます。中身を残して壊すと周囲へ漏れます。",
-    "zh_cn": "拆卸前排净汽水，带有存量的汽轮机被破坏会泄漏。"
-  },
   "ammonia_separator.title": {
     "en_us": "Gas-liquid separator",
     "ja_jp": "気液分離器",
@@ -879,61 +779,6 @@
     "ja_jp": "流体はパイプ、固体はファンネルで出し入れします。レシピはJEIで確認できます。",
     "zh_cn": "流体用管道、物品用漏斗进出，配方查看JEI。"
   },
-  "fuel_pool.title": {
-    "en_us": "An open spent fuel pool",
-    "ja_jp": "開放型の使用済み燃料プール",
-    "zh_cn": "敞口乏燃料池"
-  },
-  "fuel_pool.structure": {
-    "en_us": "Lay 2–9 by 2–9 rack tiles. Enclose them in stainless-steel-block walls, 23 blocks high from the rack floor, leaving the 22 blocks above each rack empty.",
-    "ja_jp": "ラックを縦横2～9枚の長方形に並べ、床と同じ高さから23段のステンレス鋼ブロックで囲みます。ラックの上22ブロックは空けてください。",
-    "zh_cn": "铺设2–9×2–9格格架，用不锈钢块围成从格架底面起高23格的池壁，各格架上方22格留空。"
-  },
-  "fuel_pool.water": {
-    "en_us": "Supply water beneath the racks, at least 22,000 mB per rack.",
-    "ja_jp": "ラック下面へ水を送り、1枚につき22,000 mB以上を確保します。",
-    "zh_cn": "从格架底部供水，每个格架至少22,000 mB。"
-  },
-  "fuel_pool.rods": {
-    "en_us": "Use funnels to keep spent fuel under water; never carry an unshielded assembly by hand.",
-    "ja_jp": "使用済み燃料はファンネルで水中搬送します。遮蔽せず手で持ち運ばないでください。",
-    "zh_cn": "用漏斗在水下转运乏燃料，勿徒手搬运未屏蔽组件。"
-  },
-  "fuel_pool.cooling": {
-    "en_us": "Keep the pool covered with water and circulate replacement water as decay heat consumes it.",
-    "ja_jp": "燃料が水に覆われる水位を保ちます。崩壊熱で減る水を補給します。",
-    "zh_cn": "保持燃料浸没，补充因衰变热而消耗的水。"
-  },
-  "fuel_pool.display": {
-    "en_us": "Check rods and water with goggles. Send detailed readings through Display Links.",
-    "ja_jp": "燃料棒と水の状態はゴーグルで確認します。詳しい値はディスプレイリンクへ送れます。",
-    "zh_cn": "用护目镜检查燃料棒与水，详细数值可通过显示链接读取。"
-  },
-  "guide.steam_condenser.title": {
-    "en_us": "RBMK surface condenser and feedwater return",
-    "ja_jp": "RBMKの表面復水器と給水循環",
-    "zh_cn": "RBMK 表面式凝汽器与给水回流"
-  },
-  "guide.steam_condenser.step_1": {
-    "en_us": "The LP turbine returns ordinary water. Keep the condenser cooling-water loop flowing.",
-    "ja_jp": "低圧タービンは普通の水を出します。復水器の冷却水も循環させます。",
-    "zh_cn": "低压汽轮机输出普通水。保持冷凝器冷却水循环。"
-  },
-  "guide.steam_condenser.step_2": {
-    "en_us": "Pump condensate into a pressure-rated tank, then use a second pump for feedwater.",
-    "ja_jp": "復水をポンプで耐圧タンクへ送り、別のポンプで給水側へ送ります。",
-    "zh_cn": "凝结水先泵入承压罐，再用另一台泵送往给水侧。"
-  },
-  "guide.steam_condenser.step_3": {
-    "en_us": "Return separated pressurised feedwater to the reactor. Heat ordinary condensate into the same feed type before joining the line.",
-    "ja_jp": "分離した加圧給水を原子炉へ戻します。普通の復水は加熱レシピで同じ加圧給水にしてから合流します。",
-    "zh_cn": "将分离出的加压给水送回反应堆。普通冷凝水先通过加热配方转成同种给水，再并入管线。"
-  },
-  "guide.steam_condenser.step_4": {
-    "en_us": "Recover both water streams. Heat return water into pressurised feedwater before sending it back to the reactor.",
-    "ja_jp": "両方の戻り水を回収します。加圧給水を作る加熱レシピを通して原子炉へ戻します。",
-    "zh_cn": "回收两路回水。通过加热配方制成加压给水，再送回反应堆。"
-  },
   "ammonia_separator.relief": {
     "en_us": "Keep both product outlets clear. A full outlet stops separation without consuming feed.",
     "ja_jp": "液体・気体の両出口を搬出します。満杯になると原料を消費せずに停止します。",
@@ -1000,159 +845,14 @@
     "zh_cn": "用另一台分离器处理高温反应堆冷却剂。底部输出加压给水，顶部输出高压蒸汽。"
   },
   "ammonia_separator.reactor_split": {
-    "en_us": "12,000 mB of hot coolant yields 11,000 mB of feedwater and 1,000 mB of steam. The RBMK's wet steam is too high in pressure for this separator; use the high-pressure separator.",
-    "ja_jp": "高温冷却材12000 mBから給水11000 mBと蒸気1000 mBを作ります。RBMKの湿り蒸気は圧力が高すぎてこの分離器では受けられないので、高圧気液分離機を使います。",
-    "zh_cn": "12000 mB高温冷却剂生成11000 mB给水和1000 mB蒸汽。RBMK的湿蒸汽压力过高，本分离器不接收，请使用高压气液分离器。"
+    "en_us": "12,000 mB of hot coolant yields 11,000 mB of feedwater and 1,000 kg of steam (about 1.34 million mB). Wet steam goes in here too and splits into water and steam.",
+    "ja_jp": "高温冷却材12000 mBから給水11000 mBと蒸気1000 kg（約134万 mB）を作ります。湿り蒸気もここに入れると、水と蒸気に分かれます。",
+    "zh_cn": "12000 mB高温冷却剂生成11000 mB给水和1000 kg蒸汽（约134万 mB）。湿蒸汽也可送入此处，分成水和蒸汽。"
   },
   "ammonia_separator.two_phase": {
     "en_us": "Feed a two-phase stream into the upper side. Gas leaves above and liquid leaves below, in the proportions carried by that stream.",
     "ja_jp": "上段の側面へ気液二相の流体を供給します。流体に記録された割合に応じて、上から気体、下から液体が出ます。",
     "zh_cn": "从上层侧面输入气液两相流。按流体记录的比例，气体从顶部排出，液体从底部排出。"
-  },
-  "rbmk_core.title": {
-    "en_us": "Building an RBMK core",
-    "ja_jp": "RBMK炉心を組み立てる",
-    "zh_cn": "建造 RBMK 堆芯"
-  },
-  "rbmk_core.graphite": {
-    "en_us": "Build the fuel core 7 blocks high and at least 5×5 across. Surround it with a 2-block biological shield.",
-    "ja_jp": "燃料部を高さ7段・平面5×5以上で組みます。外周を2マス厚のシールドで囲みます。",
-    "zh_cn": "燃料区高7格，平面至少5×5。外侧包覆2格厚的生物屏蔽。"
-  },
-  "rbmk_core.fuel": {
-    "en_us": "Wrench a cap position to select fuel or control service, then insert the matching rod.",
-    "ja_jp": "キャップの区画をレンチで燃料用・制御用に切り替え、対応する棒を入れます。",
-    "zh_cn": "用扳手将顶盖位置切换为燃料或控制用途，再放入对应棒件。"
-  },
-  "rbmk_core.rods": {
-    "en_us": "Control rods use the same channel blocks. Their drives are built into the caps.",
-    "ja_jp": "制御棒も同じチャネルへ入れます。駆動部はキャップに内蔵されています。",
-    "zh_cn": "控制棒也装入同类通道，驱动机构已集成于顶盖。"
-  },
-  "rbmk_core.shield": {
-    "en_us": "Above the core, add two shield layers and twelve tube-bundle layers, then fit the caps.",
-    "ja_jp": "炉心の上に遮蔽2段と管束12段を積み、上端へキャップを置きます。",
-    "zh_cn": "堆芯上方堆两层屏蔽和十二层管束，顶部放置顶盖。"
-  },
-  "rbmk_core.sizes": {
-    "en_us": "The core is 5–13 blocks across with two blocks of shielding. The 52-channel circular core starts with eight mirror-symmetric control positions inside the rim.",
-    "ja_jp": "炉心は5～13マスで、周囲のシールドは2マス厚です。52区画の円形炉は、外周を避けた上下・左右対称の8区画が制御棒用です。",
-    "zh_cn": "堆芯宽5至13格，周围屏蔽厚两格。52通道的圆形堆芯在外圈以内设有8个上下与左右对称的控制棒位。"
-  },
-  "rbmk_core.water": {
-    "en_us": "Pump water or pressurised feedwater into the bottom feed bundles. The outlet gives one wet stream of water and steam: pipe it into a high-pressure separator.",
-    "ja_jp": "底の給水束へ水か加圧給水を送ります。出口からは水と蒸気が混ざった湿り蒸気が出るので、高圧気液分離機へ送ります。",
-    "zh_cn": "向底部给水束泵入水或加压给水。出口排出水汽混合的湿蒸汽，需接入高压气液分离器。"
-  },
-  "rbmk_core.drive": {
-    "en_us": "Drive the biological-shield input to move the control rods.",
-    "ja_jp": "バイオシールドの回転入力部へ動力を入れ、制御棒を動かします。",
-    "zh_cn": "向生物屏蔽动力输入端供给旋转动力以移动控制棒。"
-  },
-  "rbmk_core.readout": {
-    "en_us": "Goggles on reactor parts show power, temperatures, rods and cooling status.",
-    "ja_jp": "原子炉の各部へゴーグルを向けると、出力・温度・制御棒・冷却状態を確認できます。",
-    "zh_cn": "对准反应堆部件使用护目镜，可查看功率、温度、控制棒及冷却状态。"
-  },
-  "rbmk_core.data_link": {
-    "en_us": "Attach a Display Link to a fuel channel or cap. Link it to your reactor desk or display wall.",
-    "ja_jp": "燃料チャネルかキャップにDisplay Linkを付けます。制御卓か表示板へ接続します。",
-    "zh_cn": "在燃料通道或顶盖上安装显示链接器，连接控制台或显示墙。"
-  },
-  "rbmk_core.hall": {
-    "en_us": "Place caps 15 blocks above the top core layer. Leave the upper service space clear.",
-    "ja_jp": "キャップは炉心最上段の15マス上です。燃料を扱う上部空間を空けておきます。",
-    "zh_cn": "顶盖位于堆芯最高层上方15格，保留上部维护空间。"
-  },
-  "rbmk_core.scram": {
-    "en_us": "Redstone on the reactor triggers AZ-5, inserting every control rod within five seconds.",
-    "ja_jp": "炉へレッドストーン信号を入れるとAZ-5が作動し、全制御棒が5秒で入ります。",
-    "zh_cn": "向反应堆输入红石信号触发AZ-5，五秒内全插入控制棒。"
-  },
-  "rbmk_control_rods.title": {
-    "en_us": "Integrated control rods",
-    "ja_jp": "内蔵制御棒機構",
-    "zh_cn": "集成控制棒"
-  },
-  "rbmk_control_rods.winch": {
-    "en_us": "Wrench a cap position to control service and insert a control rod. No separate winch is needed.",
-    "ja_jp": "キャップの区画をレンチで制御用にし、制御棒を入れます。別のウインチは不要です。",
-    "zh_cn": "用扳手将顶盖位置设为控制用途并放入控制棒，无需独立绞盘。"
-  },
-  "rbmk_control_rods.seated": {
-    "en_us": "The caps stay seated while the reactor boils water during normal operation.",
-    "ja_jp": "通常運転で冷却水が沸騰して蒸気を作っている間も、キャップは閉じたままです。",
-    "zh_cn": "正常运行时，冷却水沸腾产生蒸汽，顶盖仍保持闭合。"
-  },
-  "rbmk_control_rods.relief": {
-    "en_us": "A jumping, steaming cap warns of overpressure. Lower power and check cooling and outlets.",
-    "ja_jp": "キャップが跳ねて蒸気が漏れたら過圧の警告です。出力を下げ、冷却と出口を確認します。",
-    "zh_cn": "顶盖跳动并漏汽是过压警告，应降低功率，检查冷却与出口。"
-  },
-  "rbmk_control_rods.rod": {
-    "en_us": "Move control rods in and out to regulate power. Avoid withdrawing too many.",
-    "ja_jp": "制御棒を出し入れして出力を調節します。抜きすぎないようにします。",
-    "zh_cn": "插拔控制棒调节功率，避免拔出过多。"
-  },
-  "rbmk_control_rods.signal": {
-    "en_us": "Set depth with the cap handle or redstone. For remote control, use a rod link and controller; the link takes priority.",
-    "ja_jp": "キャップの手輪か赤石で深さを設定します。遠隔操作には制御棒リンクと制御器を使い、リンクの指令が優先します。",
-    "zh_cn": "用顶盖手轮或红石设棒深，远程操作用控制棒链接和控制器，链接指令优先。"
-  },
-  "rbmk_control_rods.tip": {
-    "en_us": "With rods mostly out, high xenon and hot water, AZ-5 can cause a power surge. Keep an operating margin.",
-    "ja_jp": "棒を抜きすぎ、キセノンが多く水温も高いと、AZ-5で出力が急上昇する危険があります。余裕を持って運転します。",
-    "zh_cn": "控制棒大多拔出、氙浓度和水温较高时，AZ-5可能引起功率突升，运行时保留余量。"
-  },
-  "rbmk_control_rods.scram": {
-    "en_us": "AZ-5 overrides every cap target and inserts all rods within five seconds, with or without rotation.",
-    "ja_jp": "AZ-5は全キャップの目標値より優先し、回転の有無に関係なく5秒で全制御棒を挿入します。",
-    "zh_cn": "AZ-5 覆盖所有顶盖目标，在五秒内全插入，无论有无旋转动力。"
-  },
-  "rbmk_control_room.title": {
-    "en_us": "Building and operating the reactor control room",
-    "ja_jp": "原子炉制御室を組んで操作する",
-    "zh_cn": "搭建并操作反应堆控制室"
-  },
-  "rbmk_control_room.build": {
-    "en_us": "Place four console units in a row facing you. Build the optional display wall 7 wide and 4 high, within 32 blocks.",
-    "ja_jp": "制御卓を横4個、手前向きに並べます。表示板は32マス以内に幅7×高さ4で組みます。",
-    "zh_cn": "将四个控制台面向自己排成一行。可选显示墙宽7格、高4格，置于32格以内。"
-  },
-  "rbmk_control_room.link": {
-    "en_us": "Use one unit on the other assembly, then place it to link the desk and wall. Connect the reactor to either assembly with a Display Link.",
-    "ja_jp": "片方のユニットでもう片方の設備を右クリックし、そのユニットを置いて卓と表示板をリンクします。炉からはDisplay Linkで接続します。",
-    "zh_cn": "用一种单元右击另一组设备，再放置该单元以连接控制台和显示墙。反应堆通过显示链接器连接。"
-  },
-  "rbmk_control_room.select": {
-    "en_us": "Select a white rod lamp or use PREV/NEXT. Turn the individual dial left to withdraw or right to insert: 5% per click, 1% while sneaking.",
-    "ja_jp": "白い制御棒ランプかPREV/NEXTで棒を選びます。個別ダイヤルは左で引抜き、右で挿入、通常5%・スニークで1%刻みです。",
-    "zh_cn": "点击白色控制棒灯或PREV/NEXT选择控制棒。个别旋钮左侧拔出、右侧插入，每次5%，潜行时1%。"
-  },
-  "rbmk_control_room.az5": {
-    "en_us": "Open the cover, then press the exposed red AZ-5 button to insert all control rods.",
-    "ja_jp": "カバーを開けてから、露出した赤いAZ-5ボタンを押すと全制御棒が挿入されます。",
-    "zh_cn": "打开护盖，再按下露出的红色AZ-5按钮，插入全部控制棒。"
-  },
-  "rbmk_control_room.az5_reset": {
-    "en_us": "RESET clears the console latch. Click the raised cover to close it manually.",
-    "ja_jp": "RESETは卓の停止指令を解除します。カバーは立ち上がった部分を押して閉じます。",
-    "zh_cn": "RESET解除控制台的停堆锁定。点击竖起的护盖可手动关闭。"
-  },
-  "rbmk_control_room.readout": {
-    "en_us": "Read power, reactivity, coolant temperature and flow on the meters. Flashing channels or alarm lamps need attention; goggles show the cause.",
-    "ja_jp": "計器で出力・反応度・冷却水温・流量を確認します。炉心図や警報の点滅が出たら、ゴーグルで原因を確認します。",
-    "zh_cn": "仪表显示功率、反应性、冷却水温和流量。堆芯图或报警灯闪烁时，用工程师护目镜检查原因。"
-  },
-  "rbmk_control_room.recorder": {
-    "en_us": "The paper traces record outlet-water and graphite temperatures. Acknowledge silences flashing, while sneak-click tests the lamps.",
-    "ja_jp": "記録紙は出口水温と黒鉛温度を記録します。警報確認で点滅を止め、スニーク操作でランプを試験します。",
-    "zh_cn": "记录纸显示出口水温与石墨温度。确认报警停止闪烁，潜行点击测试指示灯。"
-  },
-  "rbmk_control_room.automatic": {
-    "en_us": "Choose LOCAL for cap/link commands or MAN for the group dial. AUTO needs supervision during a cold start; watch power and coolant flow.",
-    "ja_jp": "LOCALはキャップとリンク、MANは一括ダイヤルで操作します。AUTOで冷態起動するときも、出力と冷却水を監視します。",
-    "zh_cn": "LOCAL使用顶盖与链接指令，MAN使用集体旋钮。AUTO冷态启动时仍需监视功率和冷却水。"
   },
   "guide.toxic_gas.title": {
     "en_us": "Toxic gas and the gas mask",
@@ -1183,101 +883,6 @@
     "en_us": "Flames or burning creatures in or beside flammable gas clouds such as hydrogen cause explosions. In sealed spaces, blasts also break blocks.",
     "ja_jp": "水素などの可燃性ガスは、雲の中や隣に火や燃えている生き物があると爆発します。密閉空間ではブロックも壊れます。",
     "zh_cn": "氢气等可燃气体遇到气云内或附近的火焰或燃烧的生物时会爆炸。在密闭空间内，爆炸还会破坏方块。"
-  },
-  "guide.spent_fuel_reprocessing.title": {
-    "en_us": "Reprocessing spent fuel",
-    "ja_jp": "使用済み燃料を再処理する",
-    "zh_cn": "后处理乏燃料"
-  },
-  "guide.spent_fuel_reprocessing.step_1": {
-    "en_us": "Cool spent rods in the pool, shear them with a mechanical saw, then send the chopped fuel to this heated reaction plant.",
-    "ja_jp": "使用済み燃料をプールで冷却し、メカニカルソーでせん断してから、この加熱反応プラントへ送ります。",
-    "zh_cn": "在水池中冷却乏燃料棒，用机械锯切碎，再把碎燃料送入这座加热反应装置。"
-  },
-  "guide.spent_fuel_reprocessing.step_2": {
-    "en_us": "One chopped fuel batch and 4,000 mB nitric acid produce 4,000 mB dissolved spent fuel. Send it to the pulse extraction column.",
-    "ja_jp": "せん断燃料1個と硝酸4,000 mBから燃料溶解液4,000 mBを作り、パルス抽出塔へ送ります。",
-    "zh_cn": "一批碎燃料与 4,000 mB 硝酸可生成 4,000 mB 溶解乏燃料。把它送入脉冲萃取柱。"
-  },
-  "guide.spent_fuel_reprocessing.step_3": {
-    "en_us": "The extraction column separates U, Pu and high-level waste. Recycle the solvent; fabricate MOX and vitrify the waste. See the fuel-cycle Ponder.",
-    "ja_jp": "抽出塔でU・Pu・高レベル廃液を分離。溶媒を循環し、MOX製造と廃液ガラス固化へ進みます。燃料サイクルPonderを参照。",
-    "zh_cn": "萃取柱会分离出 U、Pu 和高放废料。回收溶剂；制造 MOX 并将废料玻璃固化。参见燃料循环 Ponder。"
-  },
-  "guide.spent_fuel_reprocessing.step_4": {
-    "en_us": "A spent control rod and 500 mB nitric acid return one reactor graphite. Its coal blocks and metal sheets are not recovered.",
-    "ja_jp": "使用済み制御棒1本と硝酸500 mBから、原子炉用黒鉛1個を回収できます。石炭ブロックと鉄板は戻りません。",
-    "zh_cn": "1根废控制棒与500 mB硝酸可回收1个反应堆石墨；煤炭块和金属板不会回收。"
-  },
-  "fusion_tokamak.title": {
-    "en_us": "Build and start the fusion tokamak",
-    "ja_jp": "核融合炉を組み立てて始動する",
-    "zh_cn": "搭建并启动托卡马克聚变堆"
-  },
-  "fusion_tokamak.shell": {
-    "en_us": "Build the 11 × 11 × 8 tokamak. Keep the central 3 × 3 opening clear above the foundation, and nothing above the top blanket.",
-    "ja_jp": "11×11×8のトカマクを組みます。中央3×3マスは基礎より上を空け、上面のブランケットの上にも何も置きません。",
-    "zh_cn": "建造 11 × 11 × 8 的托卡马克。基座上方中央 3 × 3 的开口要保持空着，顶部包层上方也不要放任何东西。"
-  },
-  "fusion_tokamak.magnets": {
-    "en_us": "Build four coil pairs into the channel walls and the solenoid into the base. Leave the central hole open.",
-    "ja_jp": "コイル4組を流路の壁へ、ソレノイドを基礎へ組み込みます。中央の穴は空けます。",
-    "zh_cn": "四组线圈装在流道壁内，螺线管放在基座中，中央孔留空。"
-  },
-  "fusion_tokamak.vessel": {
-    "en_us": "Make a clear, continuous 2×2 channel around the ring. Enclose it with vacuum vessel, blanket, divertor and coils.",
-    "ja_jp": "幅2×高さ2の流路を一周つなぎ、内部を空けます。周囲を真空容器・ブランケット・ダイバータ・コイルで囲みます。",
-    "zh_cn": "连接一整圈2×2流道，内部留空，周围用真空容器、包层、偏滤器和线圈包围。"
-  },
-  "fusion_tokamak.ports": {
-    "en_us": "Supply D-T fuel, liquid helium and pressurised feedwater through separate ports. Send hot reactor coolant to a gas-liquid separator.",
-    "ja_jp": "D-T燃料・液体ヘリウム・加圧給水を専用ポートへ送ります。高温炉冷却材は気液分離器へ送ります。",
-    "zh_cn": "通过各自接口供应氘氚燃料、液氦和加压给水。把高温冷却剂送入气液分离器。"
-  },
-  "fusion_tokamak.drive": {
-    "en_us": "Drive the vacuum pump at 32 RPM or more. Provide 120 MW for charging and 40 MW for 80% operation.",
-    "ja_jp": "真空ポンプへ32 RPM以上を入力します。電源は磁石充電時120 MW、80%運転時40 MWを用意します。",
-    "zh_cn": "真空泵输入至少32 RPM，准备充磁120 MW、80%运行40 MW的供电。"
-  },
-  "fusion_tokamak.operation": {
-    "en_us": "Start vacuum, helium cooling, magnets, then plasma heating. At 80%, heat output is 400 MW.",
-    "ja_jp": "真空→ヘリウム冷却→磁石→プラズマ加熱の順に入れます。80%運転で400 MWです。",
-    "zh_cn": "依次启动真空、氦冷却、磁场和等离子加热，80%运行时热功率400 MW。"
-  },
-  "fusion_tokamak.viewport": {
-    "en_us": "Any vacuum vessel block may be swapped for a Fusion Viewport. Viewports side by side join into one pane, so the plasma can be watched.",
-    "ja_jp": "真空容器は、どれでも核融合炉のぞき窓に置き換えられます。並べると1枚の窓になり、中のプラズマが見えます。",
-    "zh_cn": "任意真空室方块都可以换成聚变观察窗。并排的观察窗会连成一块玻璃，因此可以观察等离子体。"
-  },
-  "fusion_tokamak.safety": {
-    "en_us": "If stopped, check vacuum, helium, coolant, fuel and power. Cool the coils before restarting.",
-    "ja_jp": "停止したら真空・ヘリウム・冷却水・燃料・給電を確認します。コイルを冷やしてから再始動します。",
-    "zh_cn": "停机时检查真空、氦、冷却水、燃料及电力，先冷却线圈再重启。"
-  },
-  "fusion_console.title": {
-    "en_us": "Operating the electromechanical fusion desk",
-    "ja_jp": "電気機械式核融合制御卓を操作する",
-    "zh_cn": "操作机电式聚变控制台"
-  },
-  "fusion_console.build": {
-    "en_us": "Build the console 3 wide and 2 high. Locate the vacuum, cryogenic, magnet, plasma, output and emergency-dump panels.",
-    "ja_jp": "制御卓を幅3×高さ2で組みます。真空・冷却・磁場・プラズマ・出力・緊急ダンプの面を確認します。",
-    "zh_cn": "控制台宽3格、高2格。确认真空、低温、磁场、等离子体、功率及紧急泄能面板。"
-  },
-  "fusion_console.link": {
-    "en_us": "Connect a free reactor port or motor-generator to the desk with a Display Link. Select machine data as input and the fusion console as output.",
-    "ja_jp": "炉の空きポートか電動発電機から卓へDisplay Linkをつなぎます。機械データを入力、核融合制御卓を出力に選びます。",
-    "zh_cn": "用显示链接器将反应堆空闲端口或电动发电机连接到控制台。输入选择机器数据，输出选择聚变控制台。"
-  },
-  "fusion_console.sequence": {
-    "en_us": "Enable vacuum, cryogenics, magnets and plasma in that order. On the output panel, click for +10% or sneak-click for −10%.",
-    "ja_jp": "真空→極低温→磁場→プラズマの順に入れます。出力面は右クリックで10%増、スニークで10%減です。",
-    "zh_cn": "依次开启真空、低温、磁场和等离子体。功率面板右击增加10%，潜行右击减少10%。"
-  },
-  "fusion_console.dump": {
-    "en_us": "Right-click the guarded master switch for an emergency magnetic dump. Sneak-right-click it to reset only after the coils are cold and almost fully discharged.",
-    "ja_jp": "中央の保護スイッチで緊急磁場ダンプを行います。コイルが低温でほぼ放電済みになってからスニーク右クリックで復帰できます。",
-    "zh_cn": "右键带护罩的主开关，可触发紧急磁体泄放。只有在线圈冷却且几乎放完电后，才能潜行右键将其复位。"
   },
   "guide.toxic_gas.step_6": {
     "en_us": "Pipe toxic gas directly into a collection system. Keep its product outlet clear.",
@@ -1310,34 +915,9 @@
     "zh_cn": "管内流体不会因天气冻结。需要另一种状态时使用转换配方。"
   },
   "guide.pipe_pressure.step_5": {
-    "en_us": "Stainless steel pipe carries liquid helium and liquid nitrogen. A pipe that is not rated for a fluid wears out.",
-    "ja_jp": "液体ヘリウムや液体窒素はステンレスパイプで運べます。合わない配管に流すと傷みます。",
-    "zh_cn": "液氦和液氮可用不锈钢管输送。不符合额定的管道会磨损。"
-  },
-  "fusion_motor_generator.title": {
-    "en_us": "Powering a tokamak from its turbine shaft",
-    "ja_jp": "タービン軸でトカマクへ給電する",
-    "zh_cn": "用汽轮机传动轴为托卡马克供电"
-  },
-  "fusion_motor_generator.assembly": {
-    "en_us": "Align the motor-generator, magnet power panel and large flywheel on one axis. Attach both neighbors directly.",
-    "ja_jp": "電動発電機・磁石給電盤・大型フライホイールの軸をそろえます。隣同士を直接取り付けます。",
-    "zh_cn": "将电动发电机、磁体供电面板和大型飞轮对齐在同一轴上。两侧部件直接相邻安装。"
-  },
-  "fusion_motor_generator.cold_start": {
-    "en_us": "Drive the shaft at 256 RPM. Provide 120 MW to charge the magnets and at least 40 MW for 80% operation.",
-    "ja_jp": "256 RPMで回します。磁石充電には120 MW、80%運転には40 MW以上の給電能力が必要です。",
-    "zh_cn": "以256 RPM驱动轴。磁体充电需120 MW，80%运行需至少40 MW供电能力。"
-  },
-  "fusion_motor_generator.transfer": {
-    "en_us": "Match turbine direction and speed before joining the shaft. Disconnect starting power only after the supply indicator stays green.",
-    "ja_jp": "タービンと回転方向・速度をそろえて軸をつなぎます。給電表示が緑で安定してから始動動力を外します。",
-    "zh_cn": "连接前先匹配汽轮机的转向与转速。供电指示稳定为绿色后再切离启动动力。"
-  },
-  "fusion_motor_generator.observe": {
-    "en_us": "Check power status with goggles. Attach the Display Link to the generator's side.",
-    "ja_jp": "給電状態はゴーグルで確認します。Display Linkは電動発電機の側面へ付けます。",
-    "zh_cn": "供电状态用护目镜查看，显示链接装在电动发电机侧面。"
+    "en_us": "Stainless steel pipe carries liquid nitrogen. A pipe that is not rated for a fluid wears out.",
+    "ja_jp": "液体窒素は耐食パイプで運べます。合わない配管に流すと傷みます。",
+    "zh_cn": "液氮可用不锈钢管输送。不符合额定的管道会磨损。"
   },
   "guide.pipe_materials.title": {
     "en_us": "Choosing a pipe for the fluid",
@@ -1428,106 +1008,6 @@
     "en_us": "Match materials to grades and corrosion. Mismatches are rejected without leaks or rupture.",
     "ja_jp": "等級と耐食性に合う素材を選びます。不適合なら漏れや破裂を起こさず拒否します。",
     "zh_cn": "按等级和耐腐蚀要求选材。不匹配时拒收，不会泄漏或破裂。"
-  },
-  "natural_draft_tower.title": {
-    "en_us": "Building a compact natural draft cooling tower",
-    "ja_jp": "小型の自然通風冷却塔を組み立てる",
-    "zh_cn": "建造紧凑型自然通风冷却塔"
-  },
-  "natural_draft_tower.preview": {
-    "en_us": "Place the controller first. Until the tower forms, faint boxes mark every block still to place, and red ones mark blocks in the way.",
-    "ja_jp": "先に制御部を置きます。形成するまで、まだ置いていない場所が薄い箱で表示され、通風を塞ぐブロックは赤で示されます。",
-    "zh_cn": "先放置控制器。塔成型之前，淡色方框标出所有尚待放置的方块，红色方框标出挡路的方块。"
-  },
-  "natural_draft_tower.size": {
-    "en_us": "Build a 36-high tower with diameters 25 at the base, 14 at the throat and 17 at the top. Keep the interior clear.",
-    "ja_jp": "底径25・高さ36・喉14・頂径17マスに組み、内部は空けます。",
-    "zh_cn": "塔高36格，底径25、喉部14、顶径17格，内部留空。"
-  },
-  "natural_draft_tower.fill": {
-    "en_us": "The basin, open air intake, fill packs and spray distributors are working parts, not optional decoration.",
-    "ja_jp": "集水槽・開放吸気口・充填材・散水樋が必要です。内部の通風を塞がないでください。",
-    "zh_cn": "水池、敞开的进风口、填料包和喷淋分配器都是工作部件，不是可有可无的装饰。"
-  },
-  "natural_draft_tower.water": {
-    "en_us": "Connect warm water at the north and collect ordinary water at the south. The east port can top up the return with fresh water.",
-    "ja_jp": "北側へ温排水を送り、南側から水を回収します。東側から水を入れて戻り水へ補充できます。",
-    "zh_cn": "从北侧送入温排水，从南侧回收水。东侧接口可向回水中补充清水。"
-  },
-  "natural_draft_tower.climate": {
-    "en_us": "The tower converts warm water into water at a fixed rate. Full return storage stops the conversion.",
-    "ja_jp": "温排水を決まった処理量で水へ戻します。戻り水の保管先が満杯になると止まります。",
-    "zh_cn": "冷却塔以固定速率将温排水转换为水。回水储罐满时停止转换。"
-  },
-  "natural_draft_tower.stop": {
-    "en_us": "Load every chunk within the tower footprint. Goggles show its structure and water inventories.",
-    "ja_jp": "塔の敷地内の全チャンクを読み込みます。ゴーグルで構造と水の在庫を確認します。",
-    "zh_cn": "保持塔占地范围内的所有区块加载。用护目镜检查结构和水库存。"
-  },
-  "condenser_loop.title": {
-    "en_us": "Rejecting turbine condenser heat",
-    "ja_jp": "タービン復水熱を冷却塔へ捨てる",
-    "zh_cn": "排出汽轮机冷凝器的热量"
-  },
-  "condenser_loop.build": {
-    "en_us": "Build a 3 × 3 × 7 m condenser tube shell. Put its waterbox against a radial LP turbine casing port, facing the turbine.",
-    "ja_jp": "3×3×7 mの復水器管束を組み、水箱を低圧タービンの半径方向ケーシングへ向けて隣接させます。",
-    "zh_cn": "建造 3 × 3 × 7 m 的冷凝器管壳。将其水箱贴在径向低压汽轮机外壳的端口上，朝向汽轮机。"
-  },
-  "condenser_loop.loop": {
-    "en_us": "Pump tower cold water into the left-side inlet and drain warmed water at the right-side outlet back to the tower. Use parallel pumps and pressure mains for station flow.",
-    "ja_jp": "塔の冷水を左側入口へ送り、右側出口の温水を塔へ戻します。発電所の大流量には並列ポンプとステンレス鋼主管を使います。",
-    "zh_cn": "把塔内冷水泵入左侧入口，并把右侧出口的温水排回塔内。电站流量请使用并联水泵和压力干管。"
-  },
-  "condenser_loop.heat": {
-    "en_us": "Ordinary water enters the cooling circuit and leaves as warm water. Turbine condensate stays in its separate circuit.",
-    "ja_jp": "冷却系へ水を送り、温排水として取り出します。タービンの復水とは別の流路です。",
-    "zh_cn": "冷却回路输入水、输出温排水。它与汽轮机凝结水保持独立。"
-  },
-  "condenser_loop.stop": {
-    "en_us": "A stopped coolant loop eventually stops steam processing. Restore coolant flow to resume.",
-    "ja_jp": "循環が止まると、やがて蒸気処理も止まります。冷却水の流れを戻すと再開します。",
-    "zh_cn": "冷却循环停止后蒸汽处理也会停止，恢复冷却水流即可继续。"
-  },
-  "fuel_cycle.title": {
-    "en_us": "Closing the nuclear fuel cycle",
-    "ja_jp": "再処理・MOX・ガラス固化で燃料サイクルを閉じる",
-    "zh_cn": "闭合核燃料循环"
-  },
-  "fuel_cycle.feed": {
-    "en_us": "Cool spent assemblies in the pool, shear them with a mechanical saw, and dissolve the chopped fuel with nitric acid in the existing heated reaction plant.",
-    "ja_jp": "使用済み燃料をプールで冷却し、メカニカルソーでせん断。既存の加熱反応プラントで硝酸溶解します。",
-    "zh_cn": "在水池中冷却乏燃料组件，用机械锯切碎，再用硝酸在现有的加热反应装置中溶解碎燃料。"
-  },
-  "fuel_cycle.column": {
-    "en_us": "Each storey is made in Mechanical Crafters and placed as a whole 3 × 3 octagon. Stack twelve behind the drive: two settlers, eight pulse storeys, two settlers. The drive takes at least 32 RPM at its front, dissolved fuel on top and 30 percent TBP solvent on its right.",
-    "ja_jp": "各段はメカニカルクラフターで作り、置くとそのまま3×3の八角形になります。駆動部の後ろに分離段2・脈動段8・分離段2の12段を積みます。駆動部の正面に32 RPM以上、上に燃料溶解液、右側に30パーセントTBP溶媒を供給します。",
-    "zh_cn": "每一层都在机械合成器中制作，并整体放置为 3 × 3 的八边形。在驱动器后方叠放十二层：两层沉降层、八层脉冲层、两层沉降层。驱动器正面需要至少 32 RPM，顶部供应溶解燃料，右侧供应 30% TBP 溶剂。"
-  },
-  "fuel_cycle.outlets": {
-    "en_us": "Four of the pulse storeys are product storeys. From bottom to top they deliver uranium solution, plutonium solution, high-level waste and recycled solvent on any side. Pipe every output away.",
-    "ja_jp": "脈動段のうち4段は生成物出口段で、下からU溶液・Pu溶液・高レベル廃液・循環溶媒をどの側面からも取り出せます。全出口を搬出してください。",
-    "zh_cn": "八层脉冲层中有四层是产品层。自下而上，它们会从任意一侧输出铀溶液、钚溶液、高放废料和回收溶剂。请把每个输出都用管道引走。"
-  },
-  "fuel_cycle.mox": {
-    "en_us": "Recover PuO₂, mix it with depleted UO₂, press the powder, sinter in hydrogen and assemble MOX rods using zircaloy tubes.",
-    "ja_jp": "PuO₂を回収し、劣化UO₂と混合・プレス成形・水素雰囲気焼結。ジルカロイ管でMOX燃料棒に組み立てます。",
-    "zh_cn": "回收 PuO₂，与贫化 UO₂ 混合，压制粉末，在氢气中烧结，再用锆合金管组装 MOX 燃料棒。"
-  },
-  "fuel_cycle.melter": {
-    "en_us": "Power the vitrification melter and supply waste, glass frit and an empty canister. Collect the sealed canister.",
-    "ja_jp": "ガラス固化炉へ給電し、廃液・ガラス原料・空容器を入れます。固化した密封容器を回収します。",
-    "zh_cn": "给玻璃固化炉供电，投入废液、玻璃料和空容器。回收密封固化容器。"
-  },
-  "fuel_cycle.glass": {
-    "en_us": "Feed waste liquid from above, frit and empty canisters through funnels, and extract sealed canisters below. Each placed canister stands 3 m tall.",
-    "ja_jp": "上から廃液、ファンネルからフリットと空容器を投入し、下から密封固化体を搬出。設置した容器は高さ3 mです。",
-    "zh_cn": "从上方送入废液，通过漏斗送入玻璃料和空罐，并从下方取出已封装的罐。每个放置的罐高 3 m。"
-  },
-  "fuel_cycle.stop": {
-    "en_us": "Blocked outlets stop the batch without consuming feed. Goggles show state; Display Links expose all six fluid inventories, items, heat and progress.",
-    "ja_jp": "出口閉塞では原料を消費せず停止。状態はゴーグル、6流体槽・アイテム・温度・進捗はDisplay Linkで確認します。",
-    "zh_cn": "出口堵塞时，批次会停止且不消耗进料。护目镜显示状态；显示链接可读取全部六个流体库存、物品、热量和进度。"
   },
   "stirred_tank_vessel.title": {
     "en_us": "Stirred Tank",
@@ -1679,126 +1159,6 @@
     "ja_jp": "配管は流体の種類と等級を保ちます。流した液体は対応するバケツで回収します。",
     "zh_cn": "管道保持流体种类与等级，用对应的桶回收倾倒的液体。"
   },
-  "rbmk_compact_core.title": {
-    "en_us": "Building a compact three-metre RBMK core",
-    "ja_jp": "燃料3マスの小型RBMK炉を組む",
-    "zh_cn": "搭建燃料区高3格的小型RBMK反应堆"
-  },
-  "rbmk_compact_core.core": {
-    "en_us": "Build fuel channels 3 blocks high, all at the same height. The core is 5–13 blocks across, with a 2-block shield around it.",
-    "ja_jp": "燃料部を全列3段にそろえます。平面は5～13マス、側面シールドは2マス厚です。",
-    "zh_cn": "所有燃料通道统一为3格高。堆芯宽5～13格，侧面屏蔽厚2格。"
-  },
-  "rbmk_compact_core.lower": {
-    "en_us": "Fill the three layers below the core with feedwater tubes. Connect water pipes to the exposed tubes.",
-    "ja_jp": "炉心下の3段を給水細管束で埋めます。露出した細管束へ給水管をつなぎます。",
-    "zh_cn": "在堆芯下方三层填满给水管束。将水管连接到露出的管束。"
-  },
-  "rbmk_compact_core.upper": {
-    "en_us": "Add one shield layer and three upper tube layers. Place the caps five blocks above the top fuel layer.",
-    "ja_jp": "炉心上に遮蔽1段と細管3段を積みます。キャップは燃料部の最上段から5マス上です。",
-    "zh_cn": "堆芯上方加一层屏蔽与三层上部管束。顶盖放在燃料最上层上方5格。"
-  },
-  "rbmk_compact_core.rods": {
-    "en_us": "Drive the biological-shield input with rotation. In the 52-channel circular core, load control rods into the eight mirror-symmetric slots inside the rim.",
-    "ja_jp": "回転はバイオシールド入力部へ入れます。52区画の円形炉では、外周を避けた上下・左右対称の8区画へ制御棒を装荷します。",
-    "zh_cn": "将旋转动力接入生物屏蔽输入端。52通道的圆形堆芯在外圈以内的8个上下与左右对称的位置装入控制棒。"
-  },
-  "rbmk_compact_core.cooling": {
-    "en_us": "Supply water continuously and pipe the upper side outlet, which gives wet steam, to a high-pressure separator. Keep both return and steam outlets clear.",
-    "ja_jp": "給水を保ち、湿り蒸気が出る上部側面の出口を高圧気液分離機へつなぎます。水の戻りと蒸気の出口を確保します。",
-    "zh_cn": "保持供水，将排出湿蒸汽的上部侧面出口连接高压气液分离器。确保回水与蒸汽出口畅通。"
-  },
-  "rbmk_compact_core.scaling": {
-    "en_us": "With the same footprint, output is 3/7 of a seven-layer core. Check the rating with goggles.",
-    "ja_jp": "同じ平面なら出力は7段炉の3/7です。必要な出力はゴーグルで確認します。",
-    "zh_cn": "相同占地下出力为七层炉的3/7，额定值可用护目镜查看。"
-  },
-  "rbmk_compact_core.readout": {
-    "en_us": "Check power and cooling with goggles. Remove all fuel and control rods before changing core height.",
-    "ja_jp": "出力と冷却はゴーグルで確認します。燃料部の高さを変える前に、燃料棒と制御棒をすべて回収します。",
-    "zh_cn": "用护目镜查看功率和冷却，改变燃料部高度前回收全部燃料棒与控制棒。"
-  },
-  "guide.lithium_target_irradiation.step_1": {
-    "en_us": "Build a complete operating RBMK, including coolant and controls. Insert a lithium target through a top cap into an empty fuel position. Control-rod holes do not take targets.",
-    "ja_jp": "冷却・制御を含むRBMK炉を組みます。上蓋から空いた燃料位置へリチウムターゲット棒を入れてください。制御棒の孔には入りません。",
-    "zh_cn": "建造一座完整运行的 RBMK，包括冷却剂和控制系统。通过顶盖把锂靶插入空的燃料位。控制棒孔不能放靶。"
-  },
-  "guide.lithium_target_irradiation.step_2": {
-    "en_us": "Run the reactor to irradiate the target. It takes 600 rated-power seconds and pauses when stopped.",
-    "ja_jp": "炉を運転して照射します。定格換算600秒で完了し、停止中は進みません。",
-    "zh_cn": "运行反应堆进行照射，需600秒额定功率等效时间，停机时暂停。"
-  },
-  "guide.lithium_target_irradiation.step_3": {
-    "en_us": "Extract the irradiated target through the same cap. Use a funnel for automated recovery.",
-    "ja_jp": "照射したターゲットは同じキャップから回収します。自動化にはファンネルを使います。",
-    "zh_cn": "从同一顶盖取出辐照靶棒，可用漏斗自动回收。"
-  },
-  "guide.lithium_target_irradiation.step_4": {
-    "en_us": "Superheat the target in a stirred vessel to extract tritium and helium. Use this tritium to start fusion.",
-    "ja_jp": "照射済みターゲットを撹拌槽で超加熱し、T₂とHeを抽出します。最初のT₂を核融合炉の始動に使います。",
-    "zh_cn": "在搅拌槽中对辐照靶棒超加热，提取氚与氦。用这些氚启动聚变堆。"
-  },
-  "guide.lithium_target_irradiation.title": {
-    "en_us": "Starting the tritium fuel supply",
-    "ja_jp": "初回の三重水素を作る",
-    "zh_cn": "启动氚燃料供应"
-  },
-  "guide.helium_recovery.step_1": {
-    "en_us": "Superheat uranium ore and water in a stirred vessel to obtain helium-recovery gas and uranium trioxide.",
-    "ja_jp": "ウラン鉱石と水を撹拌槽で超加熱し、ヘリウム回収ガスと三酸化ウランを取り出します。",
-    "zh_cn": "在搅拌槽超加热铀矿与水，取出氦回收气和三氧化铀。"
-  },
-  "guide.helium_recovery.step_2": {
-    "en_us": "Feed recovery gas into the lower side of a gas centrifuge driven at 32 RPM. Extract helium above and nitrogen from an upper side.",
-    "ja_jp": "32 RPM以上のガス遠心分離機の下半分へ回収ガスを入れます。ヘリウムは天面、窒素は上半分の側面から取り出します。",
-    "zh_cn": "以至少32 RPM驱动气体离心机，原料从下半部侧面进入，顶部取氦，上半部侧面取氮。"
-  },
-  "guide.helium_recovery.step_3": {
-    "en_us": "During fusion operation, collect helium ash and magnet boil-off separately and return them to the cold-box inlet. They are clean helium streams and need no new purification recipe.",
-    "ja_jp": "核融合の運転後はHe灰と磁石の蒸発ガスを回収し、コールドボックス入口へ戻します。どちらも純ヘリウムなので再精製は不要です。",
-    "zh_cn": "聚变运行期间，分别收集氦灰和磁体蒸发气，并送回冷箱入口。它们都是纯净的氦气，不需要新的提纯配方。"
-  },
-  "guide.helium_recovery.title": {
-    "en_us": "Recovering helium for the first startup",
-    "ja_jp": "初回のヘリウムを回収する",
-    "zh_cn": "为首次启动回收氦气"
-  },
-  "guide.industrial_dispatch.title": {
-    "en_us": "Deliver industrial products",
-    "ja_jp": "工業製品を出荷する",
-    "zh_cn": "交付工业产品"
-  },
-  "guide.industrial_dispatch.step_1": {
-    "en_us": "Attach the dispatch docket to an Item Vault. Click for the next order, or sneak-click for the previous one.",
-    "ja_jp": "アイテム保管庫へ出荷票を付けます。右クリックで次の注文、スニークで前の注文を選びます。",
-    "zh_cn": "将发货单装在物品保险库上，右击选下一订单，潜行右击选上一订单。"
-  },
-  "guide.industrial_dispatch.step_2": {
-    "en_us": "Funnels, trains and unpackagers fill the vault normally. Fluid orders receive bulk fuel through the board's standard pipe connection.",
-    "ja_jp": "ファンネル・列車・開梱機から通常どおり保管庫へ納品します。液体の注文は、出荷票へ通常パイプで燃料を供給します。",
-    "zh_cn": "漏斗、列车及解包机照常向保险库供货。流体订单经调度板的标准管道接口接收散装燃料。"
-  },
-  "guide.industrial_dispatch.step_3": {
-    "en_us": "Only a complete cargo is shipped. Extract the emerald payment from the board with a funnel; a full payment slot pauses shipments without consuming cargo.",
-    "ja_jp": "全量が揃ってから出荷します。報酬のエメラルドは出荷票からファンネルで搬出。報酬欄が満杯なら製品を消費せず停止します。",
-    "zh_cn": "仅在货物完整时发运。用漏斗从调度板取出绿宝石报酬；报酬槽已满会暂停交货，不消耗货物。"
-  },
-  "guide.industrial_dispatch.step_4": {
-    "en_us": "Keep supplies coming by train or package. Orders advance after dispatch; redstone pauses them.",
-    "ja_jp": "列車やパッケージで補給を続けます。出荷後に次の注文へ進み、赤石で停止できます。",
-    "zh_cn": "用列车或包裹持续补给，交货后进入下一订单，红石可暂停。"
-  },
-  "rbmk_compact_core.fuel": {
-    "en_us": "Use the double-striped 5% rods in five- or seven-wide compact cores. They do not fit seven-layer cores.",
-    "ja_jp": "平面5・7マスの3段炉には、2本帯の5%燃料棒を使います。7段炉には装荷できません。",
-    "zh_cn": "5或7格宽的三层小型炉使用双条纹5%燃料棒，七层炉不能装入。"
-  },
-  "rbmk_compact_core.fuel_line": {
-    "en_us": "Enrich the gas once more, then mix it with water and hydrogen. Press the powder, fire the pellets and assemble the special rod; follow JEI for each recipe.",
-    "ja_jp": "濃縮気体をもう一段濃縮し、水・水素と混ぜて粉末にします。プレス・焼成・被覆管への組立はJEIで確認します。",
-    "zh_cn": "将浓缩气体再次浓缩，再与水和氢混合制粉。压制、烧结和包壳组装配方见JEI。"
-  },
   "flare_stack.title": {
     "en_us": "Relieving gas pressure with a flare",
     "ja_jp": "フレアでガス圧を逃がす",
@@ -1933,66 +1293,6 @@
     "en_us": "Opening the hatch vents gas lighter than air; heavier gas stays. Close it before collecting gas again.",
     "ja_jp": "ハッチを開くと空気より軽いガスを放出します。重いガスは残ります。気体を回収するときは閉じます。",
     "zh_cn": "打开舱口会排放比空气轻的气体，较重的气体会留下。收集气体前关闭舱口。"
-  },
-  "guide.uranium_preparation.title": {
-    "en_us": "From uranium ore to centrifuge feed",
-    "ja_jp": "ウラン鉱石から濃縮前の気体を作る",
-    "zh_cn": "从铀矿石到离心机原料"
-  },
-  "guide.uranium_preparation.step_1": {
-    "en_us": "Crush uranium ore with Create. The lava fan roasts raw uranium or crushed raw uranium into yellowcake.",
-    "ja_jp": "粉砕で出たウラン原石とCreateの砕いた原石は、溶岩ファンでイエローケーキにできます。",
-    "zh_cn": "本模组的粗铀和 Create 的粉碎粗铀都可用熔岩风扇焙烧成黄饼。"
-  },
-  "guide.uranium_preparation.step_2": {
-    "en_us": "Fit reaction trays in a reaction tower without catalyst. A funnel on a side of the bottom layer lays roasted ore on the trays; feed hydrogen there and heat below. No rotation is needed.",
-    "ja_jp": "反応塔へ触媒なしで反応棚段を入れます。最下段の側面のファンネルから焙焼物を入れると棚段にたまります。同じ段へ水素を送り、下のバーナーで加熱します。回転は不要です。",
-    "zh_cn": "向反应塔装入不放催化剂的反应塔板。从最底层侧面的漏斗投入焙烧物，物料会堆在塔板上；在同一层送入氢气，从下方加热，无需旋转动力。"
-  },
-  "guide.uranium_preparation.step_3": {
-    "en_us": "Feed uranium dioxide and hydrogen fluoride to a stirred tank: 3×3 stirred tank blocks at least two layers high with an integral shaft. Heat below and turn the central shaft at 32 RPM or more.",
-    "ja_jp": "撹拌槽（撹拌槽ブロックを3×3・2段以上に組み、天面中央の軸を回すもの）へ二酸化ウランとフッ化水素を入れます。下から加熱し、天面中央の軸を32 RPM以上で回します。",
-    "zh_cn": "二氧化铀和氟化氢送入搅拌槽（用搅拌槽方块搭成3×3且至少两层，搅拌器安装在罐顶中央）。底部加热，并以至少32 RPM转动搅拌器旁的齿轮。"
-  },
-  "guide.uranium_preparation.step_4": {
-    "en_us": "Lay green salt on the trays of another reaction tower, feed fluorine and superheat with blue flames. Pump the gas made out of a side of the bottom layer.",
-    "ja_jp": "別の反応塔の棚段へグリーンソルトを入れ、フッ素を送って青い炎で超加熱します。生成ガスは最下段の側面からポンプで取り出します。",
-    "zh_cn": "把绿盐放到另一座反应塔的塔板上，送入氟气并用蓝焰超加热。生成的气体从最底层侧面用泵抽出。"
-  },
-  "guide.uranium_preparation.step_5": {
-    "en_us": "Close the hatch and pump the fluoride gas out. Keep all product outlets clear.",
-    "ja_jp": "ハッチを閉じ、フッ化物の気体をポンプで取り出します。全ての生成物を搬出できるようにします。",
-    "zh_cn": "关闭舱盖，用泵排出氟化物气体。保持各产物出口畅通。"
-  },
-  "guide.uranium_fuel_finishing.title": {
-    "en_us": "Enriching gas and firing fuel pellets",
-    "ja_jp": "濃縮気体を燃料ペレットにする",
-    "zh_cn": "将浓缩气体制成燃料芯块"
-  },
-  "guide.uranium_fuel_finishing.step_1": {
-    "en_us": "Connect four centrifuges for uranium or eight for compact fuel, each driven at 32 RPM. Feed below; extract enriched gas above and tails from upper sides.",
-    "ja_jp": "ウラン用4台、小型炉用8台を横につなぎ、各台を32 RPM以上で回します。原料は下半分、濃縮物は天面、劣化物は上半分の側面です。",
-    "zh_cn": "铀浓缩连接4台，小型堆燃料连接8台，每台至少32 RPM。下半部进料，顶部取浓缩气，上半部侧面取贫化气。"
-  },
-  "guide.uranium_fuel_finishing.step_2": {
-    "en_us": "Mix enriched UF6, water and hydrogen in a stirred tank at 32 RPM or more without heating. Collect UO2 powder and hydrogen fluoride.",
-    "ja_jp": "濃縮UF6・水・水素を撹拌槽へ入れます。加熱せず32 RPM以上で混ぜ、UO2粉末とフッ化水素を回収します。",
-    "zh_cn": "浓缩UF6、水、氢气送入搅拌槽，不加热并以至少32 RPM搅拌，回收UO2粉末和氟化氢。"
-  },
-  "guide.uranium_fuel_finishing.step_3": {
-    "en_us": "Place powder on a depot and press it with a Mechanical Press to make green pellets.",
-    "ja_jp": "粉末をデポに載せ、メカニカルプレスで押すと未焼結ペレットになります。",
-    "zh_cn": "粉末放在置物台上，用动力冲压机压成生坯颗粒。"
-  },
-  "guide.uranium_fuel_finishing.step_4": {
-    "en_us": "Fire green pellets with burner-fan airflow or a furnace. Combine seven pellets with two cladding tubes for a rod.",
-    "ja_jp": "未焼結ペレットをバーナーの風かかまどで焼きます。完成品7個と被覆管2個で燃料棒にします。",
-    "zh_cn": "用燃烧器风道或熔炉烧结生坯，再用七个颗粒和两根包壳管组装燃料棒。"
-  },
-  "guide.uranium_fuel_finishing.step_5": {
-    "en_us": "For compact fuel, enrich the gas once more, then use the same powder, press and firing steps. These rods fit three-layer cores only.",
-    "ja_jp": "小型炉用は濃縮ガスをもう一段遠心分離し、同じ粉末化・プレス・焼成を行います。燃料部3段専用です。",
-    "zh_cn": "小型炉燃料须将浓缩气再离心一次，再按相同流程制粉、冲压、烧结，仅用于三层燃料部。"
   },
   "guide.manufacturing_air.step_1": {
     "en_us": "Fit a Create Nozzle facing open air and run a pump into the eye of the centrifugal gas compressor.\n%s → %s",
@@ -2354,26 +1654,6 @@
     "ja_jp": "軽油を脱硫し重油から燃料を回収する",
     "zh_cn": "柴油脱硫与重油加氢裂化"
   },
-  "guide.manufacturing_antifreeze.step_1": {
-    "en_us": "Supply preheated ethylene and oxygen to a reaction tower holding an oxidation catalyst.\n%s → %s",
-    "ja_jp": "予熱済みのエチレンと酸素を、白金担持アルミナ触媒入りの反応塔へ供給します。\n%s → %s",
-    "zh_cn": "向装有铂/氧化铝催化剂的反应塔供给预热乙烯与氧气。\n%s → %s"
-  },
-  "guide.manufacturing_antifreeze.step_2": {
-    "en_us": "Heat ethylene oxide with water in a stirred tank to obtain ethylene glycol.\n%s → %s",
-    "ja_jp": "撹拌槽で酸化エチレンと水を加熱し、エチレングリコールを作ります。\n%s → %s",
-    "zh_cn": "在搅拌槽中加热环氧乙烷与水，制得乙二醇。\n%s → %s"
-  },
-  "guide.manufacturing_antifreeze.step_3": {
-    "en_us": "Mix glycol with water for antifreeze.\n%s → %s",
-    "ja_jp": "グリコールと水を混ぜて不凍液を作ります。普通の水では規格外になります。\n%s → %s",
-    "zh_cn": "混合乙二醇和水制成防冻液。普通水会生成不合格批次。\n%s → %s"
-  },
-  "guide.manufacturing_antifreeze.title": {
-    "en_us": "Coolants 1 — making antifreeze",
-    "ja_jp": "冷媒の製造1　不凍液を作る",
-    "zh_cn": "冷媒制造1　制造防冻液"
-  },
   "guide.manufacturing_refrigeration.step_1": {
     "en_us": "Feed steam at the third tier on the front and spray water at the bottom on that same face. Draw the condensate from the rear bottom outlet.\n%s → %s",
     "ja_jp": "正面の下から3段目に蒸気、同じ面の最下段に散水用の水を送ります。管内で凝縮した水は背面の最下段から取り出します。\n%s → %s",
@@ -2398,36 +1678,6 @@
     "en_us": "Coolants 2 — refrigeration and ice",
     "ja_jp": "冷媒の製造2　冷凍サイクルと製氷",
     "zh_cn": "冷媒制造2　制冷循环与制冰"
-  },
-  "guide.manufacturing_aluminum.step_1": {
-    "en_us": "Crush the ore to collect the mineral feed.\n%s → %s",
-    "ja_jp": "鉱石を粉砕し、製錬用の鉱物を集めます。\n%s → %s",
-    "zh_cn": "粉碎矿石以取得冶炼原料。\n%s → %s"
-  },
-  "guide.manufacturing_aluminum.step_2": {
-    "en_us": "Heat bauxite with caustic soda in a stirred tank. Collect the iron nuggets.\n%s → %s",
-    "ja_jp": "撹拌槽でボーキサイトと苛性ソーダを加熱し、鉄塊も回収します。\n%s → %s",
-    "zh_cn": "在搅拌槽中加热铝土矿与烧碱，同时回收铁粒。\n%s → %s"
-  },
-  "guide.manufacturing_aluminum.step_3": {
-    "en_us": "Superheat the aluminate solution to separate the alumina. Top up the recovered caustic soda before reuse.\n%s → %s",
-    "ja_jp": "アルミン酸ナトリウム溶液を超加熱し、アルミナを分離します。回収した苛性ソーダは補給して再利用します。\n%s → %s",
-    "zh_cn": "超加热铝酸钠溶液以分离氧化铝。补充回收的烧碱后再利用。\n%s → %s"
-  },
-  "guide.manufacturing_aluminum.step_4": {
-    "en_us": "Build the electrolysis furnace and connect both electrical terminals. Feed oxide and carbon; each ingot consumes fixed electrical work.\n%s → %s",
-    "ja_jp": "電解炉を組み、両方の電極端子へ配線します。酸化物と炭素を入れ、インゴットごとの電力を供給します。\n%s → %s",
-    "zh_cn": "组装电解炉并连接两个电端子。投入氧化物和碳，每块锭消耗固定电功。\n%s → %s"
-  },
-  "guide.manufacturing_aluminum.step_5": {
-    "en_us": "Extract the metal through a bottom face, then press ingots into sheets for factory components.\n%s → %s",
-    "ja_jp": "底面から金属を取り出し、インゴットをプレスして設備用の板にします。\n%s → %s",
-    "zh_cn": "从底面取出金属，再把锭压成设备用板。\n%s → %s"
-  },
-  "guide.manufacturing_aluminum.title": {
-    "en_us": "From bauxite to aluminum",
-    "ja_jp": "ボーキサイトからアルミニウムを作る",
-    "zh_cn": "从铝土矿制取铝"
   },
   "guide.manufacturing_chromium.step_1": {
     "en_us": "Crush chromite ore into the mineral feed.\n%s → %s",
@@ -2488,21 +1738,6 @@
     "ja_jp": "石膏とリン酸",
     "en_us": "Gypsum and phosphoric acid",
     "zh_cn": "石膏与磷酸"
-  },
-  "guide.manufacturing_glass.step_1": {
-    "en_us": "Superheat the brine batch in a stirred tank to recover borax and salt. Keep the salt for the brine loop.\n%s → %s",
-    "ja_jp": "撹拌槽で塩水を超加熱し、ホウ砂と塩を回収します。塩は塩水の製造へ戻せます。\n%s → %s",
-    "zh_cn": "在搅拌槽中超加热盐水，回收硼砂和盐，盐可返回制盐水。\n%s → %s"
-  },
-  "guide.manufacturing_glass.step_2": {
-    "en_us": "Superheat borax with quartz, glass and calcite under a Mechanical Mixer to make borosilicate frit.\n%s → %s",
-    "ja_jp": "鉢とメカニカルミキサーで、ホウ砂・水晶・ガラス・方解石を超加熱してホウケイ酸ガラスフリットにします。\n%s → %s",
-    "zh_cn": "在机械搅拌器下超加热硼砂、石英、玻璃与方解石，制成硼硅酸玻璃熔块。\n%s → %s"
-  },
-  "guide.manufacturing_glass.title": {
-    "en_us": "Building materials 2 — borax and glass frit",
-    "ja_jp": "建材の製造2　ホウ砂とガラス原料を作る",
-    "zh_cn": "建材制造2　硼砂与玻璃原料"
   },
   "guide.manufacturing_washwater.step_1": {
     "en_us": "Prepare the flocculant from the oxide and clay feeds made by the mineral production families.\n%s → %s",
@@ -2573,61 +1808,6 @@
     "en_us": "Making and regenerating catalyst cartridges",
     "ja_jp": "触媒カートリッジを製作・再生する",
     "zh_cn": "制作与再生催化剂芯盒"
-  },
-  "guide.manufacturing_mining_explosives.step_1": {
-    "en_us": "Nitrogen and hydrogen need no mixing recipe. Let both gases into one gas tank and they share it as one mixture, drawn off in proportion to what went in. No stirrer is needed: the tower takes the gases 1 : 3 and any surplus passes through.",
-    "ja_jp": "窒素と水素の混合用レシピは要りません。両方の気体を同じガスタンクへ入れると1つの混合気体として共有され、入れた量の割合で取り出せます。撹拌翼は不要です。塔が1：3で取り込み、余った分は素通しします。",
-    "zh_cn": "氮气和氢气不需要混合配方。让两种气体进入同一个气体储罐，它们就会作为一种混合气体共存，并按进入的比例取出。无需搅拌器：反应塔按1：3吸收，过量的部分直接通过。"
-  },
-  "guide.manufacturing_mining_explosives.step_2": {
-    "en_us": "Compress synthesis feed and heat the iron-catalyst reaction tower. Cool and separate its mixture to recover liquid ammonia.\n%s → %s",
-    "ja_jp": "合成原料を圧縮し、ミッタッシュ触媒入りの反応塔を加熱します。生成ガスを冷却・分離して液体アンモニアを回収します。\n%s → %s",
-    "zh_cn": "压缩合成原料并加热装有米塔施催化剂的反应塔，将产物冷却、分离后回收液氨。\n%s → %s"
-  },
-  "guide.manufacturing_mining_explosives.title": {
-    "en_us": "From hydrogen and nitrogen to gunpowder",
-    "ja_jp": "水素・窒素から火薬と発破薬を作る",
-    "zh_cn": "从氢气和氮气制造火药与采矿炸药"
-  },
-  "guide.manufacturing_deuterium.step_1": {
-    "en_us": "Fit a rotor in a 1×1 vessel and drive it from below. Feed water at the side; collect heavy water above and depleted water at another side.\n%s → %s",
-    "ja_jp": "1×1槽にローターを入れ、下から回します。水を側面へ入れ、上から重水、別の側面から残りの水を取ります。\n%s → %s",
-    "zh_cn": "在1×1槽装入转子并从下方驱动。侧面供水，顶部取重水，另一侧取贫重水。\n%s → %s"
-  },
-  "guide.manufacturing_deuterium.step_2": {
-    "en_us": "Feed heavy water from below, wire CEE and right-click the head empty-handed to lower the plates. Collect deuterium from the low-X side and oxygen from the other.\n%s → %s",
-    "ja_jp": "重水を底面から送り、CEEを配線して空手でヘッドを右クリックして極板を下ろします。Xが小さい側面から重水素、反対側から酸素を回収します。\n%s → %s",
-    "zh_cn": "重水从底部送入，接CEE并空手右击吊架降下电极，低X侧收氘气，另一侧收氧气。\n%s → %s"
-  },
-  "guide.manufacturing_deuterium.step_3": {
-    "en_us": "Return the depleted-water branch to utility water through its existing recovery recipe.\n%s → %s",
-    "ja_jp": "重水を減らした水は既存の回収レシピで工場用水へ戻します。\n%s → %s",
-    "zh_cn": "贫氘水支路通过已有回收配方返回工业用水。\n%s → %s"
-  },
-  "guide.manufacturing_deuterium.title": {
-    "en_us": "From water to deuterium fuel",
-    "ja_jp": "水から重水素燃料を作る",
-    "zh_cn": "从水制取氘燃料"
-  },
-  "guide.manufacturing_liquid_helium.step_1": {
-    "en_us": "Feed the recovered helium stream through a 1×1 rotor vessel. Recover helium at the top and the separated nitrogen at a side.\n%s → %s",
-    "ja_jp": "回収ヘリウム原料を1×1のローター槽へ送り、上面からヘリウム、側面から分離した窒素を回収します。\n%s → %s",
-    "zh_cn": "把回收氦原料送入1×1转子槽，顶部取氦，侧面取分离出的氮。\n%s → %s"
-  },
-  "guide.manufacturing_liquid_helium.step_2": {
-    "en_us": "Build a 3×3×3 stainless steel shell with a central regenerator and front drive. Connect He above, 32 RPM or more at the shaft, and cooling water on the left.",
-    "ja_jp": "中央に再生器、正面に駆動部を置き、3×3×3で囲みます。上へHe、軸へ32 RPM以上、左へ冷却水を送ります。",
-    "zh_cn": "中央放再生器、正面放驱动部，围成3×3×3。顶部送He，轴输入至少32 RPM，左侧送冷却水。"
-  },
-  "guide.manufacturing_liquid_helium.step_3": {
-    "en_us": "Supply shaft work and cooling water to liquefy helium. Drain liquid helium and warm water.",
-    "ja_jp": "回転動力と冷却水を供給してヘリウムを液化します。液体ヘリウムと温排水を搬出します。",
-    "zh_cn": "供应轴功和冷却水以液化氦。排出液氦与温排水。"
-  },
-  "guide.manufacturing_liquid_helium.title": {
-    "en_us": "From recovered helium to liquid-helium circulation",
-    "ja_jp": "回収ヘリウムから液体ヘリウムの循環へ",
-    "zh_cn": "从回收氦到液氦循环"
   },
   "guide.manufacturing_air.step_6": {
     "en_us": "Pump nitrogen gas into a cold box with shaft work and water. Collect liquid nitrogen below and warm water at the side.\n%s → %s",
@@ -2749,51 +1929,6 @@
     "ja_jp": "北面の14段目が窒素、10段目がアルゴン、1段目が酸素です。分離には120 K以下の塔と液体窒素の還流が必須で、それまでは未分離の空気が14段目から出ます。",
     "zh_cn": "北面14层出氮气、10层出氩气、1层出氧气。分离必须塔温低于120 K并有液氮回流，在此之前未分离的空气从第14层流出。"
   },
-  "helium_cold_box.title": {
-    "en_us": "Cryogenic liquefaction and its connections",
-    "ja_jp": "極低温液化器の組立と接続",
-    "zh_cn": "低温液化器的组装与连接"
-  },
-  "helium_cold_box.base": {
-    "en_us": "Build the bottom 3×3 layer from stainless steel blocks. The jacket is three layers high.",
-    "ja_jp": "ステンレス鋼ブロックで3×3の底を作ります。外殻は3段の高さです。",
-    "zh_cn": "用不锈钢块铺3×3底层，外壳共三层。"
-  },
-  "helium_cold_box.core": {
-    "en_us": "Place one cryogenic regenerator at the exact centre. Complete the other 26 positions with stainless steel blocks.",
-    "ja_jp": "ちょうど中央に極低温再生器を1個置き、残る26マスをステンレス鋼ブロックで埋めます。",
-    "zh_cn": "正中心放一个低温回热器，其余26格填不锈钢块。"
-  },
-  "helium_cold_box.drive": {
-    "en_us": "Fit the cold-box drive outside a face centre, with its shaft pointing outward. Feed at least 32 RPM through that shaft.",
-    "ja_jp": "外側の面中央に液化器の駆動部を付け、軸を外へ向けます。この軸へ32 RPM以上を入力します。",
-    "zh_cn": "在外表面中心安装冷箱驱动部，轴朝外，并从此轴输入至少32 RPM。"
-  },
-  "helium_cold_box.gas": {
-    "en_us": "Feed nitrogen, oxygen or helium through the top. The registered gas/liquid ratio determines each batch.",
-    "ja_jp": "上面へ窒素・酸素・ヘリウムのいずれかを送ります。決まった気液比で液化します。",
-    "zh_cn": "从顶面输入氮气、氧气或氦气。按固定气液比进行液化。"
-  },
-  "helium_cold_box.water": {
-    "en_us": "Supply ordinary water at the left port and remove warm water at the right. Keep both product outlets clear.",
-    "ja_jp": "正面から見て左の口へ水を送り、右から温排水を出します。液体と温排水を両方搬出します。",
-    "zh_cn": "面向正面，从左口供水、右口排出温排水。及时排出液化产物和温排水。"
-  },
-  "helium_cold_box.liquid": {
-    "en_us": "The cold box lowers nitrogen, oxygen or helium to the level at which each becomes liquid. Any amount less than one liquid mB remains in the inlet.",
-    "ja_jp": "窒素・酸素・ヘリウムをそれぞれ液体になる温度まで下げます。液体1 mBに満たない分は入口に残ります。",
-    "zh_cn": "将氮、氧或氦冷却至液化温度。不足一毫桶液体的余量留在入口。"
-  },
-  "helium_cold_box.check": {
-    "en_us": "Goggles show grade, output and status. Check gas, shaft capacity, cooling water and both outlets when stopped.",
-    "ja_jp": "ゴーグルで等級・液量・状態を確認します。停止時は気体・動力容量・冷却水・両方の出口を調べます。",
-    "zh_cn": "用护目镜查看等级、液量和状态。停机时检查气体、传动容量、冷却水及两个出口。"
-  },
-  "condenser_loop.bundle": {
-    "en_us": "Build the condenser floor, then its five tube-bundle sections. The shell encloses these tubes; the front waterbox controls the whole unit.",
-    "ja_jp": "復水器の底を作り、伝熱管束を5区間並べます。外殻で管束を包み、手前の水室が装置全体を管理します。",
-    "zh_cn": "先铺凝汽器底层，再放五段管束，外壳包住管束，前方水室控制整台设备。"
-  },
   "guide.manufacturing_carbon_oxides.step_1": {
     "en_us": "Load an oxidation catalyst into a reaction tower. Supply CO and oxygen at a bottom-layer side and collect CO2 from the bottom layer.\n%s → %s",
     "ja_jp": "反応塔に白金担持アルミナ触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。\n%s → %s",
@@ -2803,26 +1938,6 @@
     "en_us": "Recover carbon monoxide and make carbon dioxide",
     "ja_jp": "一酸化炭素を回収して二酸化炭素を作る",
     "zh_cn": "回收一氧化碳并制取二氧化碳"
-  },
-  "radiation_measurement.title": {
-    "en_us": "Measure radiation before handling fuel",
-    "ja_jp": "燃料を扱う前に放射線を測る",
-    "zh_cn": "处理燃料前测量辐射"
-  },
-  "radiation_measurement.badge": {
-    "en_us": "Hold the dosimeter to read current and lifetime dose. Taking it off never resets the lifetime record.",
-    "ja_jp": "個人線量計を手に持つと、現在の線量率と生涯積算線量を読めます。外しても記録は消えません。",
-    "zh_cn": "手持个人剂量计查看当前剂量率和终生累计剂量，取下仪表不会清除记录。"
-  },
-  "radiation_measurement.survey": {
-    "en_us": "Hold the survey meter and approach slowly. Right-click to open the beta window; faster clicks indicate a stronger field.",
-    "ja_jp": "サーベイメーターを持って少しずつ近づきます。右クリックでβ窓を開き、クリックが増える場所を確認します。",
-    "zh_cn": "手持巡测仪缓慢接近，右键打开贝塔窗；点击越密集，辐射场越强。"
-  },
-  "radiation_measurement.shield": {
-    "en_us": "Keep spent fuel underwater and move it with funnels. Water and solid shielding reduce radiation along the path; clothing does not stop gamma rays.",
-    "ja_jp": "使用済み燃料は水中に保ち、ファンネルで動かします。水と遮蔽壁を間に置き、防護服だけで近づかないでください。",
-    "zh_cn": "用漏斗在水下转运乏燃料，在人和燃料之间保留水与屏蔽墙；不能仅靠防护服接近。"
   },
   "guide.manufacturing_steel.step_4": {
     "en_us": "Press the recovered stainless steel into sheets for chemical vessels and corrosion-resistant equipment.\n%s → %s",
@@ -2909,100 +2024,10 @@
     "ja_jp": "高温・高圧までの非腐食性ガスを入れられます。ドレン水は底面につないだポンプで回収できます。",
     "zh_cn": "罐体可储存最高高温、高压的无腐蚀性气体。把泵接在底面可回收冷凝水。"
   },
-  "turbine_multiblock.title": {
-    "en_us": "Turbine sections: build the length you need",
-    "ja_jp": "断面を並べて作る蒸気タービン",
-    "zh_cn": "逐段拼接的蒸汽轮机"
-  },
-  "turbine_multiblock.factory": {
-    "en_us": "Craft the high-pressure section in a 5×5 Mechanical Crafter and the low-pressure section in a 7×7.",
-    "ja_jp": "メカニカルクラフターは高圧断面が5×5、低圧断面が7×7です。",
-    "zh_cn": "高压截面使用5×5机械合成，低压截面使用7×7机械合成。"
-  },
-  "turbine_multiblock.place": {
-    "en_us": "One item places one block of depth: HP 3×3, LP 9×9. Place the bottom center on a foundation.",
-    "ja_jp": "1個で奥行き1ブロック分を置きます。高圧3×3、低圧9×9です。底の中央を台に置きます。",
-    "zh_cn": "每个物品放置一格深的截面：高压3×3、低压9×9。将底部中心放在基础上。"
-  },
-  "turbine_multiblock.connect": {
-    "en_us": "Use a matching section on an end, casing or top face to extend the same shaft. Casing clicks extend the nearest exposed end without changing height or axis. Exactly 5 HP or 10 LP sections are required.",
-    "ja_jp": "同じ断面を端面・側面・上面へ使うと、軸と高さをそろえて延長します。側面・上面ではプレイヤーに近い端へ追加し、高圧5断面・低圧10断面で稼働します。",
-    "zh_cn": "在端面、侧面或顶面使用同类截面，即可保持轴向和高度延长。点击侧面或顶面时会加到离玩家最近的外端，高压需5段、低压需10段才能运行。"
-  },
-  "turbine_multiblock.pipes": {
-    "en_us": "Align the shafts and pump HP exhaust into LP. At the same flow, fresh atmospheric steam gives half the SU of high-pressure steam.",
-    "ja_jp": "軸をそろえ、高圧段の排気をポンプで低圧段へ送ります。同じ流量で直接供給する場合、常圧蒸気のSUは高圧蒸気の半分です。",
-    "zh_cn": "对齐轴心，用泵把高压排汽送入低压段。相同流量下，直接输入常压蒸汽只产生高压蒸汽一半的 SU。"
-  },
-  "turbine_multiblock.recover": {
-    "en_us": "Pump ordinary water from the LP underside. Drain and stop the stage before wrench maintenance or recovery.",
-    "ja_jp": "低圧段の底から普通の水をポンプで回収します。整備・回収前に停止して中身を抜きます。",
-    "zh_cn": "从低压段底部泵出普通水。维护或回收前停机并排空。"
-  },
-  "guide.manufacturing_mining_explosives.step_3": {
-    "en_us": "React ammonia with nitric acid to make ammonium nitrate. Follow the nitric-acid recipe chain for its oxygen and water supply.\n%s → %s",
-    "ja_jp": "アンモニアと硝酸から硝酸アンモニウムを作ります。硝酸の酸素・水の工程はJEIでたどれます。\n%s → %s",
-    "zh_cn": "用氨与硝酸制取硝酸铵。硝酸所需氧气和水可沿JEI配方追溯。\n%s → %s"
-  },
-  "guide.manufacturing_mining_explosives.step_4": {
-    "en_us": "Craft ammonium nitrate, charcoal and sulfur dust into gunpowder.\n%s → %s",
-    "ja_jp": "硝酸アンモニウム・木炭・硫黄の粉から火薬を作ります。\n%s → %s",
-    "zh_cn": "将硝酸铵、木炭和硫粉合成为火药。\n%s → %s"
-  },
-  "guide.manufacturing_mining_explosives.step_5": {
-    "en_us": "Use ammonium nitrate from the nitric-acid family with diesel in a basin. Collect the ANFO product.\n%s → %s",
-    "ja_jp": "硝酸の製造系列で得た硝酸アンモニウムを、鉢で軽油と混ぜてANFOを回収します。\n%s → %s",
-    "zh_cn": "将硝酸制造系列得到的硝酸铵与柴油在工作盆中混合，收集ANFO。\n%s → %s"
-  },
-  "guide.manufacturing_mining_explosives.step_6": {
-    "en_us": "Combine ANFO, paper and redstone into the existing mining-charge item.\n%s → %s",
-    "ja_jp": "ANFO・紙・レッドストーンを組み合わせ、既存の発破薬アイテムを製作します。\n%s → %s",
-    "zh_cn": "将ANFO、纸与红石组合为已有采矿炸药物品。\n%s → %s"
-  },
   "horizontal_tank.heating": {
     "en_us": "The gauge shows stored steam. Goggles show Create’s boiler panel and the current steam flow in mB/s.",
     "ja_jp": "計器の針は蒸気の充填率を示します。ゴーグルはCreate標準のボイラー表示に蒸気流量（mB/s）を加えます。",
     "zh_cn": "仪表显示蒸汽充填率。护目镜显示机械动力标准锅炉面板及当前蒸汽流量（mB/s）。"
-  },
-  "portable_sprayers.title": {
-    "en_us": "Fire extinguishers and fluid sprayers",
-    "ja_jp": "消火器と流体噴射器",
-    "zh_cn": "灭火器与流体喷射器"
-  },
-  "portable_sprayers.overview": {
-    "en_us": "Each tool holds a finite supply. Check the contents and remaining amount in its tooltip.",
-    "ja_jp": "3種類とも中身を消費して噴射します。説明欄で流体と残量を確認します。",
-    "zh_cn": "三种工具均消耗有限的内容物。提示栏可查看流体种类和余量。"
-  },
-  "portable_sprayers.refill": {
-    "en_us": "Sneak-use a tank to refill. You can also sneak-use with a filled bucket in the other hand.",
-    "ja_jp": "Shiftを押してタンクを右クリックすると補充できます。逆の手に中身入りのバケツを持っても補充できます。",
-    "zh_cn": "潜行右击储罐可补充，也可在另一只手持满桶时潜行使用。"
-  },
-  "portable_sprayers.spout": {
-    "en_us": "Create Spouts can fill these tools on a Depot or belt. Empty the old fluid before changing the contents.",
-    "ja_jp": "Createの注液口から、デポやベルト上の器具へ補充できます。別の流体に変える前に中身を空にします。",
-    "zh_cn": "Create注液器可向置物台或传送带上的工具补充。更换流体前须排空原内容物。"
-  },
-  "portable_sprayers.extinguish": {
-    "en_us": "Hold use to spray water or CO2 from the extinguisher. It puts out flames, burning entities, campfires and flare pilots.",
-    "ja_jp": "消火器へ水か二酸化炭素を入れて長押しで噴射します。炎・燃えている生物・焚き火・フレアの種火を消せます。",
-    "zh_cn": "灭火器装入水或二氧化碳后长按使用。可扑灭火焰、着火生物、营火与火炬塔引火。"
-  },
-  "portable_sprayers.liquid": {
-    "en_us": "The liquid sprayer takes water and liquid chemicals. Water extinguishes; corrosive liquids damage targets they hit.",
-    "ja_jp": "液体噴射器には水や液体の薬品を入れます。水は消火し、酸などの腐食性液体は当たった相手へダメージを与えます。",
-    "zh_cn": "液体喷射器可装水及液态化学品。水用于灭火，腐蚀性液体会伤害命中的目标。"
-  },
-  "portable_sprayers.flame": {
-    "en_us": "Fill the flamethrower with diesel, gasoline or naphtha. Flames ignite targets and flammable gas clouds.",
-    "ja_jp": "火炎放射器には軽油・ガソリン・ナフサなどを補充します。炎は相手や可燃ガスに着火します。",
-    "zh_cn": "火焰喷射器可装柴油、汽油或石脑油。火焰会点燃目标和可燃气云。"
-  },
-  "portable_sprayers.stop": {
-    "en_us": "Release use to stop. An empty tool cannot spray, and solid walls block the stream.",
-    "ja_jp": "右クリックを離すと停止します。中身が空なら使えず、噴射は壁を貫通しません。",
-    "zh_cn": "松开使用键即停止。内容物耗尽后无法喷射，喷流不会穿过实体墙。"
   },
   "vault_hatch.title": {
     "en_us": "Item vault hatch",
@@ -3073,86 +2098,6 @@
     "en_us": "Stop and wait for flying blocks to land before changing the facility or size. A wrench turns the stopped constructor and its preview.",
     "ja_jp": "設備やサイズを変更するときは停止し、飛んでいるブロックが着地するまで待ちます。停止中はレンチで建設機と表示の向きを変えられます。",
     "zh_cn": "更改设施或尺寸前先停止，并等待飞行中的方块落地。停止后可用扳手旋转建造机及预览。"
-  },
-  "facility_constructor.rbmk_size": {
-    "en_us": "For a fission reactor choose a core diameter of 5 to 13 m and an active height of 3 or 7 m. Including its lower and upper structures, the total height is 11 or 29 m.",
-    "ja_jp": "核分裂炉は炉心の直径5～13 mと炉心高3・7 mを別々に選べます。上下の構造を含めた全高は11・29 mになります。",
-    "zh_cn": "裂变堆可分别选择5至13米的堆芯直径和3或7米的堆芯高度。加上上下部结构后，总高为11或29米。"
-  },
-  "facility_constructor.other_sizes": {
-    "en_us": "Fusion reactors have diameters of 11, 15 or 19 m. Cooling towers offer 17 x 17 x 24, 25 x 25 x 36 or 33 x 33 x 48 m; the preview and material list follow the selection.",
-    "ja_jp": "核融合炉は直径11・15・19 mから選べます。冷却塔は17×17×24・25×25×36・33×33×48 mの3段階で、予定図と素材一覧も選択に合わせて変わります。",
-    "zh_cn": "聚变堆可选11、15或19米直径。冷却塔可选17×17×24、25×25×36或33×33×48米，预览和材料清单会随尺寸更新。"
-  },
-  "gas_centrifuge.title": {
-    "en_us": "Cascading gas centrifuges",
-    "ja_jp": "ガス遠心分離機をつなぐ",
-    "zh_cn": "连接气体离心机"
-  },
-  "gas_centrifuge.drive": {
-    "en_us": "Place one two-block-tall centrifuge and drive its bottom shaft at 32 RPM or more. Each machine uses 32 SU per RPM.",
-    "ja_jp": "高さ2ブロックの遠心分離機を置き、底面の軸へ32 RPM以上を入力します。応力は1台につき32 SU/RPMです。",
-    "zh_cn": "放置一台高两格的离心机，从底轴输入至少32 RPM。每台消耗32 SU/RPM。"
-  },
-  "gas_centrifuge.feed": {
-    "en_us": "Feed enters the lower side faces only. It cannot be extracted through the inlet.",
-    "ja_jp": "原料は下半分の側面へ送ります。入口から原料を吸い出すことはできません。",
-    "zh_cn": "原料只能从下半部侧面进入，入口不能抽出原料。"
-  },
-  "gas_centrifuge.product": {
-    "en_us": "Extract the primary product from the upper top face with a Create pump and pipe.",
-    "ja_jp": "主製品は上半分の天面から、Createのポンプとパイプで取り出します。",
-    "zh_cn": "使用Create泵和管道从上半部顶面抽出主产物。"
-  },
-  "gas_centrifuge.tails": {
-    "en_us": "Extract the separated tails from the upper side faces. Keep both product outlets clear.",
-    "ja_jp": "副製品は上半分の側面から取り出します。両方の製品出口を空けてください。",
-    "zh_cn": "副产物从上半部侧面抽出，保持两种产物出口畅通。"
-  },
-  "gas_centrifuge.stages": {
-    "en_us": "Adjacent machines join through their upper headers; drive each bottom shaft independently. Water needs two powered stages and uranium enrichment needs four.",
-    "ja_jp": "横に並べると上部配管がつながります。各台の底面を個別に回し、重水は2段、ウラン濃縮は4段を稼働させます。",
-    "zh_cn": "横向相邻机器通过顶部管道相连，各自底部独立驱动。重水需要2级，铀浓缩需要4级。"
-  },
-  "gas_centrifuge.eight": {
-    "en_us": "Compact fuel needs eight powered stages. Speed increases with powered stages, up to four times; a cascade contains at most sixteen machines.",
-    "ja_jp": "小型炉用燃料には8段が必要です。必要段数を超えると最大4倍に加速し、接続上限は16台です。",
-    "zh_cn": "小型堆燃料需要8级。超过最低级数可加速，最多4倍，每组最多16台。"
-  },
-  "gas_centrifuge.stop": {
-    "en_us": "Stopped machines do not count as powered stages. Check stages and stop reasons with goggles or a Display Link.",
-    "ja_jp": "回転が足りない台は段数に数えません。ゴーグルやDisplay Linkで段数と停止理由を確認します。",
-    "zh_cn": "转速不足的机器不计入运行级数。通过护目镜或显示链接检查级数和停机原因。"
-  },
-  "cubic_press.title": {
-    "en_us": "Pressing synthetic diamonds",
-    "ja_jp": "キュービックプレスで人工ダイヤモンドを作る",
-    "zh_cn": "六面顶压合成钻石"
-  },
-  "cubic_press.heat": {
-    "en_us": "Place the press above a Blaze Burner and feed it a Blaze Cake for superheat. Ordinary kindled heat cannot run this process.",
-    "ja_jp": "ブレイズバーナーの上に置き、ブレイズケーキで超高温にします。通常の加熱では動きません。",
-    "zh_cn": "将压机放在烈焰燃烧室上，用烈焰蛋糕超高温加热。普通加热不能加工。"
-  },
-  "cubic_press.drive": {
-    "en_us": "Drive either shaft face at 64 RPM or more. The press uses 256 SU per RPM.",
-    "ja_jp": "側面の軸へ64 RPM以上を入力します。応力は256 SU/RPMです。",
-    "zh_cn": "从侧面轴输入至少64 RPM，压机消耗256 SU/RPM。"
-  },
-  "cubic_press.items": {
-    "en_us": "Insert graphite and stainless steel with funnels, chutes or arms from above or the sides without a shaft. Iron also works, but is slower.",
-    "ja_jp": "上面か軸のない側面へ漏斗・シュート・アームで黒鉛とステンレス鋼を入れます。鉄も使えますが加工は遅くなります。",
-    "zh_cn": "通过顶部或无轴侧面的漏斗、溜槽或机械臂输入石墨和不锈钢。铁也可用，但加工较慢。"
-  },
-  "cubic_press.run": {
-    "en_us": "Six anvils compress the glowing sample into a diamond. Returned catalyst goes back into its input slot; the output slot holds diamonds only.",
-    "ja_jp": "6方向の金床が白熱する試料を押し、ダイヤモンドを作ります。返却触媒は触媒スロットへ戻り、出力スロットにはダイヤモンドが入ります。",
-    "zh_cn": "六面砧头压缩发光样品合成钻石。返还催化剂放回输入槽，输出槽只存放钻石。"
-  },
-  "cubic_press.stop": {
-    "en_us": "Losing heat or speed pauses the paid batch without resetting progress. Clear a full output to resume.",
-    "ja_jp": "熱か回転が不足すると材料を保持して進捗が止まります。出力が満杯なら取り出して再開します。",
-    "zh_cn": "热量或转速不足时保留已投入材料并暂停进度。输出已满时取出成品即可继续。"
   },
   "material_pump.title": {
     "en_us": "Pumps matching the pipe material",
@@ -3559,71 +2504,6 @@
     "ja_jp": "蒸気をタービン、気体タンク、復水器へポンプで送ります。ゴーグルで現在の生産量・この寸法での理論上限・改善箇所を確認できます。",
     "zh_cn": "用泵将蒸汽送往汽轮机、气体储罐或冷凝器。戴上护目镜可查看当前产量、按设备尺寸计算的额定上限及瓶颈。"
   },
-  "guide.manufacturing_slime_coolant.title": {
-    "en_us": "Making slime coolant",
-    "ja_jp": "スライム冷却液を作る",
-    "zh_cn": "制备史莱姆冷却液"
-  },
-  "guide.manufacturing_slime_coolant.step_1": {
-    "en_us": "Drive the built-in shaft at 32 RPM or more. Feed water and the solids and light a Blaze Burner under a corner. Filter the liquid outlet for the coolant blend.\n%s → %s",
-    "ja_jp": "撹拌翼を32 RPM以上で回します。水と固体原料を入れ、底面の隅をブレイズバーナーで加熱します。スマート液体パイプで冷却原液を取り出します。\n%s → %s",
-    "zh_cn": "连接顶部中央传动轴，以至少32 RPM转动。加入水和固体后，在底面角落点燃烈焰人燃烧室。过滤出冷却原液。\n%s → %s"
-  },
-  "guide.manufacturing_slime_coolant.step_2": {
-    "en_us": "Pump the blend into the east face of the upper layer of a two-layer 2×2 column. Draw water from the upper north outlet and coolant from the lower north outlet. Return the water to the mixer or another line.\n%s → %s",
-    "ja_jp": "冷却原液を2×2・高さ2段の蒸留塔の上段東面へ送ります。上段北面の回収水と、下段北面の冷却液を別々のポンプで取り出します。回収水は撹拌槽や別の設備に戻せます。\n%s → %s",
-    "zh_cn": "将冷却原液泵入2×2两层蒸馏塔的上层东面。用不同的泵从上层北面收水、下层北面收冷却液。回收的水可以送回搅拌容器或其他设备。\n%s → %s"
-  },
-  "steam_gun.title": {
-    "en_us": "Charging and using the steam gun",
-    "ja_jp": "蒸気銃を充填して使う",
-    "zh_cn": "充填和使用蒸汽枪"
-  },
-  "steam_gun.refill": {
-    "en_us": "Hold Sneak and right-click the end of a steam-filled gas holder. The item bar and tooltip show its charge.",
-    "ja_jp": "蒸気を入れたガスホルダーの端面を、しゃがみながら右クリックします。アイテムの残量バーと説明欄で充填量を確認できます。",
-    "zh_cn": "潜行时右击装有蒸汽的储气柜端面。物品进度条和提示会显示余量。"
-  },
-  "steam_gun.aim": {
-    "en_us": "Hold the gun in your main hand and keep the use button held to look down the sights.",
-    "ja_jp": "蒸気銃をメインハンドに持ち、右クリックを長押しして照準を合わせます。",
-    "zh_cn": "将蒸汽枪拿在主手，按住右键瞄准。"
-  },
-  "steam_gun.fire": {
-    "en_us": "Press Attack to fire from the hip or through the sights. Each shot uses steam, even if it misses.",
-    "ja_jp": "左クリックで発射します。腰撃ちと照準撃ちのどちらでも、1発ごとに蒸気を使います。",
-    "zh_cn": "左击即可射击，腰射和瞄准射击都可以。每次射击都会消耗蒸汽。"
-  },
-  "steam_gun.bayonet": {
-    "en_us": "Press the Bayonet key (V by default) to thrust at close range. Change the key in Controls.",
-    "ja_jp": "近くの相手には「銃剣で突く」キー（初期設定V）で突きを出せます。キーは操作設定で変更できます。",
-    "zh_cn": "按刺刀键（默认V）近距离突刺。可在控制设置中修改按键。"
-  },
-  "steam_hammer.title": {
-    "en_us": "Charging and using the steam hammer",
-    "ja_jp": "蒸気ハンマーを充填して使う",
-    "zh_cn": "充填和使用蒸汽战锤"
-  },
-  "steam_hammer.charge": {
-    "en_us": "Sneak and use the end of a gas holder filled with steam. The item bar and tooltip show the charge.",
-    "ja_jp": "蒸気入りのガスホルダーの端面を、しゃがみながら右クリックします。残量バーと説明欄で充填量を確認できます。",
-    "zh_cn": "潜行时右击装有蒸汽的储气柜端面。物品进度条和提示会显示余量。"
-  },
-  "steam_hammer.swing": {
-    "en_us": "Press Attack with the hammer in your main hand. Steam boosts you forward as you swing the head down.",
-    "ja_jp": "メインハンドに持って左クリックします。蒸気で前へ踏み込みながら、ハンマーを振り下ろします。",
-    "zh_cn": "主手持锤时左击。挥锤下砸时，蒸汽会推动你向前。"
-  },
-  "steam_hammer.impact": {
-    "en_us": "A hit deals 45 base damage, knocks the target back and dazes it briefly. After the daze clears, Slowness V reduces movement speed to 25%.",
-    "ja_jp": "命中すると基礎ダメージ45を与え、相手はノックバックして短時間スタンします。スタンが解けた後は、移動速度低下Vで相手の移動速度が約4分の1になります。",
-    "zh_cn": "命中会造成45点基础伤害，击退目标并使其短暂眩晕。眩晕解除后，迟缓V会使目标的移动速度降至原来的约四分之一。"
-  },
-  "steam_hammer.guard": {
-    "en_us": "Hold Use to guard attacks coming from the front. Guarding uses no steam.",
-    "ja_jp": "右クリックを長押しすると正面からの攻撃をガードします。ガードは蒸気を消費しません。",
-    "zh_cn": "按住右键可以格挡正面攻击。格挡不消耗蒸汽。"
-  },
   "guide.gas_pipes.step_5": {
     "en_us": "A powered pump sends gas out through a pipe or pump face that leads into air. Attach a suitable tank to collect it.",
     "ja_jp": "ポンプを回すと、先が空気ブロックのパイプやポンプの開放端から気体が出ます。回収するなら対応するタンクをつなぎます。",
@@ -3774,31 +2654,6 @@
     "ja_jp": "BTXからベンゼンを、合成ナフサからブタジエンを分留します。JEIのRとUでスチレンと合成ゴムの工程をたどれます。",
     "zh_cn": "分馏 BTX 获得苯，分馏石脑油获得丁二烯。用 JEI 的 R 与 U 查看苯乙烯和橡胶工序。"
   },
-  "liquid_fertilizer.title": {
-    "en_us": "Applying liquid fertilizer",
-    "ja_jp": "液体肥料を散布する",
-    "zh_cn": "施用液体肥料"
-  },
-  "liquid_fertilizer.fill": {
-    "en_us": "Pipe liquid fertilizer into a Create Spout. Put an empty chemical sprayer on the depot under it.",
-    "ja_jp": "パイプでCreateのスポウトに液体肥料を送ります。真下のデポに空の薬剤散布機を置きます。",
-    "zh_cn": "用管道将液体肥料送入 Create 注液器。在下方置物台放置空的化学喷雾器。"
-  },
-  "liquid_fertilizer.refill": {
-    "en_us": "The Spout can top up a sprayer carrying the same fertilizer.",
-    "ja_jp": "同じ液体肥料が入っている散布機には、スポウトで継ぎ足せます。",
-    "zh_cn": "注液器可以补充喷雾器内已有的同种液体肥料。"
-  },
-  "liquid_fertilizer.spray": {
-    "en_us": "Aim at the crop or its farmland and use the sprayer. Each application uses 100 mB on a 3×3 plot.",
-    "ja_jp": "作物かその耕地に向けて散布機を使います。1回に100 mBを消費し、3×3へ散布します。",
-    "zh_cn": "对准作物或其耕地使用喷雾器。每次消耗 100 mB，覆盖 3×3 农田。"
-  },
-  "liquid_fertilizer.harvest": {
-    "en_us": "Harvest treated crops while the fertilizer is active to collect extra produce.",
-    "ja_jp": "肥料の効果が続いている間に成熟した作物を収穫すると、収穫物が増えます。",
-    "zh_cn": "在肥效持续期间收获成熟作物，可额外获得农产品。"
-  },
   "agricultural_sprayer_bearing.title": {
     "en_us": "Spraying with a rotating arm",
     "ja_jp": "回転アームで散布する",
@@ -3923,41 +2778,6 @@
     "en_us": "The ratings apply to gases as well as liquids. Hold Shift over the item to see its ranges and the corrosion it resists. A pipe carrying a fluid it is not rated for shows a red ⚠ warning through goggles, cracks and then bursts.",
     "ja_jp": "対応範囲は液体にも気体にも適用されます。アイテムにカーソルを合わせてShiftを押すと、範囲と耐食性が見られます。合わない流体を流すとゴーグルに赤い⚠の警告が出て、配管にひびが入り、やがて壊れます。",
     "zh_cn": "额定范围同样适用于气体。在物品上按住 Shift 可查看额定范围与耐腐蚀性。输送不符合额定的流体时，护目镜会显示红色⚠警告，管道会开裂并最终破裂。"
-  },
-  "reaction_tower_trays.title": {
-    "en_us": "Solid feed on the reaction tower's trays",
-    "ja_jp": "反応塔の棚段で固体を反応させる",
-    "zh_cn": "在反应塔塔板上处理固体原料"
-  },
-  "reaction_tower_trays.trays": {
-    "en_us": "Fit a reaction tray in every layer and leave out the catalyst. The trays then take a solid feed.",
-    "ja_jp": "各段に反応棚段を入れ、触媒は入れません。すると棚段が固体の原料を受け取ります。",
-    "zh_cn": "每层装入反应塔板，不放催化剂。塔板即可接收固体原料。"
-  },
-  "reaction_tower_trays.feed": {
-    "en_us": "A funnel or chute on a side of the bottom layer lays the solid on the trays: sixteen on the lowest tray with room, then the next one up. You can see it through the sight glasses.",
-    "ja_jp": "最下段の側面のファンネルやシュートから入れた固体は、空きのある一番下の棚段に16個まで、その次は上の棚段にたまります。のぞき窓から見えます。",
-    "zh_cn": "从最底层侧面的漏斗或溜槽投入的固体，会堆在仍有空位的最低塔板上，每块最多16个，满后放到上一层。可透过观察窗看到。"
-  },
-  "reaction_tower_trays.gas": {
-    "en_us": "Pump the reaction gas into a side of the bottom layer and heat the tower from below, as the reaction needs.",
-    "ja_jp": "反応に使う気体を最下段の側面へ送り、反応に合わせて下から加熱します。",
-    "zh_cn": "把反应用气体送入最底层侧面，并按反应需要从下方加热。"
-  },
-  "reaction_tower_trays.react": {
-    "en_us": "Each tray holding the solid runs one batch at a time. Its solid products stay on the tray; gases join the product buffer.",
-    "ja_jp": "固体の載った棚段ごとに1バッチずつ反応します。固体の生成物は棚段に残り、気体は製品の側へ移ります。",
-    "zh_cn": "每块放有固体的塔板各进行1批反应。固体产物留在塔板上，气体进入产物缓冲区。"
-  },
-  "reaction_tower_trays.products": {
-    "en_us": "Pull the products out through a funnel on a side of the bottom layer, and gases through a pump there.",
-    "ja_jp": "生成物は最下段の側面のファンネルで、気体は同じ段のポンプで取り出します。",
-    "zh_cn": "用最底层侧面的漏斗取出产物，气体用同一层的泵抽出。"
-  },
-  "reaction_tower_trays.catalyst": {
-    "en_us": "A tower runs either catalysts or solids: no catalyst goes in while a tray holds solids, and no solid while a tray holds a catalyst.",
-    "ja_jp": "触媒と固体は同時に使えません。棚段に固体があるうちは触媒を入れられず、触媒があるうちは固体を入れられません。",
-    "zh_cn": "催化剂与固体不能同时使用：塔板上有固体时不能放入催化剂，有催化剂时不能投入固体。"
   },
   "guide.battery_bank.title": {
     "en_us": "Lead-acid battery banks",

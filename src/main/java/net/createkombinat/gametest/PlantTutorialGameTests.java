@@ -56,8 +56,6 @@ public final class PlantTutorialGameTests {
         helper.succeed();
     }
     /** Storyboards the addons ship; they are absent while the addon is not installed. */
-    private static final java.util.Set<String> ADDON_STORYBOARDS = java.util.Set.of(
-        "plant/facility_constructor", "plant/cubic_press", "plant/condenser_loop", "plant/natural_draft_tower", "turbine/multiblock");
     @GameTest(template = "test_petrochemical")
     public static void originalStoryboardsStillUseValidRegisteredBlockStates(GameTestHelper helper) throws Exception {
         var issues = new java.util.ArrayList<String>();
@@ -65,11 +63,8 @@ public final class PlantTutorialGameTests {
             "chemistry/ammonia_separator",
             "chemistry/centrifugal_compressor",
             "chemistry/centrifugal_expansion",
-            "plant/facility_constructor",
             "plant/reaction_tower",
-                        "plant/large_absorption_tower",
-            "plant/cubic_press",
-            "plant/condenser_loop",
+            "plant/large_absorption_tower",
             "plant/electrolysis_cell",
             "plant/ore_recovery",
             "plant/electrowinning",
@@ -81,15 +76,12 @@ public final class PlantTutorialGameTests {
             "plant/horizontal_tank",
             "plant/stirred_tank_vessel",
             "plant/stirred_tank_vessel_2x2",
-            "plant/natural_draft_tower",
             "plant/vessel_basin",
             "plant/vessel_internals",
             "plant/vessel_maintenance",
-            "plant/world_liquids",
-            "turbine/multiblock")) {
+            "plant/world_liquids")) {
             try (var stream = net.createkombinat.ResourceStack.open(PlantTutorialCatalog.class, 
                 "/assets/" + CreateKombinat.MOD_ID + "/ponder/" + path + ".nbt")) {
-                if (stream == null && ADDON_STORYBOARDS.contains(path)) continue;
                 helper.assertTrue(stream != null, "Missing original storyboard " + path);
                 issues.addAll(structureIssues(NbtIo.readCompressed(stream, NbtAccounter.unlimitedHeap()), path));
             }

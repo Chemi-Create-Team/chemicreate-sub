@@ -1,5 +1,6 @@
 package net.createkombinat.client;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.ArrayList;
 import java.util.List;
 import com.simibubi.create.AllBlocks;
@@ -13,7 +14,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.ChestMenu;
@@ -113,16 +113,12 @@ public final class MaterialPumpClientCheck {
                 if (!(storage.visualAtPos(pos.asLong()) instanceof com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual<?>))
                     throw new IllegalStateException("Missing pump cog visual at " + pos);
         }
-        org.slf4j.LoggerFactory.getLogger(MaterialPumpClientCheck.class).info("MATERIAL PUMP VISUAL CHECK PASSED: backend={}, 10 materials, 6 facings, native reference", active);
+        org.slf4j.LoggerFactory.getLogger(MaterialPumpClientCheck.class).info("MATERIAL PUMP VISUAL CHECK PASSED: backend={}, 6 facings, native reference", active);
     }
 
     private static void showIcons(Minecraft mc) {
         List<Item> items = new ArrayList<>();
         CETransport.MATERIAL_PUMPS.forEach(pump -> items.add(pump.asItem()));
-        for (String id : List.of("pulse_extraction_column", "extraction_column_shell", "extraction_pulse_plate", "extraction_column_outlet",
-            "vitrification_melter", "vitrification_refractory_shell", "vitrification_electrode", "empty_waste_canister",
-            "vitrified_waste_canister"))
-            items.add(BuiltInRegistries.ITEM.get(CreateKombinat.location(id)));
         var inventory = new SimpleContainer(54);
         for (int i = 0; i < items.size(); i++) {
             var stack = items.get(i).getDefaultInstance();

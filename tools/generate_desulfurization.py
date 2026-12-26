@@ -6,7 +6,7 @@ from PIL import Image
 sys.path.insert(0, 'tools')
 from generate_reactor_assets import A, NS, write
 from generate_petrochemical_ponder import Structure, OUT
-from generate_uranium_assets import plant, receiver, fluid, fluid_out, item
+from material_helpers import plant, receiver, fluid, fluid_out, item
 
 D = A.parent.parent / 'data'
 

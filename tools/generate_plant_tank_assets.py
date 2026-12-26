@@ -7,7 +7,7 @@ their RECTANGLE connected-texture sheets are drawn here.
 from pathlib import Path
 import json, math
 from PIL import Image
-from generate_uranium_assets import tag
+from material_helpers import tag
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/create_kombinat'

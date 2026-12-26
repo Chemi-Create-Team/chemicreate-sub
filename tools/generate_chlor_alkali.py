@@ -5,13 +5,12 @@ import json, sys
 sys.path.insert(0, 'tools')
 from powder_assets import write_powder_item
 from generate_reactor_assets import A, D, NS, write
-from generate_uranium_assets import REACTION_HEAT, full_cube, tag, item, fluid, fluid_out
+from material_helpers import REACTION_HEAT, full_cube, tag, item, fluid, fluid_out
 
 FLUIDS = {
     'brine': ('Brine', '塩水', '盐水'),
     'chlorine': ('Chlorine', '塩素', '氯气'),
     'caustic_soda_solution': ('Caustic Soda Solution', '苛性ソーダ液', '烧碱溶液'),
-    'sodium_aluminate_solution': ('Sodium Aluminate Solution', 'アルミン酸ナトリウム溶液', '铝酸钠溶液'),
     'hydrogen_chloride': ('Hydrogen Chloride', '塩化水素', '氯化氢'),
     'hydrochloric_acid': ('Hydrochloric Acid', '塩酸', '盐酸'),
     'ethylene_dichloride': ('Ethylene Dichloride', '二塩化エチレン', '二氯乙烷'),
@@ -80,11 +79,6 @@ def recipes():
         write(D / 'recipe/mixing' / f'copper_block_from_{stage}_copper.json', {'type': 'create:mixing', 'ingredients': [{'item': f'minecraft:{stage}_copper'}, fluid(U + 'hydrochloric_acid', acid)],
             'results': [item('minecraft:copper_block')]})
     reactions = {
-        # Bayer process: hot caustic soda dissolves the alumina of bauxite and leaves the iron as red mud; cooled and seeded, the liquor gives
-        # back its alumina and the soda.
-        'sodium_aluminate_solution': ([{'item': U + 'bauxite'}, {'item': U + 'bauxite'}, fluid(U + 'caustic_soda_solution', 1000)],
-                                      [fluid_out(U + 'sodium_aluminate_solution', 1000), item('minecraft:iron_nugget', 3)], 'heated'),
-        'alumina_from_sodium_aluminate_solution': ([fluid(U + 'sodium_aluminate_solution', 500)], [item(U + 'alumina'), fluid_out(U + 'caustic_soda_solution', 400)], 'superheated'),
         # Hydrogen burns in chlorine to hydrogen chloride, which water takes up as hydrochloric acid.
         'hydrogen_chloride': ([fluid(U + 'hydrogen_gas', 250), fluid(U + 'chlorine', 250)], [fluid_out(U + 'hydrogen_chloride', 500)], None),
         # Ethylene and chlorine add to ethylene dichloride; cracked, it gives vinyl chloride and the hydrogen chloride back; polymerised, PVC.

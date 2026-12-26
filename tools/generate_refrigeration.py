@@ -5,7 +5,7 @@ import json, sys
 sys.path.insert(0, 'tools')
 from generate_reactor_assets import A, NS, write
 from generate_petrochemical_ponder import Structure, OUT
-from generate_uranium_assets import fluid, fluid_out
+from material_helpers import fluid, fluid_out
 
 D = A.parent.parent / 'data'
 SIDES = ('east', 'west', 'north', 'south', 'up', 'down')

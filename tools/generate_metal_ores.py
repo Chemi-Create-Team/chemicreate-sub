@@ -5,7 +5,7 @@ import json, sys
 sys.path.insert(0, 'tools')
 from powder_assets import write_powder_item
 from generate_reactor_assets import A, D, NS, write
-from generate_uranium_assets import full_cube, tag, item, fluid, fluid_out, deep_layer
+from material_helpers import full_cube, tag, item, fluid, fluid_out, deep_layer
 
 # Ore: (worldgen size, count, lowest y, highest y, names en/ja/zh of ore and mineral).
 ORES = {

@@ -69,7 +69,6 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             new Kind("absorption_tower", "plant/large_absorption_tower", CEReactor.LARGE_ABSORPTION_TOWER.get(), CEReactor.LARGE_ABSORPTION_TOWER.get()),
             new Kind("entrained_gasification", "plant/entrained_gasifier", CEGasifier.GASIFIER.get(), CEGasifier.GASIFIER.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("spraying", "plant/agricultural_sprayer_gantry", CEAgriculture.SPRAYER.get(), CEAgriculture.SPRAYER.get()),
-            new Kind("fertilizer_filling", "plant/liquid_fertilizer", AllBlocks.SPOUT.get(), AllBlocks.SPOUT.get()),
             new Kind("clarifying", "plant/wet_processing", CEWetProcessing.CLARIFIER.get(), CEWetProcessing.CLARIFIER.get()),
             new Kind("ammonia_separator", "chemistry/ammonia_separator", CETransport.AMMONIA_SEPARATOR.get(), CETransport.AMMONIA_SEPARATOR.get(), CETransport.REACTION_TOWER.get()),
             new Kind("process_heating", "plant/ore_recovery", AllBlocks.BLAZE_BURNER.get(), CETransport.STIRRED_TANK.get(), AllBlocks.BASIN.get(), AllBlocks.BLAZE_BURNER.get()),
@@ -161,16 +160,6 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             registration.addRecipes(type("cell_electrolysis"), ElectrolysisProcess.all().stream().filter(recipe -> recipe.electrowinning() && CEElectrolysis.Deposit.of(recipe) != null).map(recipe -> new PlantProcess(List.of(List.of(CEElectrolysis.ELECTRODE_PLATE.toStack())), List.of(f(recipe.feed(), recipe.input())), List.of(), List.of(CEElectrolysis.Deposit.of(recipe).plate(false)), List.of(f(recipe.recovered(), recipe.recoveredAmount())), note(recipe.metalAmount() == 4 ? "electrowinning_sx" : "electrowinning", Math.round(recipe.cycleWork() / 1000)))).toList());
         }
         registration.addRecipes(type("stirred_reactor"), reactions());
-        var sprayerItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(CreateKombinat.location("chemical_sprayer"));
-        if (sprayerItem.isPresent()) {
-            var sprayer = sprayerItem.get().getDefaultInstance();
-            var filled = sprayer.copy();
-            var fertilizer = f(CEProcessFluids.LIQUID_FERTILIZER.get(), 1000);
-            new net.createkombinat.item.PortableToolFluidHandler(filled).fill(fertilizer,
-                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
-            registration.addRecipes(type("fertilizer_filling"), List.of(new PlantProcess(
-                List.of(List.of(sprayer)), List.of(fertilizer), List.of(), List.of(filled), List.of(), note("fertilizer_filling"))));
-        }
         for (var module : List.of(ProcessModule.REACTION_VESSEL, ProcessModule.FRACTION_SEPARATOR, ProcessModule.ABSORPTION_TRAYS)) {
             List<PlantProcess> list = new ArrayList<>();
             for (ProcessRecipe recipe : ProcessRecipe.all()) if (recipe.module() == module) {

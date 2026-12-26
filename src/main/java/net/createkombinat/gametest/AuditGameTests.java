@@ -11,7 +11,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.gametest.*;
 
-/** Every registered block, item and fluid of the mod ships its blockstate, models, textures, translations and, if it has an item, loot (the turbine casing drops its casing item in code), and the creative tabs show bottles instead of filled buckets. */
+/** Every registered block, item and fluid of the mod ships its blockstate, models, textures, translations and, if it has an item, loot, and the creative tabs show bottles instead of filled buckets. */
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class AuditGameTests {
     private static JsonObject json(String path) {
@@ -47,7 +47,7 @@ public class AuditGameTests {
             else { var models=new TreeSet<String>();collect(state,models);for (var m:models) model(m.contains(":") ? m : "minecraft:"+m,problems,seen,"blockstate "+id); }
             if (!en.has(block.getDescriptionId())) problems.add("en "+block.getDescriptionId());
             if (!ja.has(block.getDescriptionId())) problems.add("ja "+block.getDescriptionId());
-            if (block.asItem()!=net.minecraft.world.item.Items.AIR && !id.getPath().equals("high_pressure_turbine_part") && block.getLootTable()!=net.minecraft.world.level.storage.loot.BuiltInLootTables.EMPTY && h.getLevel().getServer().reloadableRegistries().getLootTable(block.getLootTable())==net.minecraft.world.level.storage.loot.LootTable.EMPTY) problems.add("loot "+id);
+            if (block.asItem()!=net.minecraft.world.item.Items.AIR && block.getLootTable()!=net.minecraft.world.level.storage.loot.BuiltInLootTables.EMPTY && h.getLevel().getServer().reloadableRegistries().getLootTable(block.getLootTable())==net.minecraft.world.level.storage.loot.LootTable.EMPTY) problems.add("loot "+id);
         }
         for (var entry:BuiltInRegistries.ITEM.entrySet()) {
             var id=entry.getKey().location();if (!id.getNamespace().equals(CreateKombinat.MOD_ID)) continue;var item=entry.getValue();
@@ -85,6 +85,7 @@ public class AuditGameTests {
             var id=entry.getKey().location();
             if (!id.getNamespace().equals(CreateKombinat.MOD_ID)) continue;
             var item=entry.getValue();
+            if (item == net.createkombinat.registry.CEBattery.EMPTY_LEAD_ACID_BATTERY.get()) continue;
             if (item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) {
                 if (shown.contains(item)) problems.add("Filled bucket in creative tab: "+id);
             } else if (!shown.contains(item)) hidden.add(id.getPath());

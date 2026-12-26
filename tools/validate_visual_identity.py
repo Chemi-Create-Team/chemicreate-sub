@@ -90,18 +90,18 @@ shared_parts=[{'condenser_cooling_inlet','condenser_cooling_outlet'},
  {'cooling_tower_basin','cooling_tower_shell'},
  {'cooling_tower_cold_outlet','cooling_tower_hot_inlet','cooling_tower_makeup_inlet'},
  {'empty_waste_canister','vitrified_waste_canister'},
- {'stirred_tank','covered_stirred_tank'},{'stainless_steel_pipe','stainless_steel_straight_pipe'}]
+ {'stirred_tank','covered_stirred_tank'},{'corrosion_resistant_pipe','corrosion_resistant_straight_pipe'}]
 shared_groups=[g for g in signatures.values() if len(g)>1 and set(g) in shared_parts]
 duplicates=[g for g in signatures.values() if len(g)>1 and set(g) not in shared_parts]
 assert not duplicates,duplicates
 for name in ('iron_catalyst','ammonium_nitrate','sulfur_dust'):
  m=resolve(find('models/item/'+name+'.json'));assert m['textures']['layer0']==NS+'item/'+name
-for name in ('stainless','cast_iron','brass','copper'):
- px=rgba(find('textures/block/'+('gas_compressor' if name=='brass' else 'chemical')+'/'+name+'.png'))  # chemical/brass.png was removed with the nuclear content
+for name in ('stainless','cast_iron','brass'):
+ px=rgba(find('textures/block/'+('gas_compressor' if name=='brass' else 'chemical')+'/'+name+'.png'))
  assert len(set(px[y*16+x] for y in range(5,10) for x in range(4,12)))>=8,'Flat metal surface: '+name
 report={'finished_items':sum(map(len,signatures.values())),'identical_finished_item_groups':duplicates,
  'powder_items':powders,
  'intentional_shared_item_groups':shared_groups,'unfinished_assembly_items':sorted(unfinished_items),
- 'vanilla_body_buckets':len(liquid_buckets-alloy_buckets),'alloy_body_buckets':len(alloy_buckets),'gas_containers':len(buckets)-len(liquid_buckets),'grain_materials':['stainless','cast_iron','brass','copper'],
- 'intentional_shared_materials':'Base alloys, turbine submesh surfaces, glass, standardized bucket bodies and Create shafts.'}
+ 'vanilla_body_buckets':len(liquid_buckets-alloy_buckets),'alloy_body_buckets':len(alloy_buckets),'gas_containers':len(buckets)-len(liquid_buckets),'grain_materials':['stainless','cast_iron','brass'],
+ 'intentional_shared_materials':'Base alloys, glass, standardized bucket bodies and Create shafts.'}
 print(json.dumps(report,ensure_ascii=False))

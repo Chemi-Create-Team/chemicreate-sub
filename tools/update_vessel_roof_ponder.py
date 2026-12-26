@@ -48,15 +48,6 @@ def move_drives(path):
         if path.stem == 'vessel_maintenance':
             for position in ((x, top, z), (x, top + 1, z)):
                 del blocks[position]
-        if path.stem == 'helium_recovery':
-            pipe = String(NS + 'stainless_steel_pipe')
-            properties = {direction: String('false') for direction in ('east', 'west', 'north', 'south', 'up', 'down', 'waterlogged')}
-            def elbow(*sides):
-                return Compound({'Name': pipe, 'Properties': Compound(properties | {side: String('true') for side in sides})})
-            move((x + 1, top, z), (x + 2, top, z), elbow('west', 'down'))
-            move((x, top, z), (x + 1, top, z), elbow('down', 'east'))
-            turn = (x + 2, top - 1, z)
-            move(turn, turn, elbow('up', 'east'))
 
         for position, expected in (((x, y, z - 1), 'create:cogwheel'), ((x, y - 1, z - 1), 'create:creative_motor')):
             if state(position).get('Name') != expected:
