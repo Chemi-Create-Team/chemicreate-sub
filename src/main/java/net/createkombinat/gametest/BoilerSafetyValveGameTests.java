@@ -105,6 +105,7 @@ public final class BoilerSafetyValveGameTests {
                 h.assertTrue(root.boilerReading().steamAmount() == full, "Reserve retained");
                 safety.setTargetPascal(1e6);
                 h.runAfterDelay(5, () -> {
+                    h.assertTrue(safety.lift(.5f) == 1, "Renewed discharge keeps the valve fully raised");
                     int held = root.boilerReading().steamAmount();
                     h.assertTrue(held > 0 && held < full / 2, "Lower set point releases excess steam");
                     port(h, base, Direction.WEST).drain(Integer.MAX_VALUE, EXECUTE);

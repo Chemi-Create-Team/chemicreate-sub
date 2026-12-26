@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-/** Repeated transfers through an outlet share a short hiss. Only committed releases call this. */
+/** Refresh a single client loop per outlet while material is escaping. */
 public final class PlantWarnings {
     private static final Map<ServerLevel, LinkedHashMap<BlockPos, Long>> OUTLETS = new WeakHashMap<>();
 
@@ -19,23 +19,23 @@ public final class PlantWarnings {
     public static void vent(ServerLevel level, BlockPos pos, FluidStack gas) {
         if (gas.isEmpty()) return;
         if (Steam.is(gas)) steam(level, pos, .58f);
-        else discharge(level, pos, CEMachineSounds.VENT.get(), .55f, 16);
+        else discharge(level, pos, CEMachineSounds.VENT.get(), .55f);
     }
 
     public static void steam(ServerLevel level, BlockPos pos, float volume) {
-        discharge(level, pos, CEMachineSounds.STEAM_VENT.get(), volume, 16);
+        discharge(level, pos, CEMachineSounds.STEAM_VENT.get(), volume);
     }
 
     public static void relief(ServerLevel level, BlockPos pos) {
-        discharge(level, pos, CEMachineSounds.RELIEF.get(), .9f, 24);
+        discharge(level, pos, CEMachineSounds.RELIEF.get(), .9f);
     }
 
-    private static void discharge(ServerLevel level, BlockPos pos, SoundEvent sound, float volume, int interval) {
+    private static void discharge(ServerLevel level, BlockPos pos, SoundEvent sound, float volume) {
         var outlets = OUTLETS.computeIfAbsent(level, ignored -> new LinkedHashMap<>());
         long now = level.getGameTime();
         if (now < outlets.getOrDefault(pos, Long.MIN_VALUE)) return;
         if (outlets.size() >= 1024) outlets.pollFirstEntry();
-        outlets.put(pos.immutable(), now + interval);
+        outlets.put(pos.immutable(), now + 6);
         level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, .97f + level.random.nextFloat() * .06f);
     }
 

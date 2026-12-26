@@ -54,7 +54,7 @@ class Info(ctypes.Structure):
 
 
 def pressure_jet(name):
-    """Band-limited turbulent jet with a decaying nozzle resonance and a spring pop on relief."""
+    """Steady turbulent jet. The client controls attack and release."""
     rng = random.Random(name)
     kind = name[:-2]
     duration = JET_SECONDS[name]
@@ -68,23 +68,22 @@ def pressure_jet(name):
     a, b, c = (1 - math.exp(-math.tau * f / RATE) for f in (low, high, 340))
     bass = mid = air = flutter = phase = 0.
     data = []
-    for i in range(round(RATE * duration)):
-        t = i / RATE
+    count = round(RATE * duration)
+    overlap = round(RATE * .18)
+    for _ in range(count + overlap):
         noise = rng.uniform(-1, 1)
         air += b * (noise - air)
         mid += a * (air - mid)
         bass += c * (mid - bass)
         flutter += .005 * (rng.uniform(-1, 1) - flutter)
-        phase += math.tau * nozzle * (1.06 - .16 * t / duration + .16 * flutter) / RATE
+        phase += math.tau * nozzle * (1 + .25 * flutter) / RATE
         jet = (air - mid + body * bass) * (1 + 1.8 * flutter)
-        jet += .022 * math.sin(phase) * math.exp(-3 * t)
-        # Equal-power shoulders for successive releases at 16 or 24 ticks.
-        fade = math.sin(math.pi / 2 * min(1, t / .09, (duration - t) / .22))
-        sample = jet * fade * (1.11 - .28 * t / duration)
-        if kind == 'relief':
-            for hz, gain in ((124, 1.5), (396, .65), (1115, .28)):
-                sample += gain * math.sin(math.tau * hz * t) * min(1, t / .004) * math.exp(-38 * t)
-        data.append(sample)
+        data.append(jet + .008 * math.sin(phase))
+    # Equal-power overlap keeps uncorrelated noise at a constant level across the seam.
+    for i in range(overlap):
+        angle = i / overlap * math.pi / 2
+        data[i] = data[count + i] * math.cos(angle) + data[i] * math.sin(angle)
+    del data[count:]
     scale = rms / math.sqrt(math.fsum(x*x for x in data) / len(data))
     return [x * scale for x in data]
 

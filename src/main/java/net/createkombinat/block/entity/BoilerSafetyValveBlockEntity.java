@@ -50,23 +50,27 @@ public class BoilerSafetyValveBlockEntity extends SmartBlockEntity implements IH
 
     @Override public void tick() {
         super.tick();
-        if (level == null || level.isClientSide) return;
+        if (level == null) return;
+        previousLift = lift;
+        lift = level.getGameTime() - lastBurst <= 8 ? Math.min(1, lift + .5f) : Math.max(0, lift - .5f);
+        if (level.isClientSide) return;
         var boiler = boiler();
         if (boiler != null) boiler.holdPressure(this);
     }
 
+    private float previousLift, lift;
     private long lastBurst = -100;
     public boolean vent() {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return false;
         var face = getBlockState().getValue(BoilerSafetyValveBlock.FACING);
         if (!level.isEmptyBlock(worldPosition.relative(face))) return false;
-        if (level.getGameTime() - lastBurst >= 8) {
+        if (level.getGameTime() - lastBurst >= 6) {
             lastBurst = level.getGameTime();
             server.blockEvent(worldPosition, getBlockState().getBlock(), 1, 0);
             net.createkombinat.registry.PlantWarnings.relief(server, worldPosition);
             var at = Vec3.atCenterOf(worldPosition).relative(face, .75);
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
-                at.x, at.y, at.z, 10, .08, .08, .08, .06);
+                at.x, at.y, at.z, 8, .08, .08, .08, .06);
         }
         return true;
     }
@@ -78,9 +82,7 @@ public class BoilerSafetyValveBlockEntity extends SmartBlockEntity implements IH
     }
 
     public float lift(float partial) {
-        if (level == null) return 0;
-        float age = level.getGameTime() - lastBurst + partial;
-        return age < 0 || age >= 8 ? 0 : Math.min(1, Math.min(age / 2, (8 - age) / 3));
+        return net.minecraft.util.Mth.lerp(partial, previousLift, lift);
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
