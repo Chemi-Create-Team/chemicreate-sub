@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
@@ -89,6 +90,13 @@ public final class GroundGasField {
     public static final class Section {
         final AABB bounds;
         final Map<BlockPos, Cell> cells = new HashMap<>();
+
+        private List<Cell> samples;
+
+        public List<Cell> particleSamples() {
+            if (samples == null) samples = List.copyOf(cells.values());
+            return samples;
+        }
 
         public AABB bounds() { return bounds; }
         public Collection<Cell> cells() { return cells.values(); }
@@ -233,6 +241,7 @@ public final class GroundGasField {
         long key = SectionPos.asLong(cell.pos);
         var section = sections.get(key);
         section.cells.remove(cell.pos);
+        section.samples = null;
         if (section.cells.isEmpty()) {
             sections.remove(key);
             sectionClosed.accept(key);
@@ -251,6 +260,7 @@ public final class GroundGasField {
             return new Section(pos);
         });
         section.cells.put(pos, cell);
+        section.samples = null;
         for (int i = 0; i < SIDES.length; i++) {
             var side = SIDES[i];
             var neighbor = cells.get(pos.relative(side));

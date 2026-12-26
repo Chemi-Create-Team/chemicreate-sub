@@ -1,7 +1,9 @@
 package net.createkombinat.gametest;
 
 import net.createkombinat.CreateKombinat;
+import net.createkombinat.cloud.CloudVolume;
 import net.createkombinat.cloud.GasClouds;
+import net.createkombinat.cloud.GroundGasField;
 import net.createkombinat.cloud.GroundGasAtmosphere;
 import net.createkombinat.registry.CEPetroFluids;
 import net.minecraft.core.BlockPos;
@@ -17,6 +19,21 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @ExplicitGameTest @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class GroundGasGameTests {
+    @GameTest(template = "test_platform")
+    public static void particleSamplesFollowCellOrder(GameTestHelper h) {
+        var origin = h.absolutePos(new BlockPos(5, 4, 5));
+        var field = new GroundGasField(origin, 0);
+        var volume = CloudVolume.build(h.getLevel(), origin, 1000, false);
+        field.preview(h.getLevel(), volume, origin::equals);
+        var section = field.sections().iterator().next();
+        var first = section.particleSamples();
+        h.assertTrue(first.size() == 1 && first == section.particleSamples(), "Stable sections reuse samples");
+        field.preview(h.getLevel(), volume, pos -> !pos.equals(origin));
+        var samples = section.particleSamples();
+        h.assertTrue(samples.size() > 1 && samples.equals(java.util.List.copyOf(section.cells())), "Sampling must follow cell order after growth");
+        h.succeed();
+    }
+
     @GameTest(template = "test_platform", batch = "ground_gas_tube", timeoutTicks = 180)
     public static void anOpenTubeFillsAndSpillsOverTheRim(GameTestHelper h) {
         var base = new BlockPos(5, 4, 5);

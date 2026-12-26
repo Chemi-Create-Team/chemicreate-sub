@@ -6,6 +6,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -129,10 +130,25 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
         void kombinat$start(Vec3 flow, int rise, float opacity);
     }
 
+    private static final Long2ByteOpenHashMap OCCLUSION = new Long2ByteOpenHashMap();
+
     // Stop at full opaque cells only. Windows, partial blocks and the pipe mouth stay visible.
     public static boolean visible(ClientLevel level, Vec3 point) {
         Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        return visible(level, eye, point, false);
+    }
+
+    private static boolean visible(ClientLevel level, Vec3 eye, Vec3 point, boolean batch) {
         return net.minecraft.world.level.BlockGetter.traverseBlocks(eye, point, level, (world, pos) -> {
+            if (batch) {
+                long key = pos.asLong();
+                byte solid = OCCLUSION.get(key);
+                if (solid == 0) {
+                    solid = (byte) (world.getBlockState(pos).isSolidRender(world, pos) ? 1 : -1);
+                    OCCLUSION.put(key, solid);
+                }
+                return solid > 0 ? Boolean.FALSE : null;
+            }
             var state = world.getBlockState(pos);
             return state.isSolidRender(world, pos) ? Boolean.FALSE : null;
         }, world -> Boolean.TRUE);
@@ -144,7 +160,9 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
         var mc = Minecraft.getInstance();
         if (mc.level == null || jetBudget == 0) return;
         double distance = mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(jet.mouth());
-        if (distance > 32 * 32 || !visible(mc.level, jet.mouth().relative(jet.face(), .03))) return;
+        if (distance > 32 * 32) return;
+        var outlet = jet.mouth().relative(jet.face(), .03);
+        if (!visible(mc.level, outlet)) return;
         var random = mc.level.random;
         var axis = Vec3.atLowerCornerOf(jet.face().getNormal());
         int count = Math.min(jetBudget, distance > 16 * 16 ? 1 : jet.narrow() ? 3 : 5);
@@ -152,7 +170,7 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
         var option = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, jet.color());
         for (int i = 0; i < count; i++) {
             var spread = axis.cross(new Vec3(random.nextDouble() - .5, random.nextDouble() - .5, random.nextDouble() - .5));
-            var start = jet.mouth().relative(jet.face(), .03).add(spread.scale(jet.narrow() ? .23 : .4));
+            var start = outlet.add(spread.scale(jet.narrow() ? .23 : .4));
             var flow = axis.scale(jet.speed() * (.85 + random.nextDouble() * .3)).add(spread.scale(jet.narrow() ? .035 : .08));
             var particle = mc.particleEngine.createParticle(option, start.x, start.y, start.z, flow.x, flow.y, flow.z);
             if (particle instanceof Motion motion) motion.kombinat$start(flow, jet.buoyancy(), (jet.color() >>> 24) / 255f);
@@ -187,6 +205,7 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
         long time = level.getGameTime();
         jetBudget = MAX_PARTICLES;
         visibilityBudget = 32;
+        OCCLUSION.clear();
         int budget = MAX_PARTICLES;
         var rising = new ArrayList<GasCloud>();
         for (var entity : level.entitiesForRendering()) {
@@ -212,6 +231,8 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
             }
         }
         var pooled = new ArrayList<GroundDraw>();
+        boolean mixed = false;
+        int firstColor = -1;
         var iterator = ground.values().iterator();
         while (iterator.hasNext()) {
             var draw = iterator.next();
@@ -221,6 +242,11 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
                 iterator.remove();
                 continue;
             }
+            if (draw.tinted) {
+                int rgb = draw.color & 0xffffff;
+                if (firstColor == -1) firstColor = rgb;
+                else if (rgb != firstColor) mixed = true;
+            }
             pooled.add(draw);
         }
         for (int i = 0; i < pooled.size() && budget > 0; i++) {
@@ -229,15 +255,14 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
             int remaining = Math.min(3, budget);
             for (var section : draw.field.sections()) {
                 if (section.bounds().distanceToSqr(camera) > 32 * 32) continue;
-                int stride = Math.max(1, section.cells().size() / remaining);
-                int skip = level.random.nextInt(stride);
-                for (var cell : section.cells()) {
-                    if (skip-- > 0) continue;
-                    skip = stride - 1;
+                var cells = section.particleSamples();
+                int stride = Math.max(1, cells.size() / remaining);
+                for (int index = level.random.nextInt(stride); index < cells.size(); index += stride) {
+                    var cell = cells.get(index);
                     float opacity = cell.opacity(tick);
                     if (opacity <= 0) continue;
                     double height = (cell.floor() + cell.ceiling(opacity)) / 32d;
-                    if (emit(level, camera, cell.pos(), height, cell.inFreeFall() ? -.08 : -.01, draw.color, opacity, pooled, draw)) {
+                    if (emit(level, camera, cell.pos(), height, cell.inFreeFall() ? -.08 : -.01, draw.color, opacity, pooled, mixed ? draw : null)) {
                         budget--;
                         if (--remaining == 0) break;
                     }
@@ -254,7 +279,7 @@ public final class GasCloudRenderer extends EntityRenderer<GasCloud> {
         var point = new Vec3(pos.getX() + level.random.nextDouble(), pos.getY() + height, pos.getZ() + level.random.nextDouble());
         if (visibilityBudget == 0) return false;
         visibilityBudget--;
-        if (!visible(level, point)) return false;
+        if (!visible(level, camera, point, true)) return false;
         if (draw != null) color = mixedColor(pooled, draw, pos, height, level.getGameTime());
         var option = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, color);
         var particle = Minecraft.getInstance().particleEngine.createParticle(option,
