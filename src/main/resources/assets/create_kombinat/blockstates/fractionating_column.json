@@ -556,16 +556,16 @@
       },
       "apply": [
         {
-          "model": "create_kombinat:block/fractionating_column/1_0_body"
+          "model": "create_kombinat:block/fractionating_column/1_0_band"
         },
         {
-          "model": "create_kombinat:block/fractionating_column/1_0_body_b"
+          "model": "create_kombinat:block/fractionating_column/1_0_band_b"
         },
         {
-          "model": "create_kombinat:block/fractionating_column/1_0_body_c"
+          "model": "create_kombinat:block/fractionating_column/1_0_band_c"
         },
         {
-          "model": "create_kombinat:block/fractionating_column/1_0_body_d"
+          "model": "create_kombinat:block/fractionating_column/1_0_band_d"
         }
       ]
     },

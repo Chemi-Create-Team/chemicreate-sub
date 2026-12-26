@@ -4,10 +4,10 @@
   "textures": {
     "edge": "create_kombinat:block/fractionating_column/edge",
     "frame": "create_kombinat:block/fractionating_column/frame",
-    "plate": "create_kombinat:block/fractionating_column/plate",
-    "plate_b": "create_kombinat:block/fractionating_column/plate_b",
-    "plate_c": "create_kombinat:block/fractionating_column/plate_c",
-    "plate_d": "create_kombinat:block/fractionating_column/plate_d",
+    "plate": "create_kombinat:block/fractionating_column/plate_upper",
+    "plate_b": "create_kombinat:block/fractionating_column/plate_b_upper",
+    "plate_c": "create_kombinat:block/fractionating_column/plate_c_upper",
+    "plate_d": "create_kombinat:block/fractionating_column/plate_d_upper",
     "steel": "create_kombinat:block/fractionating_column/steel",
     "ladder": "create:block/ladder_brass",
     "particle": "create_kombinat:block/fractionating_column/steel"

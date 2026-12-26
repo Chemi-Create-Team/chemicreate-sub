@@ -127,6 +127,9 @@ def column_model(section):
     elements,tex=octagon_model(section)
     path=A/'models/block/fractionating_column'/f'1_0_{section}.json'
     textures={t:NS+'block/fractionating_column/'+t for t in sorted(tex)}
+    if section == 'service':
+        for key in PLATES:
+            textures[key] += '_upper'
     textures['ladder']='create:block/ladder_brass'
     textures['particle']=NS+'block/fractionating_column/steel'
     write(path,composite(path,{'parent':'minecraft:block/block','render_type':'minecraft:cutout_mipped','textures':textures,'elements':elements}))
@@ -135,7 +138,7 @@ def column_model(section):
 def column_apply(section):
     key='1_0_'+section
     model=NS+'block/fractionating_column/'+key
-    if section!='body':
+    if section not in ('body','band'):
         return {'model':model}
     return [{'model':model+plate.removeprefix('plate')} for plate in PLATES]
 
@@ -143,11 +146,15 @@ def column_apply(section):
 def column_walls():
     for section in SECTIONS:
         column_model(section)
-    for shift,plate in enumerate(PLATES[1:],1):
-        path=A/'models/block/fractionating_column'/('1_0_body'+plate.removeprefix('plate')+'.json')
-        write(path,{'parent':NS+'block/fractionating_column/1_0_body',
-                    'textures':{key:NS+'block/fractionating_column/'+value
-                                for key,value in zip(PLATES,PLATES[shift:]+PLATES[:shift])}})
+    for section, suffix in [('body', ''), ('band', '_upper')]:
+        for shift, plate in enumerate(PLATES):
+            if section == 'body' and shift == 0:
+                continue
+            stem = '1_0_' + section + plate.removeprefix('plate')
+            path = A/'models/block/fractionating_column'/(stem+'.json')
+            write(path, {'parent': NS+'block/fractionating_column/1_0_body',
+                         'textures': {key: NS+'block/fractionating_column/'+value+suffix
+                                      for key,value in zip(PLATES,PLATES[shift:]+PLATES[:shift])}})
 
 
 def column_rims(multipart):
@@ -208,7 +215,7 @@ def column_assets():
                 SHAPES[key]=octagon_shape(section)
             multipart.append({'when':{'width':1,'cell':c,'section':section},'apply':column_apply(section)})
     SHAPES['1_0_band']=octagon_shape('band')
-    multipart.append({'when':{'width':1,'section':'band'},'apply':column_apply('body')})
+    multipart.append({'when':{'width':1,'section':'band'},'apply':column_apply('band')})
     column_rims(multipart)
     column_corners(multipart)
     return multipart

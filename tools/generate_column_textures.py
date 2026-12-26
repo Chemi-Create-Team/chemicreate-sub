@@ -9,12 +9,15 @@ SILVER = [(65,73,83), (87,97,108), (103,114,126), (113,124,136),
           (123,134,146), (134,145,157), (144,155,166), (156,166,176),
           (177,186,195), (196,204,212), (214,221,227), (231,236,240)]
 
-# Short runs in rolled sheet. Adjacent rows share broad highlights, not a repeating stripe.
-GLINTS = (
-    ((4,2,3), (4,3,5), (6,4,2), (9,7,3), (8,8,3), (5,11,4), (6,12,2)),
-    ((8,2,3), (7,3,4), (4,6,2), (4,7,4), (6,8,3), (9,12,3), (8,13,3)),
-    ((5,3,4), (6,4,4), (7,5,2), (9,9,3), (7,10,4), (4,12,3), (4,13,2)),
-    ((4,1,2), (4,2,3), (8,5,4), (7,6,4), (5,7,3), (6,11,5), (8,12,2)),
+# Two tiers per sheet. The same cross-section at every boundary allows
+# independently chosen neighbour variants and either parity at the lid.
+PROFILE = [4, 5, 6, 6, 7, 8, 7, 9, 8, 7, 8, 7, 6, 6, 5, 4]
+# (column, start, length, tone) for interrupted vertical reflections.
+STREAKS = (
+    ((4,3,7,8), (5,12,6,7), (7,7,4,8), (8,12,10,9), (10,19,6,7), (11,22,5,8)),
+    ((3,8,6,5), (5,4,7,9), (6,11,9,8), (7,21,4,8), (9,3,9,8), (10,14,5,9)),
+    ((4,14,9,8), (5,5,4,7), (6,8,5,8), (7,15,7,8), (8,4,6,9), (9,19,8,8)),
+    ((4,6,5,6), (5,17,9,9), (6,13,6,8), (7,4,5,8), (9,10,10,8), (10,22,5,7)),
 )
 
 
@@ -26,22 +29,18 @@ def sheet(name, rows):
 
 def plates():
     for index, name in enumerate(PLATES):
-        rows = [[4,5] + [6]*12 + [5,4] for _ in range(16)]
-        for y in range(1,15):
-            # Irregular shoulders on the reflection, with a quiet centre.
-            left = 3 + (1,2,2,1,1,0,0,0,1,1,1,2,2,1)[(y+index*3)%14]
-            right = 11 + (0,0,1,1,1,0,-1,-1,0,0,1,0,0,0)[(y+index*5)%14]
-            rows[y][left:right] = [7]*(right-left)
-        for x,y,n in GLINTS[index]:
-            rows[y][x:x+n] = [8]*n
-            if n >= 4:
-                rows[y][x+1:x+3] = [9,9]
-        for x in (2,13):
-            for y in (2,5,8,11):
-                rows[y][x], rows[y+1][x] = 3, 9
-        rows[0] = [5,6,7,8,8,8,9,9,8,8,8,8,7,7,6,5]
-        rows[15] = [3]+[4]*14+[3]
-        sheet(name, rows)
+        rows = [PROFILE.copy() for _ in range(32)]
+        for x, start, length, tone in STREAKS[index]:
+            for y in range(start, start + length):
+                rows[y][x] = tone
+        for y in (15, 16):
+            rows[y] = PROFILE.copy()
+        # Rivets follow the edges of the full panel, not the internal block seam.
+        for x in (2, 13):
+            for y in (2, 8, 13, 18, 23, 28):
+                rows[y][x], rows[y+1][x] = 3, 8
+        sheet(name + '_upper', rows[:16])
+        sheet(name, rows[16:])
 
     # The horizontal rings sample row 4. Corner folds sample columns 1,5,8,7.
     edges = [[3,4,6,7,8,7,6,4,5,6,7,7,7,6,5,3] for _ in range(16)]
