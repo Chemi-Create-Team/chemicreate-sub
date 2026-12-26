@@ -26,7 +26,11 @@ public class ElectrolysisCellDevice extends SimpleElectricalDevice {
     @Override public void postTick(SimulationResults results) {
         var owner = owner();
         if (owner == null) return;
-        if (resistance > 0) owner.polarity(results.getVoltageAt(new InWorldNode(0, pos), new InWorldNode(1, pos)));
-        owner.supply(level.getGameTime(), resistance, resistance > 0 ? results.getVoltageAtSqr(pos, 0, 1) : 0);
+        // Read open-circuit voltage before lowering, without drawing process current.
+        var a = new InWorldNode(0, pos);
+        var b = new InWorldNode(1, pos);
+        double voltage = results.getNodeID(a, -1) >= 0 && results.getNodeID(b, -1) >= 0 ? results.getVoltageAt(a, b) : 0;
+        owner.polarity(voltage);
+        owner.supply(level.getGameTime(), resistance, resistance > 0 ? results.getVoltageAtSqr(pos, 0, 1) : voltage * voltage);
     }
 }

@@ -321,7 +321,7 @@ for name, (en, ja, base) in MATERIALS.items():
         write(A / 'models/item' / (name + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS+'item/'+name}})
     EN['item.create_kombinat.'+name], JA['item.create_kombinat.'+name] = en, ja
 
-# Service loads have physical, metre-scale crane models, rather than an enlarged item sprite.
+# Service loads have physical, metre-scale models, rather than an enlarged item sprite.
 model('blanket_load', [box([0, 0, 0], [16, 22, 8]), box([1, 1, -.3], [15, 21, 0], 'tungsten'), box([4, 22, 2], [12, 25, 6], 'brass')])
 model('divertor_load', [box([0, 0, 1], [16, 4, 14], 'tungsten')])
 model('divertor_load_half', [box([0, 0, 1], [8, 4, 14], 'tungsten')])
@@ -431,9 +431,6 @@ STATUSES = {
     'coolant_warm': ('Cooling water must be below 28 °C', '循環水を28 ℃未満に冷却してください'), 'turbine': ('Connect the waterbox to an LP turbine casing', '水箱を低圧タービン外殻へ隣接させてください'),
 }
 for key, (en, ja) in STATUSES.items(): EN['plant_systems.status.'+key], JA['plant_systems.status.'+key] = en, ja
-EN['create_kombinat.crane.mode.fusion'], JA['create_kombinat.crane.mode.fusion'] = 'Fusion Remote Maintenance', '核融合炉遠隔保守'
-for key, en, ja in [('fusion_service', 'Exchanging a fusion component', '核融合炉部品を交換中'), ('fusion_unsafe', 'Stop plasma, discharge magnets and cool the blanket', 'プラズマ停止・磁場放電・ブランケットの冷却が必要')]:
-    EN['crane.create_kombinat.status.'+key], JA['crane.create_kombinat.status.'+key] = en, ja
 EN['fusion_reactor.create_kombinat.status.divertor'], JA['fusion_reactor.create_kombinat.status.divertor'] = 'Replace the divertor cassette', 'ダイバータカセットを交換してください'
 EN['turbine.create_kombinat.condenser'], JA['turbine.create_kombinat.condenser'] = 'Condenser heat buffer full; circulate cooling water', '復水器蓄熱上限・冷却水を循環させてください'
 METRICS = {
@@ -470,14 +467,6 @@ CAPTIONS = {
         'melter': ('Build the 7 × 4 × 4 m steel frame and refractory melter. Wire its two terminals to Electro Energetics and heat to 1,150 °C.', '7×4×4 mの鋼製フレームと耐火炉を組み、2端子にElectro Energeticsを接続。1,150 ℃まで昇温します。'),
         'glass': ('Feed waste liquid from above, frit and empty canisters through funnels, and extract sealed canisters below. Each placed canister stands 3 m tall.', '上から廃液、ファンネルからフリットと空容器を投入し、下から密封固化体を搬出。設置した容器は高さ3 mです。'),
         'stop': ('Blocked outlets stop the batch without consuming feed. Goggles show state; Display Links expose all six fluid inventories, items, heat and progress.', '出口閉塞では原料を消費せず停止。状態はゴーグル、6流体槽・アイテム・温度・進捗はDisplay Linkで確認します。'),
-    },
-    'fusion_maintenance': {
-        'title': ('Remote blanket and divertor maintenance', 'クレーンでブランケットとダイバータを遠隔交換する'),
-        'build': ('Span the 11 m tokamak with the existing gantry crane. The top of the reactor must be within 15 m below the rails.', '既存門型クレーンで11 mのトカマクを跨ぎます。炉の上面からレールまでを15 m以内にします。'),
-        'safe': ('Switch off the plasma and magnets. Wait for the field to fall below 1% and the blanket to cool to 100 °C or below.', 'プラズマと磁石を切ります。磁場が1％未満に下がり、ブランケットが100℃以下になるまで待ちます。'),
-        'supply': ('Select Fusion Remote Maintenance with the Create wrench. Feed fresh blanket cartridges and tungsten divertor cassettes to the drive using a funnel.', 'Createレンチで核融合遠隔保守モードを選び、駆動部へファンネルで新品ブランケットとタングステンダイバータを搬入します。'),
-        'exchange': ('Apply rotation and redstone. The bridge and trolley travel to the nearest point on top of the reactor, lower the handling tool and exchange components with more than 25 percent wear.', '回転とレッドストーンを供給すると、橋桁と台車が炉の上面の最寄りの位置へ移動し、吊具を下ろして25パーセント以上損耗した部品を交換します。'),
-        'damage': ('Ordinary operation wears both parts; an unplanned plasma trip damages them further. Used components leave through the drive output funnel.', '通常運転で両部品が損耗し、プラズマ異常停止で追加損傷。使用済み部品は駆動部の搬出ファンネルから回収します。'),
     },
 }
 for scene, captions in CAPTIONS.items():
@@ -545,17 +534,6 @@ cycle.save('fuel_cycle')
 from generate_surface_condenser_ponder import generate as condenser_ponder
 condenser_ponder()
 
-# The tokamak itself is placed by the scene from FusionStructure; this stores the service crane around it.
-maintenance = ponder.Structure(17, 17)
-for x in (2, 14):
-    for z in (2, 14):
-        for y in range(1, 14): maintenance.block(x, y, z, 'create:metal_girder', axis='y', x='false', z='false', top='true', bottom='true', waterlogged='false')
-for z in (2, 14):
-    for x in range(2, 15): maintenance.block(x, 14, z, 'create:metal_girder', axis='x', x='true', z='false', top='false', bottom='true' if x in (2, 14) else 'false', waterlogged='false')
-maintenance.block(1, 14, 2, NS+'fusion_crane_drive', axis='x', facing='east')
-maintenance.block(0, 14, 2, 'create:creative_motor', facing='east')
-maintenance.block(1, 15, 2, 'minecraft:redstone_block')
-maintenance.save('fusion_maintenance')
 
 previous = {
     'step_1': ('Cool spent rods in the pool, shear them with a mechanical saw, then send the chopped fuel to this heated reaction plant.', '使用済み燃料をプールで冷却し、メカニカルソーでせん断してから、この加熱反応プラントへ送ります。'),

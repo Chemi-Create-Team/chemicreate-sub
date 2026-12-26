@@ -35,7 +35,6 @@ FACILITIES = {
     'gasifier': ('steam_gasifier', 'task', (('Rock to gas', 'Finish a steam gasifier.'), ('石から気体へ', '蒸気ガス化炉を完成させよう。'), ('石变气', '建成一座蒸汽气化炉。'))),
     'clarifier': ('clarifier_center_drive', 'task', (('Slow circles', 'Build a clarifier.'), ('ゆっくり回る', '沈殿槽を建てよう。'), ('缓缓转圈', '建成一座澄清池。'))),
     'flare': ('flare_tip', 'task', (('Last line of defence', 'Raise a flare stack.'), ('最後の砦', 'フレアスタックを建てよう。'), ('最后防线', '建起一座火炬塔。'))),
-    'crane': ('crane_drive', 'task', (('Heavy lifting', 'Frame a gantry crane.'), ('重い物は任せろ', '門型クレーンを組もう。'), ('重活交给我', '搭起一台龙门吊。'))),
     'reactor_control_room': ('reactor_control_console', 'goal', (('Eyes on every dial', 'Fit out a reactor control room.'), ('すべての計器に目を', '原子炉制御室を整えよう。'), ('盯紧每个仪表', '建成反应堆控制室。'))),
 }
 

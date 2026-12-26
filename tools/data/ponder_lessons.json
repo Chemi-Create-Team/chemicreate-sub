@@ -879,31 +879,6 @@
     "ja_jp": "流体はパイプ、固体はファンネルで出し入れします。レシピはJEIで確認できます。",
     "zh_cn": "流体用管道、物品用漏斗进出，配方查看JEI。"
   },
-  "gantry_crane.title": {
-    "en_us": "RBMK fuel crane",
-    "ja_jp": "RBMK燃料交換クレーン",
-    "zh_cn": "RBMK燃料换料起重机"
-  },
-  "gantry_crane.legs": {
-    "en_us": "Feed metal girders into the drive and give it rotation and a redstone signal. It stands a leg reaching the ground at each corner.",
-    "ja_jp": "駆動部へメタルガーダーを入れ、回転とレッドストーン信号を入れます。四隅に、地面まで届く脚を立てます。",
-    "zh_cn": "向驱动器放入金属梁，并输入旋转动力和红石信号。它会在四角立起直达地面的支腿。"
-  },
-  "gantry_crane.rails": {
-    "en_us": "Then it lays two rails of horizontal girders: length 5–64, spacing 4–65 blocks. Reactor caps and pool water go 15 blocks below.",
-    "ja_jp": "続けて横向きのガーダーでレール2本を敷きます。長さ5～64、間隔4～65マス。炉のキャップと池面は15マス下です。",
-    "zh_cn": "随后用水平金属梁铺设两条轨道：长5～64格、间隔4～65格。顶盖及池面位于轨道下15格。"
-  },
-  "gantry_crane.drive": {
-    "en_us": "Place the drive facing along the rails. With a wrench, set the rail length on its left face and the span on its right face; the far rail is built to the right.",
-    "ja_jp": "駆動部をレールの向きに置きます。レンチで左側の面にレールの長さ、右側の面にスパンを設定します。もう1本のレールは右側に建ちます。",
-    "zh_cn": "将驱动器朝轨道方向放置。用扳手在左侧面设定轨道长度，在右侧面设定跨度；另一条轨道建在右侧。"
-  },
-  "gantry_crane.service": {
-    "en_us": "The crane moves between the reactor and pool to exchange fuel rods.",
-    "ja_jp": "クレーンが炉とプールを移動し、燃料棒を交換します。",
-    "zh_cn": "起重机在反应堆和燃料池之间移动并更换燃料棒。"
-  },
   "fuel_pool.title": {
     "en_us": "An open spent fuel pool",
     "ja_jp": "開放型の使用済み燃料プール",
@@ -920,9 +895,9 @@
     "zh_cn": "从格架底部供水，每个格架至少22,000 mB。"
   },
   "fuel_pool.rods": {
-    "en_us": "Use the crane or funnels to keep spent fuel under water; never carry an unshielded assembly by hand.",
-    "ja_jp": "使用済み燃料はクレーンかファンネルで水中搬送します。遮蔽せず手で持ち運ばないでください。",
-    "zh_cn": "用起重机或漏斗在水下转运乏燃料，勿徒手搬运未屏蔽组件。"
+    "en_us": "Use funnels to keep spent fuel under water; never carry an unshielded assembly by hand.",
+    "ja_jp": "使用済み燃料はファンネルで水中搬送します。遮蔽せず手で持ち運ばないでください。",
+    "zh_cn": "用漏斗在水下转运乏燃料，勿徒手搬运未屏蔽组件。"
   },
   "fuel_pool.cooling": {
     "en_us": "Keep the pool covered with water and circulate replacement water as decay heat consumes it.",
@@ -933,36 +908,6 @@
     "en_us": "Check rods and water with goggles. Send detailed readings through Display Links.",
     "ja_jp": "燃料棒と水の状態はゴーグルで確認します。詳しい値はディスプレイリンクへ送れます。",
     "zh_cn": "用护目镜检查燃料棒与水，详细数值可通过显示链接读取。"
-  },
-  "crane_refuelling.title": {
-    "en_us": "Fuel transfer over a reactor and pool",
-    "ja_jp": "炉とプールを結ぶ燃料交換",
-    "zh_cn": "反应堆与燃料池间的燃料转运"
-  },
-  "crane_refuelling.layout": {
-    "en_us": "Place the reactor and open pool under the same rails. Set the rails exactly 15 blocks above both the reactor caps and the top of the pool walls.",
-    "ja_jp": "炉と開放型プールを共通レールの下に置きます。レールは炉のキャップとプール壁上端の両方から15マス上です。",
-    "zh_cn": "将反应堆和敞口燃料池建在同一对轨道下。轨道应高于炉顶盖和池壁顶部各15格。"
-  },
-  "crane_refuelling.prepare": {
-    "en_us": "Supply at least 22,000 mB of water per rack and keep it below 90 °C. Insert compatible fresh rods through the bottom and leave an empty rack slot for spent fuel.",
-    "ja_jp": "ラック1枚につき水22,000 mB以上、水温90 ℃未満にします。下面から炉に合った新燃料棒を入れ、使用済み燃料の空き枠を残します。",
-    "zh_cn": "每个格架至少供水22,000 mB，水温低于90 ℃。从底部送入匹配的新燃料棒，并给乏燃料留一个空位。"
-  },
-  "crane_refuelling.take": {
-    "en_us": "Power the drive and turn on its redstone signal. With a linked console, set the crane button to AUTO. It finds and lifts a spent rod, then puts it in an empty rack slot.",
-    "ja_jp": "駆動部に回転とレッドストーンを入れます。制御盤と接続中はクレーンを「自動」にします。使用済み燃料棒を探し、プールの空き枠へ運びます。",
-    "zh_cn": "为驱动器提供旋转动力并接通红石。连接控制台时，将起重机切换到自动。它会取出乏燃料棒并放进池内空位。"
-  },
-  "crane_refuelling.load": {
-    "en_us": "The crane picks up a compatible fresh rod and loads an empty fuel position. Check the operation and grapple contents with goggles at the drive.",
-    "ja_jp": "クレーンが対応する新燃料棒を取り出し、炉の空き区画へ装荷します。作業と吊り具の中身は駆動部のゴーグル表示で確認できます。",
-    "zh_cn": "起重机取出匹配的新燃料棒并装入空燃料通道。用护目镜查看驱动器的作业状态和抓具内容。"
-  },
-  "crane_refuelling.wait": {
-    "en_us": "A full or unready pool pauses transfer with the rod retained. Restore its structure, water level and receiving space to resume.",
-    "ja_jp": "プールが未準備か満杯なら燃料棒を保持して待ちます。構造・水位・受取先の空きを整えると再開します。",
-    "zh_cn": "燃料池未就绪或已满时保留燃料棒并等待，恢复结构、水位和接收空间后继续。"
   },
   "guide.steam_condenser.title": {
     "en_us": "RBMK surface condenser and feedwater return",
@@ -1119,11 +1064,6 @@
     "ja_jp": "キャップは炉心最上段の15マス上です。燃料を扱う上部空間を空けておきます。",
     "zh_cn": "顶盖位于堆芯最高层上方15格，保留上部维护空间。"
   },
-  "rbmk_core.crane": {
-    "en_us": "Use a gantry crane to exchange rods. Build the neighbouring fuel pool 22 blocks deep.",
-    "ja_jp": "門型クレーンで燃料棒を交換できます。隣の燃料プールは深さ22マスにします。",
-    "zh_cn": "可用门式起重机更换燃料棒，旁边燃料池深度为22格。"
-  },
   "rbmk_core.scram": {
     "en_us": "Redstone on the reactor triggers AZ-5, inserting every control rod within five seconds.",
     "ja_jp": "炉へレッドストーン信号を入れるとAZ-5が作動し、全制御棒が5秒で入ります。",
@@ -1213,21 +1153,6 @@
     "en_us": "Choose LOCAL for cap/link commands or MAN for the group dial. AUTO needs supervision during a cold start; watch power and coolant flow.",
     "ja_jp": "LOCALはキャップとリンク、MANは一括ダイヤルで操作します。AUTOで冷態起動するときも、出力と冷却水を監視します。",
     "zh_cn": "LOCAL使用顶盖与链接指令，MAN使用集体旋钮。AUTO冷态启动时仍需监视功率和冷却水。"
-  },
-  "rbmk_control_room.crane_link": {
-    "en_us": "With a spare desk unit, right-click the crane drive and then the assembled desk. The linked crane starts in STOP.",
-    "ja_jp": "余分な制御盤ユニットを手に持ち、クレーン駆動部、完成した制御盤の順に右クリックして接続します。接続直後は停止です。",
-    "zh_cn": "手持一个额外的控制台单元，依次右击起重机驱动端和已组装的操作台。链接后起重机处于停止状态。"
-  },
-  "rbmk_control_room.crane_mode": {
-    "en_us": "Use the amber CRANE button to cycle STOP, MAN and AUTO. Supply rotation to the crane; AUTO runs its normal service jobs.",
-    "ja_jp": "橙色のクレーンボタンで停止・手動・自動を切り替えます。駆動部に回転を入れると、自動で通常の交換作業を行います。",
-    "zh_cn": "使用琥珀色起重机按钮在停止、手动和自动之间切换。给驱动端输入旋转动力后，自动模式执行常规更换作业。"
-  },
-  "rbmk_control_room.crane_jog": {
-    "en_us": "In MAN, click either half of RAIL or CROSS to move one block in that direction. Sneak-click CRANE to return control to the drive's redstone input.",
-    "ja_jp": "手動では走行・横行ボタンの左右半分を押し、それぞれの方向へ1ブロック動かせます。クレーンボタンをスニーク右クリックすると、駆動部のレッドストーン操作に戻ります。",
-    "zh_cn": "在手动模式下，点击纵移或横移按钮的左右半边，使起重机向相应方向移动一格。潜行右击起重机按钮可恢复驱动端的红石控制。"
   },
   "guide.toxic_gas.title": {
     "en_us": "Toxic gas and the gas mask",
@@ -1603,36 +1528,6 @@
     "en_us": "Blocked outlets stop the batch without consuming feed. Goggles show state; Display Links expose all six fluid inventories, items, heat and progress.",
     "ja_jp": "出口閉塞では原料を消費せず停止。状態はゴーグル、6流体槽・アイテム・温度・進捗はDisplay Linkで確認します。",
     "zh_cn": "出口堵塞时，批次会停止且不消耗进料。护目镜显示状态；显示链接可读取全部六个流体库存、物品、热量和进度。"
-  },
-  "fusion_maintenance.title": {
-    "en_us": "Remote blanket and divertor maintenance",
-    "ja_jp": "クレーンでブランケットとダイバータを遠隔交換する",
-    "zh_cn": "远程维护包层与偏滤器"
-  },
-  "fusion_maintenance.build": {
-    "en_us": "Span the 11 m tokamak with a Fusion Maintenance Crane. The top of the reactor must be within 15 m below the rails.",
-    "ja_jp": "核融合炉保守クレーンで11 mのトカマクを跨ぎます。炉の上面からレールまでを15 m以内にします。",
-    "zh_cn": "用聚变维护起重机横跨 11 m 的托卡马克。反应堆顶部必须位于轨道下方 15 m 以内。"
-  },
-  "fusion_maintenance.safe": {
-    "en_us": "Switch off the plasma and magnets. Wait for the field to fall below 1% and the blanket to cool to 100 °C or below.",
-    "ja_jp": "プラズマと磁石を切ります。磁場が1％未満に下がり、ブランケットが100℃以下になるまで待ちます。",
-    "zh_cn": "关闭等离子体加热和磁体，等待磁场降至1%以下、包层冷却到100℃或更低。"
-  },
-  "fusion_maintenance.supply": {
-    "en_us": "Feed fresh blanket cartridges and tungsten divertor cassettes to the drive using a funnel.",
-    "ja_jp": "駆動部へファンネルで新品ブランケットとタングステンダイバータを搬入します。",
-    "zh_cn": "用漏斗把新的包层卡匣和钨偏滤器卡带送入驱动器。"
-  },
-  "fusion_maintenance.exchange": {
-    "en_us": "Apply rotation and redstone. The bridge and trolley travel to the nearest point on top of the reactor, lower the handling tool and exchange components with more than 25 percent wear.",
-    "ja_jp": "回転とレッドストーンを供給すると、橋桁と台車が炉の上面の最寄りの位置へ移動し、吊具を下ろして25パーセント以上損耗した部品を交換します。",
-    "zh_cn": "提供旋转和红石信号。桥架和小车会移动到反应堆顶部最近的位置，放下操作工具，并更换磨损超过 25% 的部件。"
-  },
-  "fusion_maintenance.damage": {
-    "en_us": "Ordinary operation wears both parts; an unplanned plasma trip damages them further. Used components leave through the drive output funnel.",
-    "ja_jp": "通常運転で両部品が損耗し、プラズマ異常停止で追加損傷。使用済み部品は駆動部の搬出ファンネルから回収します。",
-    "zh_cn": "正常运行会磨损这两种部件；意外的等离子体跳闸会造成更大损伤。用过的部件会从驱动器的输出漏斗送出。"
   },
   "stirred_tank_vessel.title": {
     "en_us": "Stirred Tank",
@@ -2795,9 +2690,9 @@
     "zh_cn": "将每个电极吊架侧面两个端子接入CEE。400 V时普通极板每片消耗1 kW，不锈钢极板700 W。"
   },
   "electrolysis_cell.run": {
-    "en_us": "Right-click a head empty-handed to start. Current flows once all electrodes are down.",
-    "ja_jp": "空手で電極ヘッドを右クリックして起動します。全電極が下りきると通電します。",
-    "zh_cn": "空手右击吊架启动，电极全部降下后通电。"
+    "en_us": "With plates, feed, power and room for products, the head lowers automatically.",
+    "ja_jp": "電極板・原料・電源がそろい、出力に空きがあると自動で下降します。",
+    "zh_cn": "装好电极板，供料通电且输出有空间时，电极头自动下降。"
   },
   "electrolysis_cell.gas": {
     "en_us": "Only upper narrow pipes collect gas. Brine gives chlorine at + and hydrogen at −.",
@@ -2805,9 +2700,9 @@
     "zh_cn": "仅上半部细管能排气。电解盐水时正极出氯气，负极出氢气。"
   },
   "electrolysis_cell.controls": {
-    "en_us": "Use goggles to read electrical power. Right-click a head empty-handed again to stop.",
-    "ja_jp": "ゴーグルで電力を確認できます。空手でもう一度ヘッドを右クリックすると停止します。",
-    "zh_cn": "使用护目镜查看电力。再次空手右击吊架停机。"
+    "en_us": "Right-click with an empty hand to stop or restart. Goggles show power.",
+    "ja_jp": "空手で右クリックすると停止・再開できます。ゴーグルで電力を確認できます。",
+    "zh_cn": "空手右键可停止或重启。戴上护目镜查看功率。"
   },
   "electrolysis_cell.blocked": {
     "en_us": "A head that is not fully down or a full output stops the stack. Lower it or remove the products to resume.",
@@ -2899,16 +2794,6 @@
     "ja_jp": "復水器の底を作り、伝熱管束を5区間並べます。外殻で管束を包み、手前の水室が装置全体を管理します。",
     "zh_cn": "先铺凝汽器底层，再放五段管束，外壳包住管束，前方水室控制整台设备。"
   },
-  "fusion_maintenance.irradiation": {
-    "en_us": "Stock irradiation cartridges in the drive to swap them in for the blanket. No tritium is bred meanwhile, so store fuel first. A used one dissolves in hydrochloric acid into eight netherite scrap.",
-    "ja_jp": "駆動部に照射カートリッジを入れておくと、ブランケットの代わりに装着されます。その間は三重水素が増えないので、燃料を先にためておきます。使い切った物は塩酸に溶かすとネザライトの欠片8個になります。",
-    "zh_cn": "在驱动部放入辐照组件盒，就会代替包层装入。期间不会增殖氚，需先储备燃料。用完的组件盒溶于盐酸可得8个下界合金碎片。"
-  },
-  "fusion_maintenance.reactor": {
-    "en_us": "First assemble the 11×11 tokamak using its own lesson. The crane is a separate structure above it and can work on any block of its top.",
-    "ja_jp": "まず専用Ponderどおりに11×11のトカマクを組みます。クレーンは別の構造として炉の上に建て、上面のどの位置からでも作業できます。",
-    "zh_cn": "先按专用Ponder组装11×11托卡马克，再在其上方搭建独立起重机，可在顶面任意位置作业。"
-  },
   "guide.manufacturing_carbon_oxides.step_1": {
     "en_us": "Load an oxidation catalyst into a reaction tower. Supply CO and oxygen at a bottom-layer side and collect CO2 from the bottom layer.\n%s → %s",
     "ja_jp": "反応塔に白金担持アルミナ触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。\n%s → %s",
@@ -2935,9 +2820,9 @@
     "zh_cn": "手持巡测仪缓慢接近，右键打开贝塔窗；点击越密集，辐射场越强。"
   },
   "radiation_measurement.shield": {
-    "en_us": "Keep spent fuel underwater and move it with the crane or funnels. Water and solid shielding reduce radiation along the path; clothing does not stop gamma rays.",
-    "ja_jp": "使用済み燃料は水中に保ち、クレーンやファンネルで動かします。水と遮蔽壁を間に置き、防護服だけで近づかないでください。",
-    "zh_cn": "用起重机或漏斗在水下转运乏燃料，在人和燃料之间保留水与屏蔽墙；不能仅靠防护服接近。"
+    "en_us": "Keep spent fuel underwater and move it with funnels. Water and solid shielding reduce radiation along the path; clothing does not stop gamma rays.",
+    "ja_jp": "使用済み燃料は水中に保ち、ファンネルで動かします。水と遮蔽壁を間に置き、防護服だけで近づかないでください。",
+    "zh_cn": "用漏斗在水下转运乏燃料，在人和燃料之间保留水与屏蔽墙；不能仅靠防护服接近。"
   },
   "guide.manufacturing_steel.step_4": {
     "en_us": "Press the recovered stainless steel into sheets for chemical vessels and corrosion-resistant equipment.\n%s → %s",
@@ -3184,11 +3069,6 @@
     "ja_jp": "開始を押すと概略図砲の仕組みで組み立てます。設置された部分はプレビューから消えます。",
     "zh_cn": "点击开始按钮，建造机会使用蓝图加农炮的机制施工。已完成部分将从预览中消失。"
   },
-  "facility_constructor.crane": {
-    "en_us": "Both reactor plans include a service crane with metal-girder rails and its own drive. Supply rotation and redstone to the drive to operate the crane.",
-    "ja_jp": "核分裂炉と核融合炉には、メタルガーダーのレールと保守クレーン駆動部が含まれます。運転するには駆動部に回転とレッドストーン信号を入れます。",
-    "zh_cn": "两种反应堆的方案都包括配有金属桁架轨道的维护起重机及其驱动端。给驱动端输入旋转动力和红石信号即可运行起重机。"
-  },
   "facility_constructor.stop": {
     "en_us": "Stop and wait for flying blocks to land before changing the facility or size. A wrench turns the stopped constructor and its preview.",
     "ja_jp": "設備やサイズを変更するときは停止し、飛んでいるブロックが着地するまで待ちます。停止中はレンチで建設機と表示の向きを変えられます。",
@@ -3340,14 +3220,14 @@
     "zh_cn": "用泵向盆中送入 1,000 mB 硫酸铜溶液。"
   },
   "electrowinning.power": {
-    "en_us": "Wire both terminals, then right-click the head with an empty hand to lower the plates.",
-    "ja_jp": "両端子を電源につなぎ、空手でヘッドを右クリックして極板を下げます。",
-    "zh_cn": "接好两个端子，空手右击电极头降下极板。"
+    "en_us": "Connect both terminals. The head lowers automatically when ready.",
+    "ja_jp": "両端子に電源をつなぎます。準備が整うと自動で下降します。",
+    "zh_cn": "连接两端电源，准备就绪后电极头自动下降。"
   },
   "electrowinning.metal": {
-    "en_us": "Raise the head to collect three copper ingots from the plates by hand or with a funnel.",
-    "ja_jp": "電極板に銅インゴットが3個付きます。ヘッドを上げ、素手かファンネルで回収します。",
-    "zh_cn": "升起电极头，用手或漏斗收取极板上的三个铜锭。"
+    "en_us": "When all plates are coated, the head rises. Swap plates by hand or mechanical arm. Press each in a basin for 27 copper nuggets and a reusable plate.",
+    "ja_jp": "全板に析出すると自動で上昇します。手かメカニカルアームで交換し、鉢でプレスすると銅ナゲット27個と元の電極板に分かれます。",
+    "zh_cn": "全部电极板析出后自动升起。用手或机械臂更换，在工作盆中压制可回收27粒铜粒和原电极板。"
   },
   "electrowinning.acid": {
     "en_us": "Return 250 mB of dilute sulfuric acid from the lower half of the basin to the leaching tank.",

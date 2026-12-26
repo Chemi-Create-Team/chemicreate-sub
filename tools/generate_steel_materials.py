@@ -22,25 +22,12 @@ TEXT = {
 
 def structural_templates():
     paths = [ROOT / 'tools/data/manufacturing/helium_cold_box.nbt',
-        A / 'ponder/plant/helium_cold_box.nbt', A / 'ponder/nuclear/fuel_pool.nbt',
-        A / 'ponder/crane/crane_refuelling.nbt']
+        A / 'ponder/plant/helium_cold_box.nbt', A / 'ponder/nuclear/fuel_pool.nbt']
     for path in paths:
         structure = nbtlib.load(path)
         old = [index for index, state in enumerate(structure['palette']) if str(state['Name']) == 'create:industrial_iron_block']
         if not old: continue
-        if path.stem == 'crane_refuelling':
-            state = nbtlib.Compound({'Name': nbtlib.String(NS + 'stainless_steel_block')})
-            try: index = structure['palette'].index(state)
-            except ValueError:
-                index = len(structure['palette']); structure['palette'].append(state)
-            changed = False
-            for block in structure['blocks']:
-                x, y, z = map(int, block['pos'])
-                if int(block['state']) in old and 10 <= x <= 13 and 5 <= z <= 8 and y >= 8:
-                    block['state'] = nbtlib.Int(index); changed = True
-            if not changed: continue
-        else:
-            for index in old: structure['palette'][index]['Name'] = nbtlib.String(NS + 'stainless_steel_block')
+        for index in old: structure['palette'][index]['Name'] = nbtlib.String(NS + 'stainless_steel_block')
         structure.save(path, gzipped=False)
         path.write_bytes(gzip.compress(path.read_bytes(), mtime=0))
 

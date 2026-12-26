@@ -54,7 +54,7 @@ public final class ClientQualityCheck {
             try { if (CreativeTabsClientCheck.tick(mc)) mc.stop(); } catch (Exception exception) { fail(mc,exception); }
             return;
         }
-        if (phase==0 && (Boolean.getBoolean("kombinat.mixtureClientCheck") || Boolean.getBoolean("kombinat.seasonalPlantClientCheck") || Boolean.getBoolean("kombinat.highStressClientCheck") || Boolean.getBoolean("kombinat.fuelPoolClientCheck") || Boolean.getBoolean("kombinat.craneClientCheck") || Boolean.getBoolean("kombinat.cranePonderCheck")) && mc.level!=null && mc.player!=null && mc.getOverlay()==null) { phase=4;ticks=0; }
+        if (phase==0 && (Boolean.getBoolean("kombinat.mixtureClientCheck") || Boolean.getBoolean("kombinat.seasonalPlantClientCheck") || Boolean.getBoolean("kombinat.highStressClientCheck") || Boolean.getBoolean("kombinat.fuelPoolClientCheck")) && mc.level!=null && mc.player!=null && mc.getOverlay()==null) { phase=4;ticks=0; }
         if (phase==0 && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen && mc.level==null && mc.getOverlay()==null && ++ticks>100) {
             phase=4;
             mc.createWorldOpenFlows().createFreshLevel("kombinat-quality-"+System.currentTimeMillis(),

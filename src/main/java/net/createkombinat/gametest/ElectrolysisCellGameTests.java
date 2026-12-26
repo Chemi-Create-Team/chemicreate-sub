@@ -60,6 +60,34 @@ public class ElectrolysisCellGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
+    public static void armCyclesDepositedPlatesAutomatically(GameTestHelper h) {
+        var owner = assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 1, Direction.NORTH);
+        var head = owner.heads().getFirst();
+        var point = CEElectrolysis.HEAD_POINT.get().createPoint(h.getLevel(), head.getBlockPos(), head.getBlockState());
+        var plate = CEElectrolysis.ELECTRODE_PLATE.toStack();
+        feed(owner, new FluidStack(net.createkombinat.registry.CEMetals.COPPER_SULFATE_SOLUTION.get(), 3000));
+        h.assertTrue(point.insert(null, plate, true).isEmpty() && head.plates() == 0, "Simulated insertion");
+        point.insert(null, plate.copyWithCount(2), false);
+        run(owner, 1, 0);
+        h.assertTrue(!head.lowering(), "No voltage");
+        run(owner, 1, 400);
+        h.assertTrue(head.lowering() && !point.insert(null, plate, false).isEmpty(), "Automatic descent locks the rack");
+        lower(owner);
+        run(owner, 600, 400);
+        lower(owner);
+        h.assertTrue(head.raised() && head.deposited() == 2, "Both plates finished");
+        h.assertTrue(!point.extract(null, 0, 1, true).isEmpty() && head.deposited() == 2, "Simulated extraction");
+        point.extract(null, 0, 1, false);
+        point.insert(null, plate, false);
+        run(owner, 1, 400);
+        h.assertTrue(!head.lowering() && head.deposited() == 1, "Finish unloading first");
+        point.extract(null, 0, 1, false);
+        run(owner, 1, 400);
+        h.assertTrue(head.lowering(), "Resume after unloading");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_petrochemical")
     public static void headPlacementSkipsBasinGap(GameTestHelper h) {
         var level = h.getLevel();
         var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);

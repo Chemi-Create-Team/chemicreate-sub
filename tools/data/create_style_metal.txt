@@ -2,9 +2,6 @@ atomics/src/main/resources/assets/create_kombinat/textures/block/continuous_fact
 atomics/src/main/resources/assets/create_kombinat/textures/block/continuous_factory/foundation.png
 atomics/src/main/resources/assets/create_kombinat/textures/block/continuous_factory/gear.png
 atomics/src/main/resources/assets/create_kombinat/textures/block/continuous_factory/grille.png
-atomics/src/main/resources/assets/create_kombinat/textures/block/crane/frame.png
-atomics/src/main/resources/assets/create_kombinat/textures/block/crane/girder_top.png
-atomics/src/main/resources/assets/create_kombinat/textures/block/crane/mast.png
 atomics/src/main/resources/assets/create_kombinat/textures/block/cubic_press/frame.png
 atomics/src/main/resources/assets/create_kombinat/textures/block/fusion/breeding_blanket.png
 atomics/src/main/resources/assets/create_kombinat/textures/block/fusion/breeding_blanket_1.png
@@ -68,7 +65,6 @@ atomics/src/main/resources/assets/create_kombinat/textures/block/turbine/rotor_d
 src/main/resources/assets/create_kombinat/textures/block/chemical/fan_blade.png
 src/main/resources/assets/create_kombinat/textures/block/chemical/fan_deck_corner.png
 src/main/resources/assets/create_kombinat/textures/block/chemical/stainless.png
-src/main/resources/assets/create_kombinat/textures/block/crane/grapple.png
 src/main/resources/assets/create_kombinat/textures/block/electrolysis_cell/panel_3.png
 src/main/resources/assets/create_kombinat/textures/block/facility_constructor.png
 src/main/resources/assets/create_kombinat/textures/block/fin_fan/exhaust_cowl.png

@@ -473,7 +473,6 @@ def models():
     for id, model in simple.items():
         write(A / 'blockstates' / f'{id}.json', {'variants': {'': {'model': model}}})
         write(A / 'models/item' / f'{id}.json', {'parent': model})
-    # The plain upper tube of a loaded fuel rod, a block long, drawn up the hall over each hole and under the crane's grapple.
     write(A / 'models/block/rbmk/fuel_rod_tube.json', {'parent': 'minecraft:block/block', 'textures': {'t': tex('fuel_rod_tube'), 'particle': tex('fuel_rod_tube')}, 'elements': [
         box((7, 0, 7, 9, 16, 9), {f: face([7, 0, 9, 16], 't') for f in ('north', 'south', 'east', 'west')} | {f: face([7, 7, 9, 9], 't') for f in ('up', 'down')})]})
     cap_models = ['fuel', *CONTROL_CAPS, 'control_empty']
@@ -661,8 +660,6 @@ PONDER = {
          '燃料チャネルかキャップへDisplay Linkを付け、表示板や制御盤へつなぎます。'),
         ('hall', 'Place caps 15 blocks above the top core layer. Leave the upper service space clear.',
          'キャップは炉心最上段の15マス上です。燃料を扱う上部空間を空けておきます。'),
-        ('crane', 'Use a gantry crane to exchange rods. Build the neighbouring fuel pool 22 blocks deep.',
-         '門型クレーンで燃料棒を交換できます。隣の燃料プールは深さ22マスにします。'),
         ('scram', 'Redstone on the reactor triggers AZ-5, inserting every control rod within five seconds.',
          '炉へレッドストーン信号を入れるとAZ-5が作動し、全制御棒が5秒で入ります。'),
     ]),
@@ -772,7 +769,7 @@ def save_story(structure, id):
 
 
 def test_template():
-    """An empty 20 x 64 x 20 room for the 21 m assemblies, 22 m pools and their fixed service crane."""
+    """An empty 20 x 64 x 20 room for the 21 m assemblies and 22 m pools."""
     Structure(20, 64).save('test_rbmk')
     source = OUT / 'test_rbmk.nbt'; dest = D / 'structure/test_rbmk.nbt'
     dest.write_bytes(source.read_bytes()); source.unlink()

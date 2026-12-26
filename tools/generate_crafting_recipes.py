@@ -6,7 +6,7 @@
 - Middle: crafting table with this mod's materials, the six metals and stainless steel.
 - Advanced: Create's mechanical crafter, 5 x 5, 7 x 7 or 9 x 3.
 
-The nuclear reactor and the gantry crane are left out. This script is the only writer of these recipe files.
+The nuclear reactor is left out. This script is the only writer of these recipe files.
 """
 import json
 from pathlib import Path

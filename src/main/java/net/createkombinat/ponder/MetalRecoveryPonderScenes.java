@@ -19,12 +19,13 @@ public final class MetalRecoveryPonderScenes {
     }
     public static void electrowinning(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = ElectrolysisCellPonderScenes.setup(builder, util, true, true);
-        var panel = new BlockPos(3, 2, 2);
+        var panel = new BlockPos(3, 3, 2);
         text(scene, util, panel, "electrowinning", "power", 180);
         scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.heads().getFirst().deposit(be.process(), 1, true);be.cells().getFirst().tanks.get(3).fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 250), EXECUTE);be.setRunning(false);be.ponderVisual(true); });
+        scene.idle(18);
         scene.overlay().showControls(util.vector().topOf(panel), Pointing.DOWN, 90).withItem(net.createkombinat.registry.CEElectrolysis.Deposit.COPPER.plate(false));
         text(scene, util, panel, "electrowinning", "metal", 170);
-        var outlet = panel.below().north();
+        var outlet = panel.below(2).north();
         ElectrolysisCellPonderScenes.pipes(scene, util, outlet, 0);
         scene.world().showSection(util.select().position(outlet), Direction.NORTH);
         scene.idle(16);

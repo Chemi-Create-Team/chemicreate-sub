@@ -79,8 +79,7 @@ public final class CEElectrolysis {
         ITEMS.registerItem("electrolysis_electrode_head", properties -> new net.createkombinat.block.ElectrodeHeadItem(HEAD.get(), properties));
     }
     private CEElectrolysis() { }
-    public static void register(IEventBus bus) {
-        Deposit.values();
+    public static final Supplier<ArmInteractionPointType> HEAD_POINT =
         ARM_POINTS.register("electrode_head", () -> new ArmInteractionPointType() {
             @Override public boolean canCreatePoint(Level level, BlockPos pos, BlockState state) { return state.is(HEAD.get()); }
             @Override public ArmInteractionPoint createPoint(Level level, BlockPos pos, BlockState state) {
@@ -89,6 +88,11 @@ public final class CEElectrolysis {
                         return net.minecraft.world.phys.Vec3.atBottomCenterOf(pos).add(0, 1, 0);
                     }
                     @Override public int getSlotCount(ArmBlockEntity arm) { return 1; }
+                    @Override public ItemStack insert(ArmBlockEntity arm, ItemStack stack, boolean simulate) {
+                        if (!(level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head) || !head.raised() || head.lowering())
+                            return stack;
+                        return net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(head.rack(), stack, simulate);
+                    }
                     @Override public ItemStack extract(ArmBlockEntity arm, int slot, int amount, boolean simulate) {
                         return slot == 0 && amount > 0 && level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head
                             ? head.takeDeposit(simulate) : ItemStack.EMPTY;
@@ -96,6 +100,8 @@ public final class CEElectrolysis {
                 };
             }
         });
+    public static void register(IEventBus bus) {
+        Deposit.values();
         ARM_POINTS.register(bus);
         BLOCKS.register(bus);TYPES.register(bus);ITEMS.register(bus);
         bus.addListener(ElectrolysisCellBlockEntity::registerCapabilities);

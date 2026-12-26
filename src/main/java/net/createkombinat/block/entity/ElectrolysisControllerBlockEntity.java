@@ -31,7 +31,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     private ElectrolysisStructure structure;
     private List<ElectrolysisCellBlockEntity> cells = List.of();
     private List<ElectrodeHeadBlockEntity> heads = List.of();
-    private boolean enabled;
+    private boolean enabled, manualStop;
     private CompoundTag lastClientState;
     private boolean electrodeInventoryDirty = true, cachedIntact;
     private long checkedAt = Long.MIN_VALUE;
@@ -238,6 +238,12 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     public void step() {
         running = cathodeRate = anodeRate = sodaRate = metalRate = recoveredAcidRate = 0;watts = 0;volts = 0;amps = 0;
         var recipe = intact() ? process() : null;
+        // A partially unloaded rack must stay accessible even when the arm returns clean plates.
+        if (!enabled && !manualStop && recipe != null && this instanceof ElectrodeHeadBlockEntity head
+            && head.raised() && head.deposited() == 0 && head.cleanPlates() > 0
+            && suppliedAt >= level.getGameTime() - 2 && suppliedVoltsSquared > 1e-12
+            && structure.controls().stream().noneMatch(level::hasNeighborSignal) && maximum(recipe, head) > 0)
+            setMotion(true);
         if (recipe != null) {
             int capacity = plateCapacity();
             int cycles = Math.min(capacity, (int) (ElectrolysisProcess.BUFFER_JOULES / ElectrolysisProcess.work(recipe, 1, capacity)));
@@ -284,6 +290,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         for (var cell : cells) if (cell.tanks.getFirst().getFluid().is(recipe.feed())) left -= cell.tanks.getFirst().drain(left, EXECUTE).getAmount();
         if (recipe.electrowinning()) {
             metalProducts(recipe, cycles, true, head);fill(3, new FluidStack(recipe.recovered(), cycles * recipe.recoveredAmount()), true);
+            if (head.cleanPlates() == 0) setMotion(false);
         } else {
             fill(1, new FluidStack(recipe.cathode(), cycles * recipe.cathodeAmount()), true);
             if (recipe.anodeGas()) fill(2, new FluidStack(recipe.anode(), cycles), true);
@@ -333,17 +340,23 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         if (!formed()) validate();
         var owner = master();
         if (owner == null) return;
-        owner.enabled = start;
-        for (var head : owner.heads) head.lower(start);
-        owner.setChanged();
-        owner.sendData();
+        owner.manualStop = !start;
+        owner.setMotion(start);
         level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, .6f, start ? .7f : .55f);
+    }
+
+    private void setMotion(boolean down) {
+        enabled = down;
+        for (var head : heads) head.lower(down);
+        setChanged();
+        sendData();
     }
 
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
         super.write(tag, lookup, clientPacket);
         if (controller != null) tag.putLong("Controller", controller.asLong());
         tag.putBoolean("PositiveAtZero", positiveAtZero);
+        tag.putBoolean("ManualStop", manualStop);
         tag.putBoolean("Enabled", enabled);tag.putInt("Limit", limit);tag.putDouble("HeadJoules", joules);tag.putDouble("Consumed", consumed);
         if (!clientPacket) return;
         tag.putInt("LocalRunning", localRunning);tag.putString("Status", status);tag.putInt("Running", running);tag.putInt("Plates", plates);tag.putInt("StainlessSteel", stainlessSteel);
@@ -356,7 +369,8 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         super.read(tag, lookup, clientPacket);
         controller = worldPosition;
         positiveAtZero = tag.getBoolean("PositiveAtZero");
-        enabled = tag.getBoolean("Enabled") && !tag.getBoolean("EmergencyStop");limit = tag.contains("Limit") ? Math.clamp(tag.getInt("Limit"), 1, 100) : 100;
+        manualStop = tag.getBoolean("ManualStop") || tag.getBoolean("EmergencyStop");
+        enabled = tag.getBoolean("Enabled") && !manualStop;limit = tag.contains("Limit") ? Math.clamp(tag.getInt("Limit"), 1, 100) : 100;
         // Legacy Joules represented pooled row credit. Only the new per-head field can be spent.
         double saved = tag.getDouble("HeadJoules"), total = tag.getDouble("Consumed");
         joules = Double.isFinite(saved) ? Math.clamp(saved, 0, ElectrolysisProcess.BUFFER_JOULES) : 0;

@@ -95,7 +95,6 @@ public final class ElectrolysisCellPonderScenes {
             scene.idle(22);
         }
         if (!compact) caption(scene, HEAD, "connect");
-        scene.overlay().showControls(util.vector().centerOf(HEAD), Pointing.DOWN, 36).rightClick();
         scene.world().modifyBlockEntity(HEAD, ElectrolysisControllerBlockEntity.class, be -> {
             be.polarity(400);
             be.setRunning(true);

@@ -67,7 +67,7 @@ class Structure:
         self.block(x, y, z, NS + 'stainless_steel_pipe', **{side: str(side in sides).lower() for side in DIRECTIONS}, waterlogged='false')
 
     def outlet_line(self, x, y, z):
-        self.block(x, y, z, NS + 'stainless_steel_straight_pipe', axis='z', waterlogged='false',
+        self.block(x, y, z, NS + 'corrosion_resistant_straight_pipe', axis='z', waterlogged='false',
                    **{side: str(side in ('north', 'south')).lower() for side in DIRECTIONS})
 
     def filter(self, x, y, z, facing):
