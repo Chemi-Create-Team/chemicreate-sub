@@ -4,7 +4,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import net.createkombinat.cloud.GasClouds;
+import net.createkombinat.cloud.PipeJet;
 import net.createkombinat.registry.CETransport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,13 +66,15 @@ public final class NarrowFlow {
     }
 
     // Use the same transfer budget and branch rotation as a connected tank.
-    private static IFluidHandler vent(ServerLevel level, BlockPos pos) {
+    private static IFluidHandler vent(ServerLevel level, BlockPos pos, NarrowBE be, int slot, Direction face) {
+        int corner = be.corner(slot);
+        var mouth = be.getBlockPos().getCenter().add((corner & 1) == 0 ? -.25 : .25,
+            (corner & 2) == 0 ? -.25 : .25, (corner & 4) == 0 ? -.25 : .25).relative(face, be.length(slot, face) / 16d);
         return new FluidTank(250) {
             @Override public int fill(FluidStack stack, FluidAction action) {
                 if (!CETransport.gas(stack)) return 0;
                 if (action.execute()) {
-                    GasClouds.release(level,pos,stack.copy());
-                    net.createkombinat.registry.PlantWarnings.vent(level,pos,stack);
+                    PipeJet.release(level, pos, mouth, face, true, stack.copy());
                 }
                 return stack.getAmount();
             }
@@ -118,7 +120,7 @@ public final class NarrowFlow {
                     if (CETransport.gas(tank.getFluid())) {
                         var exit = be.boundary(lane.slot,d) ? be.getBlockPos().relative(d) : be.getBlockPos();
                         if (level instanceof ServerLevel server && !server.isOutsideBuildHeight(exit))
-                            ports.add(vent(server,exit));
+                            ports.add(vent(server,exit,be,lane.slot,d));
                     } else be.pressurize(lane.slot,d,time);
                     continue;
                 }

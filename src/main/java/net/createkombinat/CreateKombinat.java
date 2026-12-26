@@ -33,6 +33,7 @@ public class CreateKombinat {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.safety.ToxicGas::maskKeepsGasOut);
         net.createkombinat.safety.ToxicGas.registerCloudStyles();
         modEventBus.addListener(net.createkombinat.dcs.DcsPackets::register);
+        modEventBus.addListener(net.createkombinat.cloud.PipeJet::register);
         net.createkombinat.registry.CEThermal.register(modEventBus);
         net.createkombinat.registry.CEMixtures.register(modEventBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.block.ColumnLadder::climbSound);

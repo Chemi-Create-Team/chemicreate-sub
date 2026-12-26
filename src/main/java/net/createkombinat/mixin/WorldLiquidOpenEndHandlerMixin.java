@@ -1,7 +1,7 @@
 package net.createkombinat.mixin;
 
 import com.simibubi.create.content.fluids.OpenEndedPipe;
-import net.createkombinat.cloud.GasClouds;
+import net.createkombinat.cloud.PipeJet;
 import net.createkombinat.registry.CETransport;
 import net.createkombinat.registry.CEWorldFluids;
 import net.createkombinat.thermal.FluidThermal;
@@ -39,8 +39,10 @@ public class WorldLiquidOpenEndHandlerMixin {
                 ((WorldLiquidOpenEndAccess) this$0).createKombinat$setPulling(false);
                 if (world instanceof ServerLevel server) {
                     var emitted = resource.copyWithAmount(accepted + held.getAmount());
-                    GasClouds.release(server, pos, emitted);
-                    net.createkombinat.registry.PlantWarnings.vent(server, pos, emitted);
+                    var pipePos = this$0.getPos();
+                    var face = net.minecraft.core.Direction.getNearest(pos.getX() - pipePos.getX(),
+                        pos.getY() - pipePos.getY(), pos.getZ() - pipePos.getZ());
+                    PipeJet.release(server, pos, pipePos.getCenter().relative(face, .5), face, false, emitted);
                 }
             }
             cir.setReturnValue(accepted);

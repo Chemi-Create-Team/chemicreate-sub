@@ -46,6 +46,7 @@
     "CreativeTankMixtureMixin"
   ],
   "client": [
+    "GasParticleMixin",
     "ColumnPlacementHitMixin",
     "CoolingTowerRainMixin",
     "IronSpoutRendererMixin",
