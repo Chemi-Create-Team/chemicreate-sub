@@ -24,9 +24,30 @@ FACETS = (
 )
 
 
-def sheet(name, rows):
+# Short brushed marks: x, y, length, brightness offset.
+HAIRLINES = (
+    (8,2,4,8), (4,3,2,-6), (10,5,3,-7), (3,6,3,8), (7,7,2,6),
+    (9,9,4,9), (5,10,3,-8), (2,12,4,6), (10,13,2,-7), (6,14,3,6),
+    (3,17,3,-6), (9,18,3,8), (6,20,4,-7), (2,21,2,8), (11,22,3,-6),
+    (4,23,4,9), (8,25,3,6), (5,27,2,-8), (10,28,3,8), (3,29,4,6),
+)
+
+
+def brushed_plate(rows, index):
+    pixels = [[SILVER[tone] for tone in row] for row in rows]
+    for x, y, length, delta in HAIRLINES:
+        if index & 1:
+            x = 16-x-length
+        if index & 2:
+            y = 31-y
+        for u in range(x, x+length):
+            pixels[y][u] = tuple(c+delta for c in pixels[y][u])
+    return pixels
+
+
+def sheet(name, rows, palette=SILVER):
     image = Image.new('RGB', (len(rows[0]), len(rows)))
-    image.putdata([SILVER[v] for row in rows for v in row])
+    image.putdata([palette[v] if palette else v for row in rows for v in row])
     image.save(DEST / (name + '.png'))
 
 
@@ -36,13 +57,17 @@ def plates():
         for x, y, width, height, tone in FACETS[index]:
             for row in rows[y:y+height]:
                 row[x:x+width] = [tone]*width
+            if width >= 3 and height >= 5:
+                rows[y][x+width-1] = rows[y-1][x+width-1]
+                rows[y+height-1][x] = rows[y+height][x]
         rows[0] = [max(2, v-2) for v in PROFILE]
         rows[-1] = [min(9, v+1) for v in PROFILE]
         for x in (2, 13):
             for y in (3, 26):
                 rows[y][x], rows[y+1][x] = 2, 9
-        sheet(name + '_upper', rows[:16])
-        sheet(name, rows[16:])
+        pixels = brushed_plate(rows, index)
+        sheet(name + '_upper', pixels[:16], None)
+        sheet(name, pixels[16:], None)
 
     # The horizontal rings sample row 4. Corner folds sample columns 1,5,8,7.
     edges = [[3,4,6,7,8,7,6,4,5,6,7,7,7,6,5,3] for _ in range(16)]
