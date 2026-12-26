@@ -3,21 +3,24 @@ from pathlib import Path
 from PIL import Image
 
 DEST = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block/fractionating_column'
-PLATES = ('plate', 'plate_b', 'plate_c', 'plate_d')
-# Reserve the ends of the ramp for deep recesses and small polished edges.
-SILVER = [(65,73,83), (87,97,108), (103,114,126), (113,124,136),
-          (123,134,146), (134,145,157), (144,155,166), (156,166,176),
-          (177,186,195), (196,204,212), (214,221,227), (231,236,240)]
 
-# Two tiers per sheet. The same cross-section at every boundary allows
-# independently chosen neighbour variants and either parity at the lid.
-PROFILE = [4, 5, 6, 6, 7, 8, 7, 9, 8, 7, 8, 7, 6, 6, 5, 4]
-# (column, start, length, tone) for interrupted vertical reflections.
-STREAKS = (
-    ((4,3,7,8), (5,12,6,7), (7,7,4,8), (8,12,10,9), (10,19,6,7), (11,22,5,8)),
-    ((3,8,6,5), (5,4,7,9), (6,11,9,8), (7,21,4,8), (9,3,9,8), (10,14,5,9)),
-    ((4,14,9,8), (5,5,4,7), (6,8,5,8), (7,15,7,8), (8,4,6,9), (9,19,8,8)),
-    ((4,6,5,6), (5,17,9,9), (6,13,6,8), (7,4,5,8), (9,10,10,8), (10,22,5,7)),
+PLATES = ('plate', 'plate_b', 'plate_c', 'plate_d')
+SILVER = [(42,49,58), (57,65,76), (71,80,92), (87,97,110),
+          (102,113,125), (119,130,142), (137,147,158), (155,164,174),
+          (174,183,192), (196,204,211), (217,224,229), (239,243,246)]
+
+# Shared mid-sheet reflection. The shoulders vary towards the rings.
+PROFILE = [3,5,6,6,7,7,8,8,7,7,6,6,6,5,5,3]
+# (x, y, width, height, tone), painted from the broadest planes inwards.
+FACETS = (
+    ((3,1,4,10,7), (4,3,3,10,8), (4,5,2,5,9), (4,6,1,2,10),
+     (8,1,2,9,6), (9,20,3,10,7), (8,23,3,6,8), (9,24,1,3,9)),
+    ((5,1,3,8,6), (8,2,4,10,7), (9,4,3,5,8), (10,4,2,2,9),
+     (3,18,3,10,7), (4,21,3,10,8), (5,24,2,5,9), (5,25,1,2,10)),
+    ((6,1,2,8,7), (3,3,2,5,6), (9,7,2,6,7), (8,9,2,4,8),
+     (4,22,2,9,6), (7,18,3,9,8), (8,19,2,5,9), (10,20,2,10,7)),
+    ((7,1,4,11,7), (6,4,3,10,8), (6,5,2,5,9), (7,6,1,2,10),
+     (6,21,2,10,7), (3,20,2,7,7), (3,23,2,3,8), (10,25,2,5,5)),
 )
 
 
@@ -30,21 +33,20 @@ def sheet(name, rows):
 def plates():
     for index, name in enumerate(PLATES):
         rows = [PROFILE.copy() for _ in range(32)]
-        for x, start, length, tone in STREAKS[index]:
-            for y in range(start, start + length):
-                rows[y][x] = tone
-        for y in (15, 16):
-            rows[y] = PROFILE.copy()
-        # Rivets follow the edges of the full panel, not the internal block seam.
+        for x, y, width, height, tone in FACETS[index]:
+            for row in rows[y:y+height]:
+                row[x:x+width] = [tone]*width
+        rows[0] = [max(2, v-2) for v in PROFILE]
+        rows[-1] = [min(9, v+1) for v in PROFILE]
         for x in (2, 13):
-            for y in (2, 8, 13, 18, 23, 28):
-                rows[y][x], rows[y+1][x] = 3, 8
+            for y in (3, 26):
+                rows[y][x], rows[y+1][x] = 2, 9
         sheet(name + '_upper', rows[:16])
         sheet(name, rows[16:])
 
     # The horizontal rings sample row 4. Corner folds sample columns 1,5,8,7.
     edges = [[3,4,6,7,8,7,6,4,5,6,7,7,7,6,5,3] for _ in range(16)]
-    edges[4] = [4,4,5,6,6,7,7,7,7,7,7,6,6,5,5,4]
+    edges[4] = [2,3,4,5,5,6,6,6,5,5,5,4,4,4,3,2]
     for y in (2,3,10,11,12):
         edges[y][5] = 8
     sheet('edge', edges)
@@ -57,9 +59,16 @@ def lid():
         row = []
         for x in range(32):
             r = max(abs(x-15.5),abs(y-15.5))
-            tone = 7 if r < 10 else 6
+            sweep = x + y//2
+            tone = 6
+            if 13 <= sweep < 21 or 29 <= sweep < 34:
+                tone = 7
+            if 15 <= sweep < 18:
+                tone = 8
+            if r >= 11:
+                tone -= 1
             if r >= 13:
-                tone = (4,9,6)[int(r)-13]
+                tone = (3,9,5)[int(r)-13]
             if r < 5:
                 tone = 3
             if r < 4:
@@ -67,9 +76,8 @@ def lid():
                             '95011147','95444447','93444437','75555554')[y-12][x-12])
             row.append(tone)
         rows.append(row)
-    for x,y,n in ((9,6,5),(10,7,7),(15,8,4),(20,10,3),(6,13,3),
-                  (7,14,3),(22,16,3),(21,17,4),(13,22,5),(11,23,4),(17,25,4)):
-        rows[y][x:x+n] = [8]*n
+    for x,y,n in ((12,6,3),(11,7,3),(9,11,2),(7,15,3),(21,19,3),(20,20,3)):
+        rows[y][x:x+n] = [9]*n
     sheet('lid', rows)
 
 
