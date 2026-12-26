@@ -111,6 +111,28 @@ public final class CloudVolume {
         return cells;
     }
 
+    // Only a fully explored pocket can cause block damage. Never load chunks for a blast.
+    public static boolean confined(Level level, BlockPos origin) {
+        if (!open(level, origin)) return false;
+        var visited = new HashSet<BlockPos>();
+        var pending = new ArrayDeque<BlockPos>();
+        visited.add(origin);
+        pending.push(origin);
+        while (!pending.isEmpty()) {
+            var pos = pending.pop();
+            for (var side : DIRECTIONS) {
+                var next = pos.relative(side);
+                if (visited.contains(next) || !passable(level, pos, side.getAxis())) continue;
+                if (level.isOutsideBuildHeight(next) || !level.hasChunkAt(next)) return false;
+                if (!passable(level, next, side.getAxis())) continue;
+                if (visited.size() >= 4096 || origin.distSqr(next) > 24 * 24) return false;
+                visited.add(next);
+                pending.push(next);
+            }
+        }
+        return true;
+    }
+
     private static boolean connected(Level level, BlockPos from, BlockPos to, Direction direction) {
         return passable(level, from, direction.getAxis()) && passable(level, to, direction.getAxis());
     }

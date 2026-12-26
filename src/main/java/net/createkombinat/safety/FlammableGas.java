@@ -5,6 +5,7 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.thermal.FluidMaterials;
 import net.createkombinat.transport.TransportConfig;
+import net.createkombinat.cloud.CloudVolume;
 import net.createkombinat.cloud.GasCloud;
 import net.createkombinat.cloud.GasCloudEvent;
 import net.createkombinat.cloud.GasClouds;
@@ -153,7 +154,9 @@ public final class FlammableGas {
         int amount=gas.getAmount();
         float radius=(float)Math.clamp(2*Math.cbrt(amount/1000d),1,12);
         if (TransportConfig.GAS_EXPLOSIONS.get()) {
-            level.explode(null,at.x,at.y,at.z,radius,true,Level.ExplosionInteraction.BLOCK);
+            boolean confined=CloudVolume.confined(level,BlockPos.containing(at));
+            level.explode(null,at.x,at.y,at.z,radius,confined,
+                confined ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE);
             boolean hydrogen=BuiltInRegistries.FLUID.getKey(gas.getFluid()).getPath().contains("hydrogen")
                 && !BuiltInRegistries.FLUID.getKey(gas.getFluid()).getPath().contains("sulfide");
             int count=Math.min(56, 12 + (int)(radius * 7));

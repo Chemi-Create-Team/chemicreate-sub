@@ -1255,9 +1255,9 @@
     "zh_cn": "佩戴防毒面具可过滤毒气。浓重气体会消耗氧气。 将面具与新的活性炭滤芯合成可恢复剩余滤量。"
   },
   "guide.toxic_gas.step_5": {
-    "en_us": "A cloud of flammable gas such as hydrogen or carbon monoxide explodes when a flame or a burning creature is inside it or next to it.",
-    "ja_jp": "水素や一酸化炭素など燃えるガスの雲は、範囲の中か隣に火や燃えている生き物があると爆発します。",
-    "zh_cn": "氢气、一氧化碳等可燃气体的气云，若其中或旁边有火焰或燃烧的生物，就会爆炸。"
+    "en_us": "Flames or burning creatures in or beside flammable gas clouds such as hydrogen cause explosions. In sealed spaces, blasts also break blocks.",
+    "ja_jp": "水素などの可燃性ガスは、雲の中や隣に火や燃えている生き物があると爆発します。密閉空間ではブロックも壊れます。",
+    "zh_cn": "氢气等可燃气体遇到气云内或附近的火焰或燃烧的生物时会爆炸。在密闭空间内，爆炸还会破坏方块。"
   },
   "guide.spent_fuel_reprocessing.title": {
     "en_us": "Reprocessing spent fuel",

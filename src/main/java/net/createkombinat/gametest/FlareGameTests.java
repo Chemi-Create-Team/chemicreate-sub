@@ -73,6 +73,20 @@ public class FlareGameTests {
 
 
 
+    @GameTest(template="test_platform",batch="gas_confinement")
+    public static void onlySealedGasBlastsBreakGlass(GameTestHelper h) {
+        var level=h.getLevel();
+        var centre=h.absolutePos(BASE.above(2));
+        for (var side:Direction.values()) level.setBlockAndUpdate(centre.relative(side),Blocks.GLASS.defaultBlockState());
+        level.removeBlock(centre.east(),false);
+        FlammableGas.ignite(net.createkombinat.cloud.GasCloud.preview(level,centre,hydrogen(500)));
+        h.assertTrue(level.getBlockState(centre.below()).is(Blocks.GLASS),"A side vent protects glass even under a roof");
+        level.setBlockAndUpdate(centre.east(),Blocks.GLASS.defaultBlockState());
+        FlammableGas.ignite(net.createkombinat.cloud.GasCloud.preview(level,centre,hydrogen(500)));
+        h.assertTrue(!level.getBlockState(centre.below()).is(Blocks.GLASS),"A sealed blast breaks its glass enclosure");
+        h.succeed();
+    }
+
     @GameTest(template="test_platform",batch="hydrogen_chain")
     public static void hydrogenReachesTheNextCloudThroughAMiddleCloud(GameTestHelper h) {
         var level=h.getLevel();
