@@ -1,0 +1,3 @@
+# 0.71.37 8a524fd6
+耐食パイプの位置・操作主体を伴う音の問い合わせをCreate流体パイプに委譲。起動時の共通設定も維持。
+ProtrudingShapePlacementGameTests 13件合格。設置イベントと破壊音を含むSoundTypeの一致を確認。実機試聴は未実施。
